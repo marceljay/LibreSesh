@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-14
+
+A number given late. Everything listed here was already running in production
+before this version existed: the two fixes since 2 October (hotfix #134), the
+session form change since 11 November, when it reached `main` beside 0.8.0
+without a version of its own. This release names what is deployed and changes
+nothing a visitor sees. The one thing new in it is internal: `AdminPage.tsx`
+and `SchedulePage.tsx` were split into smaller files, with no change in
+behaviour. No migrations.
+
 ### Changed
 
 - **The session form shows which times a room has left.** A taken slot used to

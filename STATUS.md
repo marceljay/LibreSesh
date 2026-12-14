@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-10-02
+Last updated: 2026-12-14
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -14,174 +14,10 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-On `dev`; `main` is the released line and only takes merges. `origin/dev` sits
-at the same commit — its reflog shows an `update by push` after each one — so
-nothing local is unsaved. Suite at **2090**, lint clean, build clean. Most
-recent cut: **0.7.4**; `main` also carries hotfix #134 (2026-10-02).
-
-- **The error boundary now covers the app** [LIB-128] (landed 2026-09-15, two
-  commits on `dev`). It already caught a route that threw, but it sat inside
-  the router and the three providers, so a `MeProvider` fetch or the theme
-  effect throwing still blanked every page at once; a second mount around
-  `<App />` closes that. A caught error also used to outlive the page that
-  caused it — Back drew the same apology forever — and now clears when the
-  path changes. `tests/errorBoundary.test.tsx` is the first test that renders
-  the boundary rather than reading its source, which is the point: the crash
-  this exists for (2026-08-30) passed the whole suite green. Both halves of
-  the old item are done, so it has left High Priority. Nothing here needs your
-  eyes.
-
-- **A reconnect no longer refetches the bundle** [LIB-197] (landed
-  2026-09-15, `dev`). The small version of the two the item offered:
-  `Last-Event-ID` replay from a per-event ring of the last 200 frames, five
-  minutes deep, with the old refetch kept as a `resync` fallback for a gap too
-  old to fill or an id from before a restart. A first connection is handed a
-  position immediately, so the quiet-event case — nothing happening all
-  morning, the wifi dropping anyway — costs nothing either. The `?since=`
-  bundle is not needed. Nothing here needs your eyes.
-
-- **Telegram announcements** [LIB-207, LIB-208, LIB-209, LIB-210] (2026-09-15).
-  On `worktree-tg-bot`, not yet merged. An event connects its own Telegram
-  group from Manage → Publish → Telegram and is told what is coming up, once
-  per start time. Spec: `_planning/specs/telegram-announcements.md`. Built:
-  migration 023, `server/src/telegram.ts` (renderer, `Announcer`, `getUpdates`
-  poller answering `/bind`, `/unbind`, `/next`), `routes/telegram.ts`, the
-  Manage Event section (its own **Publish** tab, where the next such connection
-  will live too), 82 tests. Merged into `dev` on 2026-09-16 (PR #116). A review
-  pass added migration 024 — livestream links in an announcement, off by default
-  because a stream address does not meet the password gate. The next day
-  [LIB-211] and [LIB-212] landed too: `digest`, `added`, `changed` and `placed`
-  are built, migration 025 carries the digest hour, and the four-rung ladder is
-  back with every rung naming a trigger that fires. The announcer moved onto the
-  request context, because three of the four are write-path triggers. What a
-  session's line says is now a line the organiser writes — `{placeholders}`
-  and `[optional parts]`, migration 028, which replaced 027's ticked fields
-  and 024's livestream boolean; `placed` is separate from `added`
-  (migration 026) because placing a pitch — the case the feature exists for —
-  announced nothing at all until it was. A review pass on 2026-09-18 fixed the
-  pitch that lands in a slot already announced (it was silent), a move noted
-  while a tick was mid-send (it was dropped), a quote in a stream address (it
-  lost the slot) and a blank line (it was accepted).
-  **The bot belongs to the event**: an
-  organiser pastes a token from BotFather (migration 023) and needs nothing
-  from whoever deployed the instance; `TELEGRAM_BOT_TOKEN` is only a
-  single-tenant fallback. That makes `events.telegram_bot_token` the first
-  plaintext credential in the database — accepted, enumerated in SECURITY.md,
-  and encrypting it at rest is [LIB-213]. **Never run against a real bot** —
-  nothing in
-  this container can reach `api.telegram.org`, so every test fakes the sender
-  and the whole path from `/bind` to a posted message is unproven. That is the
-  first thing to do with a live token — and now more so, since three more
-  triggers post without ever having been seen to post. Still open: room scope,
-  lifting the loop into `announcer.ts` [LIB-214], and the deploy-doc issue whose
-  creation timed out. The review filed five more, all yours to call: a deleted
-  session the group was told about announces nothing [LIB-222]; any group
-  member can `/unbind`, and SECURITY.md does not say so [LIB-223]; a restart
-  empties the announced set, so moves go quiet until re-announced [LIB-225];
-  saving a bot or minting a code discards an unsaved line [LIB-226]. Squashing
-  migrations 027 and 028 was filed as [LIB-224] and closed on 2026-09-22 — the
-  merge put both in every `dev` database, and the downgrade guard makes
-  undoing that a reset of each.
-
-- **UI pass from your checklist** [LIB-183] (live, 2026-09-04). You are walking the app
-  and sending one item at a time; each lands as its own commit and its own
-  CHANGELOG line. Landed today: the hold band's label centred and the band
-  sized to the block inside it; the day strip, week rail and Next-day button
-  all landing on that day's first session; the filters escaping the day
-  (**Search everywhere**); the *Opens in* field cut back to **Default view**;
-  the pitch board made an event setting with its button renamed **Pitch a
-  session**; a **Find a setting** box over Manage Event's seven tabs; and the
-  landing page's front door (its own button sizing, *New event*/*Import* moved
-  out of the footer into a block that names the instance password, the board
-  preview framed as a browser window, GitHub's mark on the source link).
-  All code-complete and queued for your eyes as R19–R25. From 2026-09-05:
-  an **eye beside the event password** at the login page that shows what you
-  typed (the `PasswordInput` primitive in `ui.tsx`, used only there so far —
-  the instance-password boxes on New event, Import and the admin pages are
-  still bare), filed under R28. Three more from today, all filed under
-  **R30**: tags wear their colour as a pale wash instead of filling with it,
-  with the format moved out of that row to sit beside the title; the header
-  gives the event name back about three characters on a phone; and the demo
-  login page asks for a name *before* offering the roles. **First verdicts landed
-  2026-09-07** through the review sheet (the artifact at
-  `claude.ai/code/artifact/ad99a753…`, verdicts in its `verdicts`
-  collection): eight items cleared, three bad, two faults on a fourth — the
-  fixes are the top backlog group.
-
-Four items left this list on 2026-09-14, checked against `dev` by content
-rather than by branch: the branches were rebased on merge, so their shas are
-not ancestors of `dev` and `--is-ancestor` says "no" about work that is plainly
-there. `fix/review-round-2` (the audit log's links are in dev's CHANGELOG),
-`fix/now-line-placement` (dev's `ListView.tsx` carries the R31 rework, dated in
-its own comment), **Permissions, page side** [LIB-182]
-(`tests/permissionParity.test.ts` is on `dev`) and `chore/react-19` (`dev` runs
-React 19.2.8). None of them needs landing; what is left of each is the browser
-pass, already queued under **Awaiting your review** as R31–R38.
-
-The dot-path note that used to hang off the last of them is settled too: the
-`serveStatic` failure under `.claude/worktrees/…` was Express refusing a path
-with a dot segment, and `sendFile` now passes `root` instead (PR #86), so a
-worktree serves the built app like anywhere else.
-
-Off this list because they are **done**, not because they were forgotten: the
-form-layer overhaul and the Base UI migration are both written up in CHANGELOG
-`[0.3.0]` → Changed, the migration is merged to `dev` (`bfcbca1`) and
-documented in ARCHITECTURE §Form controls, and what survives of either is the
-**Forms** backlog group below. Linked sessions, the everyone-is-a-person spec,
-the breaks rework and session formats are likewise code-complete and logged
-(migrations 014–017); all that is left of them is the browser pass in
-**Awaiting your review**. The export/import work and the `@` menu are the same:
-both in CHANGELOG `[0.3.0]`, both waiting only as R26 and R27. Everything
-collected since 0.2.3 (2026-09-02) was cut as **0.3.0**; `[Unreleased]` has
-filled again since — the bell (migration 020), the time fields and their day
-cap, the eye, the calmer tags, help folded into the profile menu, and the
-drag-hold, system-theme, phone-header and demo-login page fixes — all on `dev`,
-merged to `main` up to the bell (PR #50) and untagged. Only v0.1.0 and v0.2.0
-carry git tags — 0.2.3 and 0.3.0 do not, which is worth settling before the
-next cut [LIB-156]. (v0.3.5, v0.3.6 and v0.4.0 were tagged on `main` since.)
-
-The 2026-08-29 UI-overhaul/permissions/pitches plan was **retired on
-2026-09-04**: of its 28 open boxes, 25 had shipped without being ticked (every
-`ui.tsx` primitive, room capacity/description, the explicit edit affordance, the
-whole capability system, livestream URLs, the pitch creator) and one was
-withdrawn (up/down votes — see §Voting below). What genuinely survived it is
-here:
-
-- **Whole-app UI sweep.** [LIB-153] The primitives landed, the admin page is done, and
-  as of 2026-08-31 every modal is on the `Modal` primitive (`fb5c759`).
-  **Recounted against the tree on 2026-09-05: 51 bare `underline` usages**, up
-  from 49 on 2026-09-04 and 38 on 2026-09-03 — the bell, the landing page and
-  the split-out admin tabs each brought one or two, which is exactly why this
-  is recounted rather than carried forward. (Before that it claimed 21 three
-  times running, because it was counted against a fixed list of files instead
-  of the tree, so it could not move.) **The method, so the next count is comparable:**
-  `grep -roE '(^|[^-])underline' --include='*.tsx' web/src` — which counts
-  `hover:underline` and skips `no-underline` — then drop `components/ui.tsx`
-  (8, the primitives themselves) and the 3 `[&_a]:underline` in prose wrappers
-  (links inside rendered markdown keep their underline deliberately). Today's
-  spread (54 before the 3 prose wrappers come off): ProfilePage 7,
-  ProposalBoard 6, SessionDetail 5, AdminPage 5, SessionModal 4,
-  SchedulePage 4, LandingPage 3, AgendaPage 3, SearchPage 2, NewEventPage 2,
-  ImportPage 2, MentionText 2, FilterMenu 2, EventListPage 2, AdminBackup 1,
-  AdminAudit 1, NotificationBell 1, Tour 1, Login page 1.
-  Count the tree, not the files this entry happens to name.
-
-- **ARCHITECTURE.md concurrency paragraph.** [LIB-154] §Realtime documents broadcast and
-  heartbeats but never states the model: last-write-wins, `assertNotStale`
-  409 on an `updated_at` mismatch, no CRDT by design.
-
-- **The two files that keep growing.** [LIB-155] `SchedulePage.tsx` is **2,022 lines**
-  and `AdminPage.tsx` **2,665** (2026-09-05). The retired plan flagged
-  SchedulePage at 989 on 2026-08-29 and this entry said 2,018 and 2,657 a day
-  ago — both grew again with the bell and the header, which is the argument for
-  the entry rather than any one line count. Nothing is broken by it: it is a
-  reading cost, paid every time either file is opened, and it compounds. The
-  natural seams are already visible: SchedulePage holds every handler the
-  detail sheet needs (deliberately — see ARCHITECTURE §Frontend), so the split
-  is by *section* rather than by concern. AdminPage now has one obvious first
-  cut — the Settings tab is ~350 lines of form that the new `lib/adminSearch.ts`
-  index already describes from the outside. Not urgent, but it will not get
-  cheaper.
+_Nothing is in flight._ `main` carries **0.8.0** (PR #140, 2026-11-11).
+**0.8.1** is cut on `dev` and tagged `v0.8.1` on its release commit
+(2026-12-14); it gives a version to the work `main` already had under
+`[Unreleased]` and adds the page split from PR #142.
 
 ## Awaiting your review
 
@@ -199,41 +35,28 @@ item says *phone* or *both themes*, narrow the window or toggle the theme —
 that is where these break.
 
 **To report back:** one line per item — the id and a verdict. `R3 ok` /
-`R6 bad: chips overrun the title` / `D1 yes`. Skip any you didn't reach. Each
+`R2 bad: chips overrun the title` / `D2 yes`. Skip any you didn't reach. Each
 *ok* I record as seen and clear; each *bad* becomes a fix.
+
+### Waiting on your yes
+
+- **Merge 0.8.1 into `main`.** The `dev` → `main` pull request is open. What
+  production gains is the page split and the version number; the rest of
+  0.8.1 is already there.
 
 ### Look at these (browser)
 
-Freshest first. **R26 is the export/import work**, R21–R22 what is left of
-the 2026-09-04 checklist pass, R1–R2 the forms overhaul and the grid-block
-fix, R5–R6 linking and clashes, R7–R18 the older sweep, **R27** the `@` menu,
-**R28** the forms close-out, and **R31–R37 the things you sent in chat
-on 2026-09-07**, on `fix/review-round-2` until it is merged. Each takes a
-minute.
-
-**Verdicts so far (from the review sheet, 2026-09-07):** R3, R4, R16, R19,
-R20, R23, R29 and R30 came back *ok* and are cleared from this list (R23's
-narrow-window check and R16's "off-list" wording were the only unticked
-boxes — an off-list session is one whose duration is not a preset, a typed
-40 say). R24, R25 and R27 came back *bad*, and R30 carried two faults
-despite its *ok*; the open ones are filed as **Fixes from your review** at
-the top of the backlog. R25 is fixed (the preview's address bar was widening
-the page's one column; it is pinned to the screen now) and back on the list
-below for a second look on the phone. R35 came back *bad* the same evening —
-`0725` typed into a filled box came out wrong, four zeros left a stray digit,
-Enter did nothing; that was the third go at the time box — and is rebuilt on
-`fix/time-box-caret`, back on the list below. **R31** came back *bad* on
-2026-09-08 — the line belongs over the running card, and the time must not
-cover a title — and is fixed on `fix/now-line-placement`, reworded on the
-sheet for a second look. Verdicts live in the sheet's own store, so ticking
-there is enough — nothing needs pasting back.
+Freshest first. Everything here shipped in 0.8.0 or earlier and has been
+waiting since September; each takes a minute. Verdicts live in the review
+sheet's own store, so ticking there is enough. R6, R12, R15 and R32 left this
+list on 2026-12-14: Linear records the first, second and fourth as seen, and
+R15's four checks are walked by `tests/speakerEdit.test.tsx`.
 
 **Machine-checked since 2026-09-09 (`test/review-queue-jsdom`).** The part of
 this queue that did not actually need eyes is walked by the suite now, in a
 real DOM against the real server — `tests/reviewFlows.test.tsx`. Covered in
 full: **R33** [LIB-177] (the leave guard both ways, and no dialog after Save),
-**R13** [LIB-170] (claim and queue), **R32** [LIB-176] (the page re-themes on
-`visibilitychange` and on a bfcache `pageshow`, menu closed), **R34** [LIB-178]
+**R13** [LIB-170] (claim and queue), **R34** [LIB-178]
 (the `@` menu in a session description, and the saved name linking), **R37**
 [LIB-181] (the audit log's session and actor links). Covered in the part that
 is not layout: **R21** [LIB-160] (the chips reach the search page and the URL;
@@ -245,14 +68,14 @@ without opening it), **R10** [LIB-167] (the sorted column's arrow, and Columns
 adding UID), **R11** [LIB-168] (the badge's menu, with the held role ticked),
 **R22** [LIB-161] (the label, the hint and the long option).
 
-**Still yours, and only yours:** R25, R2, R8, R9, R1, R14, R6, R18, R28's
+**Still yours, and only yours:** R25, R2, R8, R9, R1, R14, R18, R28's
 screen-reader and phone-keyboard checks and the Arrange drag, R35 on a phone,
 R36, and R26's import walk-through. There is **no browser in this container** —
 Debian's chromium is not installed and Playwright's download host is
 unreachable from here — so `npm run browser-pass` cannot stand in for any of
 them.
 
-0. **R26 · Export what you choose, and import it back.** [LIB-158] Manage Event → Backup:
+1. **R26 · Export what you choose, and import it back.** [LIB-158] Manage Event → Backup:
    four checkboxes above the download button. *Pass:* unticking **Sessions**
    greys out **Contributions** with a note saying why; the download link
    carries `?include=…` for what is ticked (hover it); the file has no key for
@@ -265,48 +88,42 @@ them.
    the two events' grids side by side — speakers, tags, streams, breaks, track
    hours. While there: the Backup tab's amber warning now runs to feeds, codes
    and names — check it still reads as one paragraph on a phone.
-1. **R25 again · The landing page on a phone.** [LIB-159] Open `/` on the phone that
+2. **R25 again · The landing page on a phone.** [LIB-159] Open `/` on the phone that
    needed the zoom-out. *Pass:* the page is the width of the screen — no
    zooming out, no right edge cut off; the preview's address bar ends in an
    ellipsis instead of pushing the frame wider; the two buttons sit on their
    own lines if they must. This one was reasoned, not measured — there is
    still no browser in the container — so if it still overflows, say by how
    much and which phone.
-2. **R21 · Search everywhere.** [LIB-160] Set a tag (or a room, or ★) in Filter, then press
+3. **R21 · Search everywhere.** [LIB-160] Set a tag (or a room, or ★) in Filter, then press
    **Search everywhere** at the foot of the panel. *Pass:* the results page opens
    with the same chips still on, showing every matching session grouped by day;
    the chips can be taken off there; the URL carries the whole question. Then
    re-run the query from the box on that page and check the chips survive it.
    *Also:* **Now / next** on that page means "has not ended yet" across dates,
    where on the grid it means a minute of the day on screen.
-3. **R22 · Default view field** [LIB-161] (Manage Event → Settings). *Pass:* the label
+4. **R22 · Default view field** [LIB-161] (Manage Event → Settings). *Pass:* the label
    reads **Default view**, the hint is two sentences, and the select is wide
    enough to show "List — one column, in time order" without it running under
    the chevron.
-4. **R1 · Forms overhaul — fields, focus, buttons** [LIB-162] (Phases 2–3). Open a form
+5. **R1 · Forms overhaul — fields, focus, buttons** [LIB-162] (Phases 2–3). Open a form
    (Add session, Manage Event → Settings). *Pass:* field borders read a touch
    darker and even; **clicking into a field shows one clean focus ring, not a
    doubled/inner border** — check the **speaker/host** field especially, in
    **both themes**; a text field does **not** zoom the page on a phone; tabbing
    to a button shows a focus ring; hint text under a field is legible; native
    selects (day, duration) match the text fields.
-5. **R2 · Grid block padding.** [LIB-163] On the calendar grid, a session block's tags sit
+6. **R2 · Grid block padding.** [LIB-163] On the calendar grid, a session block's tags sit
    near the top edge and a short (15–20 min) block still shows its time row.
    *Pass:* nothing is clipped at the bottom of a short block; tags aren't
    floating with a gap above them.
-6. **R5 · Link after the fact, and the edit reach.** [LIB-164] On a saved session,
+7. **R5 · Link after the fact, and the edit reach.** [LIB-164] On a saved session,
    *Link matching sessions…* lists your other same-titled runs (with select-all)
    and links the ones you tick. Editing a linked session then offers *this only*
    / *this and later* / *all in the series*. *Pass:* the default is this-only;
    changing a description with *all* updates the rest but **never the time**; an
    occurrence that isn't yours is skipped and reported ("applied to four of
    five"); *Unlink this one* drops a session back out.
-7. **R6 · A clash narrows only the clashing sessions.** [LIB-165] Put two sessions
-   overlapping in one room, with a third alone elsewhere in that room's column.
-   *Pass:* only the overlapping pair split into lanes; the lone 09:00 talk keeps
-   full width even though an unrelated 15:00 pair clashes (the `4f9afdb` fix).
-   While here, R6b: open a session from **search** and confirm the detail panel
-   now leads with the weekday and date, not just the time (`2c4a542`).
 8. **R7 · Star & ring on the grid.** [LIB-98] Tap a session block's corner star: it
    should toggle without opening the sheet or dragging the block. Open a
    session: its block gains a ring. *Pass:* both work; the ring shows in both
@@ -327,51 +144,22 @@ them.
     the row (and the ⋯ menu flips *up* on the last row of a long list, not
     off-screen); an archived profile shows its amber notice; re-entering the
     event un-archives.
-13. **R12 · The login page — highest stakes, a mistake locks people out.** [LIB-169] *Pass:* an
-    empty username is refused with a message; a name matching an expected
-    profile asks "is that you?" and can claim it; an ordinary name enters.
-    **Came back bad, and the page was rebuilt on `feat/gate-two-step`**
-    (2026-09-10): the first refusal could never be seen. The name box sat below
-    the button and behind a rule, the button was disabled until it held
-    something, and a browser's implicit submission clicks that same button — so
-    Enter from the password box did nothing either, and the sentence was a
-    string no press reached. The page **asks for the password first, and for a
-    username only once that password is right**. It needed no new endpoint:
-    `POST /auth` checks the password before it claims a name, so a password
-    with no name answers `name_required` when right and 403 when wrong,
-    granting nothing either way. Both boxes stay in one form (the second
-    hidden, not absent) so the password manager still sees a login to save —
-    R28's one ticked box. The first card is only ever the password: a device
-    that already holds a name here is entered under it rather than shown a box
-    for a name it already chose. The **invite card keeps its button disabled**
-    until it has a name, since there the name box is the field directly above
-    it. All three boxes are machine-checked in `tests/loginEntry.test.tsx`.
-14. **R13 · Claim & queue.** [LIB-170] The "This is me" button on an unclaimed profile, and
+13. **R13 · Claim & queue.** [LIB-170] The "This is me" button on an unclaimed profile, and
     the approval queue above the People list. *Pass:* asking to be a profile
     shows in the queue; approving hands it over. Also: the next-day button at the
     end of a day's list, and several stream links on one session.
-15. **R14 · Top of the session form.** [LIB-171] Format chips, then Placement, then the
+14. **R14 · Top of the session form.** [LIB-171] Format chips, then Placement, then the
     title. *Pass:* a dozen formats wrap to ≤3 tidy lines above the title;
     picking a format visibly moves the Duration select below it.
-16. **R15 · Speaker edits their own session** [LIB-172] (the reported flow). As an attendee
-    credited on an official session. *Pass:* Edit appears; Room / Day / Start /
-    Duration are disabled under the grey notice; Delete is absent; saving a
-    changed description goes through. **Came back bad and is fixed on
-    `fix/speaker-edits-own`** (2026-09-09): the form filtered rooms to the ones
-    open for booking on an edit as well as a placement, so a speaker on an
-    organiser's stage got an empty Room box, the "nowhere for you to add a
-    session" notice and a dead Save — the description could not be saved at
-    all. All four boxes are machine-checked now in
-    `tests/speakerEdit.test.tsx`; nothing here needs your eyes.
-17. **R17 · Official badge & Formats.** [LIB-173] With the badge off (default) the grid
+15. **R17 · Official badge & Formats.** [LIB-173] With the badge off (default) the grid
     and list say nothing about placement; turn it on in Manage Event → Settings
     and check a grid block + a list card in both themes. In Manage Event →
     Programme, the Formats suggestion chips (dashed row) and the "no formats
     yet" empty state render.
-18. **R18 · Number fields** [LIB-184] (capacity, audit-keep, week-rail) after the Phase 1
+16. **R18 · Number fields** [LIB-184] (capacity, audit-keep, week-rail) after the Phase 1
     primitives. *Pass:* they still validate inline, and on a phone focusing one
     does **not** zoom the page (the 16px fix).
-19. **R28 · Forms close-out** [LIB-174] (2026-09-05, on `docs/forms-overhaul-close-out`,
+17. **R28 · Forms close-out** [LIB-174] (2026-09-05, on `docs/forms-overhaul-close-out`,
     the eight leftovers from `_planning/reviews/2026-09-05-forms-overhaul-review.md`). At the
     login page: your browser or password manager **offers to save** the event
     password on entry and fills it next visit; Enter enters from the name box
@@ -398,17 +186,13 @@ them.
     **Progress 2026-09-07:** 2 of the 17 checks ticked on the review sheet
     (the password-manager save, and the eye) — the time fields and the two
     2026-09-05 notes are still unseen.
-20. **R31 · The now line in List view.** [LIB-175] On the day of the event, switch to
+18. **R31 · The now line in List view.** [LIB-175] On the day of the event, switch to
     List. *Pass:* the same yellow line as the grid, with the time on it, sits
     between the rows — after a session that is running (its cards say *now*)
     and before the next one to start; after the last row once everything has
     started; nowhere on any other day. **Now** in the header scrolls to it;
     opening the schedule mid-event lands on it.
-21. **R32 · Dark mode catches up.** [LIB-176] Theme on *System*. Put the app in the
-    background (another tab, or the phone's home screen), flip the OS to
-    dark, come back. *Pass:* the page is dark the moment it is on screen,
-    with the profile menu closed. Also try the browser's Back into the app.
-22. **R33 · Leave without saving.** [LIB-177] Manage Event → Settings, change the name,
+19. **R33 · Leave without saving.** [LIB-177] Manage Event → Settings, change the name,
     then click another tab. *Pass:* a dialog asks *Leave without saving?*;
     **Cancel** keeps you and your edit; **Leave without saving** switches tab
     and, back on Settings, the name is the saved one. The same for a
@@ -416,7 +200,7 @@ them.
     **Save settings** and switch tab: no dialog. A reload with an edit
     pending gets the browser's own warning. The browser's Back button does
     not ask — known, not covered.
-23. **R34 · A mention in a description.** [LIB-178] Add or edit a session, type `@` in
+20. **R34 · A mention in a description.** [LIB-178] Add or edit a session, type `@` in
     **Description**. *Pass:* the same menu as the comment box; pick a name;
     save. On the session panel the name is a link that opens the profile
     without a page reload; a `@name` inside backticks stays plain. The named
@@ -427,7 +211,7 @@ them.
     **profile → Bio**: the same menu; on the profile the name links; the
     named person's entry reads *ada mentioned you in their bio* and opens
     that profile.
-24. **R35 · The time box knows its hour from its minutes.** [LIB-179] Any time field.
+21. **R35 · The time box knows its hour from its minutes.** [LIB-179] Any time field.
     *Empty:* type `0` `7` `2` `5` — the box reads `0`, `07:`, `07:2`,
     `07:25` and nothing else. *Already filled:* click on the hour — it
     highlights; type `0` `9` — the box reads `09:` with the old minutes still
@@ -446,14 +230,12 @@ them.
     — `lib/timeBox.ts`, typed into key by key in `tests/timeBox.test.ts`, in
     a real DOM in `tests/timeField.test.tsx`, and driven through the
     container's headless Chromium before it was committed.)
-
-25. **R36 · The login page has a way out.** [LIB-180] Open an event link logged out, so the
+22. **R36 · The login page has a way out.** [LIB-180] Open an event link logged out, so the
     password card shows. *Pass:* above the card, the LibreSesh mark on the
     left and **All events** on the right; the mark opens `/`, the link opens
     `/events`; in **both themes** and on a **phone** the header fits the
     card's width.
-
-26. **R37 · The audit log links.** [LIB-181] Manage Event → Audit, on an event with
+23. **R37 · The audit log links.** [LIB-181] Manage Event → Audit, on an event with
     some history. *Pass:* an actor's name opens their profile; a session's
     title opens the session, and a deleted session's title opens **Trash**
     (hover: *Open in Trash*); a deleted note also opens Trash, a live one
@@ -463,407 +245,22 @@ them.
     title links too. A line about something the server can no longer find
     stays plain text.
 
-### Decisions I need from you
+### Never run against the real service
 
-_`D<n>` ids only ever increment: a settled decision keeps its number for good,
-none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D5). Documents are named after the decision they carry, so a
-reused number would repoint a filename and every link to it. Rule recorded in
-`.claude/CUSTOM.md`._
+Nothing in the dev container can reach either network, so every test fakes
+the far end. Each is yours to do on staging.
 
-- **D1 · Purge the local dangling git objects?** [LIB-99] The accidental Valley-export
-  commit never left this machine (verified across every ref, both worktrees,
-  stashes and the object store); it lingers only in this clone's reflog for
-  ~90 days. On your word I run
-  `git reflog expire --expire-unreachable=now --all && git gc --prune=now` —
-  irreversible, drops *all* unreachable objects, none of value today. Separately:
-  `_planning/valley-2026-09-02.json` and its `.import.json` twin are gone from
-  disk (`_planning/tools/export-to-import.py` remains); if that wasn't deliberate, an editor
-  buffer may be the last copy.
-- **D2 · The pitch board's server guard.** [LIB-100] You said deactivation is "a simple
-  hide from UI and route". I went one step further: `POST /proposals` returns
-  403 while the board is off, because hiding a form does not stop a tab that was
-  open before the switch. Everything else on the board — reading, interest,
-  placing what is already there — is untouched. Keep the guard, or drop it?
+- **Telegram, with a live bot.** The whole path from `/bind` to a posted
+  message is unproven, and so are the `digest`, `added`, `changed` and
+  `placed` triggers. First thing to do with a real token.
+- **Nostr, on a public relay.** [LIB-220] Verify the calendar entries and the
+  notes with Flockstr or Coracle and an ordinary client. Includes the at-rest
+  secret rotation with `_PREVIOUS` set for one boot. Until D6 is decided a
+  newly enabled event starts with no relays and publishes nothing.
 
-- **D4 · Per-device sign-in, decided — build behind D3.** [LIB-103] Settled
-  2026-09-09. Approach **B**: one random token per device, issued at
-  redemption, stored hashed in a `devices` table (identity, hashed token,
-  origin `login page|phrase|code|link`, first seen, last seen), the cookie carrying
-  the device token, revocation per device. This is what lets "revoke the
-  speaker code" evict the devices it let in, and an organiser sign out one
-  device without the others. Rejected: A (rotate the token, evicting every
-  other device at once) as too blunt; C (a device id plus a block list) as B's
-  plumbing without B's list. **No IP address or geolocation, ever** — comparing
-  login locations is unreliable (a venue is one NAT, a VPN is anywhere) and
-  turns a scheduling tool into a tracker; the model-free signal that a takeover
-  happened is the redemption itself. Who sees it: everyone their own devices,
-  organisers a device *count* and sign-out on a profile — no browser strings on
-  show. Its own branch, a migration on identity, so it follows the token
-  hashing in D3. Device *counting* needs no fingerprinting: a redemption is an
-  audited event, so "how many devices joined this account" is already exact;
-  telling them *apart* is what B adds.
+### Older browser checks, never walked
 
-- **D5 · Should a speaker code keep working after its first use?** [LIB-102] Today it
-  does: the code, and the link that carries it, redeem any number of times
-  until an organiser revokes or replaces it (measured 2026-09-08 — one link
-  opened from three fresh browser contexts made all three the same speaker).
-  That was chosen so one code covers a speaker's phone and laptop, but it
-  makes the link a standing credential: forwarded, photographed or left in a
-  mailbox, it signs in whoever has it, indefinitely, and revoking does not
-  evict devices already in. You said (2026-09-08) multi-use is not
-  necessarily the right future. The alternatives, cheapest first:
-  - (a) **single-use** — one condition in the redemption query; the code
-    burns on first redemption like a device phrase does. A second device is
-    then added by the speaker from their menu (**Link another device**, a
-    three-word phrase that lives ten minutes), which already works and needs
-    no organiser. Cost: an organiser who opens the link to check it consumes
-    it, so the "switch or stay" prompt must become "this will use it up".
-  - (b) **single-use plus expiry** — the same, and the code dies unused
-    after a window (say seven days), so a forgotten email is not a live
-    key. Cost: a re-mint for late arrivals.
-  - (c) **multi-use with a device ceiling** — needs the per-device tokens
-    of D4 to count anything; not available before D4 lands.
-  - (d) **keep multi-use**, and document it as the accepted risk it already
-    is in SECURITY.md.
-  I recommend **(b)**, with (a) as the fallback if a window feels like
-  friction. Either way, two things found while measuring should go in the
-  same change: the login page shows *"revoked or replaced"* for a rate-limited
-  attempt too (four wrong codes from one address, then the correct link is
-  refused for fifteen minutes with the wrong reason), and the server's own
-  message still says codes "work once and expire after 10 minutes", which
-  was never true of a speaker code.
-
-- **R39 · The event login's failure limits, and what they say.** [LIB-101] D3
-  phase 2, merged into `dev` on 2026-09-10; you walked it on 2026-09-10 and
-  asked for two things, both now in. Get an event password wrong three times:
-  the answer should read *"Two more tries before a two-minute wait."*, and once
-  more *"One more try…"*. The fifth wrong password should start a clock on that
-  same answer — *"You can try again in 2:00."*, ticking, with the button
-  reading *Try again in 1:59* — rather than making you press again to find out.
-  Five more wrong ones after the wait should warn the same way about a
-  fifteen-minute one. Still unchecked in a browser by you: the organiser's
-  notice with its reset on Manage Event → Audit, and the password fields on New
-  event and Settings, which lead with the generated phrase and carry the advice
-  that replaced the withdrawn policy.
-
-- **D6 · Which relays does an instance default to?** [LIB-221] Filed
-  2026-09-16 with the Nostr publishing design. `NOSTR_DEFAULT_RELAYS` seeds
-  every event's relay list when an organiser enables Nostr; you said you would
-  name them. My fallback if you do not: `wss://relay.damus.io`, `wss://nos.lol`,
-  `wss://relay.nostr.band`. The list also rides in every njump link as relay
-  hints, so a relay that drops NIP-52 kinds makes the session badge land on
-  nothing.
-
-- **D7 · Do livestream links go to Nostr without a switch?** [LIB-240] Filed
-  2026-10-02 from the review of #131. A session's livestream links go into its
-  calendar entry whenever it carries them, for as long as it is on the relays;
-  Telegram has a dedicated setting for the same links because a stream
-  address is often the key to the room. Options: keep as is (SECURITY.md
-  already says so), a per-event switch off by default beside the triggers, or
-  no stream links in calendar entries at all. My pick if you do not: the
-  switch, off by default, since the enable warning is the only thing standing
-  between an organiser and a public stream address today.
-
-## Blockers
-
-_None — what's outstanding is your review and decisions above. Nothing is
-waiting on anything external._
-
----
-
-# Backlog
-
-_The only queue of future work, priority-ordered. Top High-Priority item = next up._
-
-## High Priority
-
-- **Cap concurrent SSE connections per identity.** [LIB-196] `/stream` is the
-  one route that never calls `limit()`, so a single cookie can hold unbounded
-  open sockets from one address — twenty opened back to back all answered 200
-  on 2026-09-10. A token bucket is the wrong tool for a long-lived connection:
-  the cost is concurrency, not rate. Cap what the broker will hold for one
-  identity (four is a phone, a laptop and a spare tab) and close the oldest
-  past it, so reloading never locks a person out of their own event. Nothing
-  mitigates this today, which is why it sits above the two below.
-
-- **Lockdown, deferred out of D3 on 2026-09-09.** [LIB-188] Designed in full
-  as §4 of the D3 spec and phases 3 and 5 of its plan; not being built now.
-  The principle: any admin may freeze an event, and only the instance
-  password lifts it, which closes today's hole where anyone holding the admin
-  password can undo an archive. Wants migration `018_lockdown.sql` (three
-  columns), `requireWritable` refusing `409 locked`, a freeze and lift route
-  pair, the red band and a Security section in Settings; the second cut adds
-  a `LOCKDOWN=1` env switch, a `.lockdown` file beside the database and
-  **Evict everyone**. Nothing in the three approved phases depends on it.
-
-- **Account notices, and account history on the profile.** [LIB-104] Endorsed
-  2026-09-09; buildable now, needs none of D4's model change. Two parts.
-  (1) **Notify the person** whenever someone becomes them or their profile
-  moves under them, intended or not: a device signed in via speaker code,
-  speaker link or device phrase; a profile merged into theirs or theirs into
-  another; a claim approved or declined; a role changed (the live frame
-  already moves the state — this keeps the record). New notification kinds on
-  the existing per-identity inbox (`notifications.ts`, migration 020); the
-  redemption notice is the smallest, highest-value first commit, since it is
-  the earliest possible takeover warning and costs nothing in privacy. Each
-  new kind gets a mute toggle and a bell test, per the silence rules the
-  suite already pins. (2) **Account history on the profile, organisers only:**
-  the audit already records code mint/revoke, phrase mint, redemption,
-  redemption-failed, role set, claim request/approve/decline and merge — so
-  this is a query over existing rows plus one missing detail (the redemption
-  row carries no event and does not name which code adopted the device). The
-  device *count* shown here is exact today; the per-device list and sign-out
-  are D4.
-
-- **Finer permissions** [LIB-105] (your words, 2026-09-08: "there should maybe be a
-  few more granular permissions"). First, what is already true, because it
-  was not what you thought: a speaker credited on an official session — a
-  keynote an organiser typed their name onto — **can edit its words** today,
-  whatever role they entered with, as long as their profile is linked to
-  them (claimed, or entered through a speaker code or link). What they
-  cannot do is move it or delete it. `tests/sessionSpeakers.test.ts` pins
-  all three. If a speaker you watched could not edit, the profile was not
-  theirs yet — that is the claim flow, not the matrix. Candidates for new
-  switches, each one line in `capabilities.ts` plus a server check and a
-  client predicate, with the parity test walking them for free:
-  - **session.edit_credited** — make the "credited = may edit" rule a
-    switch rather than a constant, for events that want official copy
-    frozen.
-  - **session.move_credited** — let a credited speaker reslot their own
-    official talk (room, time), today organiser-only.
-  - **contribution.edit_own** — edit a note after posting; today the only
-    edit is delete-and-repost.
-  - **proposal.moderate** — withdraw anyone's pitch, today organiser-only
-    and not switchable.
-  - **person.edit_credited** — let a speaker fix the bio of a co-host they
-    share a session with.
-  Not proposed: switches on rooms, tags, settings, trash, roles — those are
-  what administering an event *is*, and the matrix's own comment says so.
-  Phase 4 of `_planning/plans/2026-09-08-permission-integrity.md`; phases
-  1–3 are in CHANGELOG, so each new switch is one line in
-  `capabilities.ts`, a server check, a client predicate, and a row in each
-  of the two sweeps.
-
-- **Fixes from your review** (2026-09-07, from the review sheet — each is a
-  bug you saw in a real browser, so they go before anything reasoned). One
-  commit each; when one lands, its line leaves here and the CHANGELOG gets
-  it.
-  - **R24 · Find a setting only rings some settings, and knows too few.** [LIB-95]
-    Your words: *"The picking and finding with yellow ring only works for
-    some items. Also, not enough settings are indexed."* Two faults in
-    `lib/adminSearch.ts` and the scroll-and-ring hand-off: the index is
-    missing settings, and for some of the ones it has, picking the result
-    does not reach the field. Likely the fields whose `id` the index names
-    are not the ones rendered, or sit inside a tab section that mounts
-    lazily — check each index entry against a real element.
-  - **R27 · The `@` menu does not narrow as you type, and drops the phone
-    keyboard.** [LIB-96] Your words: *"It's not as narrow as you type. Also keyboard
-    doesn't stay up on phone!"* In `MentionTextArea.tsx`: the filter is not
-    applied (or is applied to the wrong query — `findMentionQuery` vs. what
-    is rendered), and a tap on a row blurs the textarea before the insert —
-    the row needs `onPointerDown` + `preventDefault`, or focus restored
-    after the insert.
-  - **R30a · The format beside the title wraps too early.** [LIB-97] Your words:
-    *"Format is shown but line breaks too early, there is space left."* The
-    format chip beside the title breaks onto its own line while the title
-    row still has room — a `flex-wrap`/`min-width` interaction on the title
-    row (2026-09-05, tags change).
-  - **R30b · No invite link for a speaker code.** Your words: *"Invite link
-    for speaker code or otherwise is missing."* **Done 2026-09-07** on
-    `feat/speaker-link`: the login page has an *I have a speaker code* door, and the
-    profile page shows the code as a link (`/e/:slug#c=<phrase>`) and a QR
-    that signs the opening device in as the speaker. ARCHITECTURE §One
-    person, many devices.
-
-- **Hash identity and calendar tokens at rest.** [LIB-112] From your security question
-  (2026-09-05): a copy of the database — a backup, a volume snapshot, a
-  screenshot of a `SELECT` — should not be a sign-in credential. The tokens
-  are random (~131 bits), so a plain `SHA-256` at rest is enough: cookie and
-  feed URL keep carrying the plaintext, the server hashes on lookup. Migration
-  018 hashes `identities.token` and `ics_token` in place, which keeps every
-  existing cookie working and every old backup restorable. `identity.ts` and
-  `agenda.ts:78` change; the backup warning and the threat-model row get
-  weaker in the good sense. It does **not** protect anyone from the running
-  server — see SECURITY.md, *The running server can act as any
-  user* — and the file still needs encrypting for the names in it and the
-  crackable speaker-code hashes. Its own branch: it is a migration on identity.
-
-- **Search cannot find a person.** [LIB-106] Phases 2–4 of
-  `_planning/specs/search.md`, which is written and settled — phase 1
-  (event-wide filters and the "Search everywhere" hand-off) shipped
-  2026-09-04. `@ada` resolves in a comment and a speaker's name opens a
-  profile, so the app knows who people are, but typing a name into the
-  search box searches the *credits* on sessions: it finds their sessions
-  and not them. What is left, in order:
-
-  - **`scorePerson` and the merge rule.** Username 60 exact / 45
-    word-start, name 40, bio 6 — and two ranked lists rather than one
-    score across both types, because a single scale would have to promise
-    that 45 points of username mean the same as 45 of session title. The
-    merge: an exact hit first whatever it is (an attendee whose username
-    is `design` must not outrank the session called "Design"), then people
-    who were named, then sessions, then bio-only people. Person rows in
-    both the popdown (max 3) and the page (a People section).
-  - **`@handle`** — a query starting with `@` is a people query: strip it,
-    match usernames only. Same grammar as a mention, which is where people
-    learn it.
-  - **Bio-only matches**, page only. Never in the popdown: a row there
-    that cannot say why it is present reads as a bug.
-
-  Decided and not to be relitigated: tags are **not** offered as rows in
-  the search box (a tag is a lens, not a destination — it has no page to
-  open), and there is no separate "Advanced search" mode, because the
-  search page is it.
-
-- **The format exists; three places still do not use it.** [LIB-107, LIB-108, LIB-109] Landed 2026-09-02
-  (migrations 014 and 015, `session_formats`): defined per event in Manage
-  Event, picked at the top of the session form, shown on the session sheet,
-  carried by clones, the export and the importer. It carries no length —
-  migration 014 gave it one and 015 took it away, because a format that
-  retimes the session it describes makes one field answer two questions. What
-  was left out on purpose, because none of it is needed for a format to be
-  worth having, and each is a separate decision:
-
-  - **Filtering by format.** It is the obvious second filter after tags, and
-    `useFilters.ts` already carries `rooms`, `tags` and `tracks` in the URL —
-    a fourth is the same shape. Wants a decision about the filter panel on a
-    narrow header before it goes in, since that row already wraps.
-  - **The format on a block.** The grid card has room for about one more word.
-    It now spends it on the **Official** badge when an event turns that on
-    (migration 016), so this is no longer a free line — decide whether a
-    format shows as a colour dot rather than a name, and what happens on a
-    block that would carry both. Worth looking at a real grid first.
-  - **A placed pitch has no format.** `POST /proposals/:id/place` builds the
-    session without one (`routes/proposals.ts`), which is defensible — a pitch
-    never said what kind of thing it was — but it means the one path that
-    creates a session outside the form always creates a formatless one. Either
-    the pitch form gains the picker, or placing one asks.
-
-  Also from the same pass, and not backlog because they are done: the
-  official/open control is **Placement** now and sits at the top beside the
-  format rather than under Extras; the duration picker runs to eight hours with
-  an **Other…** field behind it (any multiple of five up to a day —
-  `shared/sessionLimits.ts`, `MAX_DURATION_MINUTES` raised from 480); and the
-  grid and list stopped labelling placement at all unless an organiser turns
-  the **Official** badge on (migration 016).
-
-  Two smaller notes from building it. The import document now has `format` at
-  the top meaning "this is a LibreSesh document" **and** `format` on a session
-  meaning what kind of session it is; they are different scopes and both read
-  correctly, but it is a collision worth remembering before either is renamed.
-  And `SUGGESTED_FORMATS` in `shared/formats.ts` is the seed list — suggestions
-  an organiser clicks, never rows created for them — so adding to it is free.
-
-- **Mentions in pitches.** [LIB-110] Mentions resolve in descriptions, bios and
-  notifications; a pitch is the one place they do not. What is left is the
-  same three steps for a pitch (`ProposalBoard`,
-  `ProposalModal`, `routes/proposals.ts`): the `people` list where it
-  renders, the composer, and a notify call on its write route with a
-  `proposal` subject — which the bell already knows how to open. And
-  resolution is still by username only, so a mention of an unclaimed profile
-  — a name typed onto a session before that person arrives — has no inbox to
-  wait in; deliver on adoption (`adoptProfile` in `people.ts`) when this is
-  picked up.
-
-- **A production event export is sitting untracked in a directory git will
-  happily commit.** [LIB-111] Noticed 2026-09-02 when a `git add -A` swept
-  `_planning/valley-2026-09-02.json` (72 KB, 2447 lines), its `.import.json`
-  twin and `_planning/tools/export-to-import.py` into a commit; they were taken back out
-  before it was pushed, but nothing stops it happening again. `.gitignore`
-  covers only `_planning/transcripts-backup/` and
-  `docs/hosting.md`, so every other working file there is
-  fair game — and this one is a real event's export, carrying real
-  attendees' names, in a repo whose upstream is public
-  (`Valley-of-the-Commons/LibreSesh`).
-
-  **Nothing leaked** — verified 2026-09-02 across every ref, both worktrees,
-  stashes and the object store; details in **Awaiting your review**. The hole is still
-  open, though, and that is what this item is: the next `git add -A` in that
-  directory does the same thing again.
-
-  The fix is a line or two: ignore `_planning/*.json`, or invert it and
-  ignore `_planning/` while un-ignoring `specs/`, `plans/` and anything else
-  meant to be shared. Decide which way round, because the inverted form is
-  the one that stays safe as new working files appear.
-
-- **The permissions matrix still flicks on a switch.** [LIB-113] Reported 2026-08-31
-  together with the grid's drop flicker. The grid half is **found and fixed**
-  (2026-09-05, `91a497e`, CHANGELOG `[Unreleased]` → Fixed, R28): the hold
-  was never handed the save to wait for, so it let go on the next tick — the
-  lane re-layout this entry used to suspect was not it. The matrix half is
-  untouched and still needs eyes on a real browser: neither the container nor
-  the suite has a DOM, so the paint itself is untested.
-
-  For the permissions matrix there is no remaining suspect on file. The
-  optimistic overlay does move the switch on click, so if it still flicks, the
-  next thing to establish is _which_ of the three states is wrong and when —
-  note that `busy !== null` disables every switch in the table during a save,
-  and a disabled `Toggle` restyles, which is a visible change that is not a
-  revert and could easily read as one.
-
-- **Pitch board.** [LIB-114, LIB-115] Showing the creator is done — a card reads "pitched by
-  {name}" (`ProposalBoard.tsx:332`). What is left is defaulting the creator as
-  host (a new pitch starts with an empty speaker field,
-  `ProposalModal.tsx:42`) and splitting the board into hot/new. The plan that
-  carried these was retired on 2026-09-04; its
-  up/down-vote assumption is **withdrawn** (decided 2026-08-31): interest stays
-  one-way, so no `proposal_votes` table, no migration, and `interestCount`
-  keeps its name and its meaning in `EventExport`. The button already wears an
-  up-arrow rather than a star, which was only ever about the glyph colliding
-  with "on my agenda".
-
-- **Instance-level audit rows have no screen — and no pruning.** [LIB-116] A
-  whole-database backup, an event created from the landing page, or any
-  device-link mint/redeem/failure carries no `event_id`, so those rows are
-  invisible in Manage Event → Audit, which is per-event by design. They are the
-  instance owner's business and there is no instance admin page to put them on.
-  Noticed 2026-08-31: `pruneAudit` deletes by `event_id`, so these rows also
-  grow without limit — slowly (they are all rare actions), but forever.
-
-- **The importer still only creates an event.** [LIB-117, LIB-118]
-  What is left of that job:
-  - **Importing into an _existing_ event.** The route only creates, so a whole
-    transcribed programme still cannot be dropped into the event you are
-    already running; the session form is the only way in, one session (or one
-    run) at a time. Wants `POST /events/:slug/import`, gated on event admin
-    rather than the instance key, matching rooms/tracks/tags to the existing
-    ones by name instead of creating duplicates — same transaction and same
-    `dryRun` as now.
-  - **Duplicate a day.** The repeat control repeats _one_ session; copying a
-    whole day's programme onto other days is still hand work. Same expansion,
-    a different front door — an action on the day rail rather than in the
-    session form.
-
-- **Compact button overrides do nothing.** [LIB-121] `SecondaryButton className="py-1"`
-  and the `py-1.5` variants in DetailSheet, ProfilePage, ProposalBoard and
-  AdminPermissions are dead: Tailwind emits `.py-1` and `.py-1.5` _before_ the
-  primitives' `.py-2.5`, so the base always wins and those buttons are full
-  height. Verified in the built CSS on 2026-08-31. Predates the button-height
-  fix — that change kept the situation identical rather than creating it. Wants
-  either a real `size` prop on the button primitives or `tailwind-merge`; a
-  call site cannot win this with a class name.
-
-- **Profile and identity data-model items** [LIB-122, LIB-123, LIB-185] live in
-  `_planning/backlog/profile-and-identity.md` (split out 2026-09-09 at your
-  request): the login page not suggesting device linking to a merged-out device,
-  and the new one — a lost account cannot be merged back under its old
-  username, because the username is held by the signed-out identity and the
-  rename is refused. Design agreed 2026-09-09 in
-  `_planning/specs/account-recovery-merge-and-link.md`: the merge absorbs
-  the losing identity and redirects its device, rotating the survivor's
-  token by default.
-
-- **No write path under flaky connectivity.** [LIB-124] Reads recover well — `EventSource`
-  auto-reconnects and `useEventData` refetches the whole bundle on reopen, and
-  the header shows "reconnecting…". Writes do not: every mutation is a bare
-  `fetch` with no queue or retry, so a star/note/edit attempted while offline
-  fails with a toast and is lost. There is also no service worker, so a cold
-  load with no connectivity renders nothing. Full offline editing is an explicit
-  v1 non-goal (SPEC §Non-goals — no CRDT), but a small outbox that retries
-  queued writes on reconnect would cover the hallway-wifi case without one.
-
-- **Manual browser pass — now with a specific backlog.** [LIB-183] Automated coverage is
+- **Shipped without a browser look.** [LIB-183] Automated coverage is
   server-side, so everything below shipped on a read-through alone (no browser
   in this dev container, no component tests). Each wants a real look, ideally
   on a phone. From 2026-09-01:
@@ -959,6 +356,228 @@ _The only queue of future work, priority-ordered. Top High-Priority item = next 
     it;
   - the drag, now-line and 360px checks that were already outstanding.
 
+### Decisions I need from you
+
+_`D<n>` ids only ever increment: a settled decision keeps its number for good,
+none is ever reused or renumbered, and a new one takes the next free number
+(highest used: D7). Documents are named after the decision they carry, so a
+reused number would repoint a filename and every link to it. Rule recorded in
+`.claude/CUSTOM.md`._
+
+- **D2 · The pitch board's server guard.** [LIB-100] You said deactivation is "a simple
+  hide from UI and route". I went one step further: `POST /proposals` returns
+  403 while the board is off, because hiding a form does not stop a tab that was
+  open before the switch. Everything else on the board — reading, interest,
+  placing what is already there — is untouched. Keep the guard, or drop it?
+
+- **D5 · Should a speaker code keep working after its first use?** [LIB-102] Today it
+  does: the code, and the link that carries it, redeem any number of times
+  until an organiser revokes or replaces it (measured 2026-09-08 — one link
+  opened from three fresh browser contexts made all three the same speaker).
+  That was chosen so one code covers a speaker's phone and laptop, but it
+  makes the link a standing credential: forwarded, photographed or left in a
+  mailbox, it signs in whoever has it, indefinitely, and revoking does not
+  evict devices already in. You said (2026-09-08) multi-use is not
+  necessarily the right future. The alternatives, cheapest first:
+  - (a) **single-use** — one condition in the redemption query; the code
+    burns on first redemption like a device phrase does. A second device is
+    then added by the speaker from their menu (**Link another device**, a
+    three-word phrase that lives ten minutes), which already works and needs
+    no organiser. Cost: an organiser who opens the link to check it consumes
+    it, so the "switch or stay" prompt must become "this will use it up".
+  - (b) **single-use plus expiry** — the same, and the code dies unused
+    after a window (say seven days), so a forgotten email is not a live
+    key. Cost: a re-mint for late arrivals.
+  - (c) **multi-use with a device ceiling** — needs the per-device tokens
+    of D4 to count anything; not available before D4 lands.
+  - (d) **keep multi-use**, and document it as the accepted risk it already
+    is in SECURITY.md.
+  I recommend **(b)**, with (a) as the fallback if a window feels like
+  friction. Either way, two things found while measuring should go in the
+  same change: the login page shows *"revoked or replaced"* for a rate-limited
+  attempt too (four wrong codes from one address, then the correct link is
+  refused for fifteen minutes with the wrong reason), and the server's own
+  message still says codes "work once and expire after 10 minutes", which
+  was never true of a speaker code.
+
+- **R39 · The event login's failure limits, and what they say.** [LIB-101] D3
+  phase 2, merged into `dev` on 2026-09-10; you walked it on 2026-09-10 and
+  asked for two things, both now in. Get an event password wrong three times:
+  the answer should read *"Two more tries before a two-minute wait."*, and once
+  more *"One more try…"*. The fifth wrong password should start a clock on that
+  same answer — *"You can try again in 2:00."*, ticking, with the button
+  reading *Try again in 1:59* — rather than making you press again to find out.
+  Five more wrong ones after the wait should warn the same way about a
+  fifteen-minute one. Still unchecked in a browser by you: the organiser's
+  notice with its reset on Manage Event → Audit, and the password fields on New
+  event and Settings, which lead with the generated phrase and carry the advice
+  that replaced the withdrawn policy.
+
+- **D6 · Which relays does an instance default to?** [LIB-221] Filed
+  2026-09-16 with the Nostr publishing design. `NOSTR_DEFAULT_RELAYS` seeds
+  every event's relay list when an organiser enables Nostr; you said you would
+  name them. My fallback if you do not: `wss://relay.damus.io`, `wss://nos.lol`,
+  `wss://relay.nostr.band`. The list also rides in every njump link as relay
+  hints, so a relay that drops NIP-52 kinds makes the session badge land on
+  nothing.
+
+- **D7 · Do livestream links go to Nostr without a switch?** [LIB-240] Filed
+  2026-10-02 from the review of #131. A session's livestream links go into its
+  calendar entry whenever it carries them, for as long as it is on the relays;
+  Telegram has a dedicated setting for the same links because a stream
+  address is often the key to the room. Options: keep as is (SECURITY.md
+  already says so), a per-event switch off by default beside the triggers, or
+  no stream links in calendar entries at all. My pick if you do not: the
+  switch, off by default, since the enable warning is the only thing standing
+  between an organiser and a public stream address today.
+
+## Blockers
+
+_None. What is outstanding is your review and decisions above._
+
+---
+
+# Backlog
+
+_The only queue of future work, priority-ordered. Top High-Priority item = next up.
+Reordered on 2026-12-14; the reasoning for each move is in that commit's message._
+
+## High Priority
+
+- **A production event export is sitting untracked in a directory git will
+  happily commit.** [LIB-111] Noticed 2026-09-02 when a `git add -A` swept
+  `_planning/valley-2026-09-02.json` (72 KB, 2447 lines), its `.import.json`
+  twin and `_planning/tools/export-to-import.py` into a commit; they were taken back out
+  before it was pushed, but nothing stops it happening again. `.gitignore`
+  covers only `_planning/transcripts-backup/` and
+  `docs/hosting.md`, so every other working file there is
+  fair game — and this one is a real event's export, carrying real
+  attendees' names, in a repo whose upstream is public
+  (`Valley-of-the-Commons/LibreSesh`).
+
+  **Nothing leaked** — verified 2026-09-02 across every ref, both worktrees,
+  stashes and the object store. The hole is still
+  open, though, and that is what this item is: the next `git add -A` in that
+  directory does the same thing again.
+
+  The fix is a line or two: ignore `_planning/*.json`, or invert it and
+  ignore `_planning/` while un-ignoring `specs/`, `plans/` and anything else
+  meant to be shared. Decide which way round, because the inverted form is
+  the one that stays safe as new working files appear.
+
+- **Fixes from your review** (2026-09-07, from the review sheet — each is a
+  bug you saw in a real browser, so they go before anything reasoned). One
+  commit each; when one lands, its line leaves here and the CHANGELOG gets
+  it.
+  - **R24 · Find a setting only rings some settings, and knows too few.** [LIB-95]
+    Your words: *"The picking and finding with yellow ring only works for
+    some items. Also, not enough settings are indexed."* Two faults in
+    `lib/adminSearch.ts` and the scroll-and-ring hand-off: the index is
+    missing settings, and for some of the ones it has, picking the result
+    does not reach the field. Likely the fields whose `id` the index names
+    are not the ones rendered, or sit inside a tab section that mounts
+    lazily — check each index entry against a real element.
+  - **R27 · The `@` menu does not narrow as you type, and drops the phone
+    keyboard.** [LIB-96] Your words: *"It's not as narrow as you type. Also keyboard
+    doesn't stay up on phone!"* In `MentionTextArea.tsx`: the filter is not
+    applied (or is applied to the wrong query — `findMentionQuery` vs. what
+    is rendered), and a tap on a row blurs the textarea before the insert —
+    the row needs `onPointerDown` + `preventDefault`, or focus restored
+    after the insert.
+  - **R30a · The format beside the title wraps too early.** [LIB-97] Your words:
+    *"Format is shown but line breaks too early, there is space left."* The
+    format chip beside the title breaks onto its own line while the title
+    row still has room — a `flex-wrap`/`min-width` interaction on the title
+    row (2026-09-05, tags change).
+
+- **Cap concurrent SSE connections per identity.** [LIB-196] `/stream` is the
+  one route that never calls `limit()`, so a single cookie can hold unbounded
+  open sockets from one address — twenty opened back to back all answered 200
+  on 2026-09-10. A token bucket is the wrong tool for a long-lived connection:
+  the cost is concurrency, not rate. Cap what the broker will hold for one
+  identity (four is a phone, a laptop and a spare tab) and close the oldest
+  past it, so reloading never locks a person out of their own event. Nothing
+  mitigates this today, which is why it sits above the two below.
+
+- **`X-Forwarded-For` is unguarded, and the login limits now depend on it.**
+  [LIB-129] With `TRUST_PROXY=1` the app reads the address from the header, so
+  an instance also reachable off-proxy lets a caller write their own address.
+  That was a limit-evasion problem before D3 phase 2 and is a denial-of-service
+  one after it: a forged address escapes the per-address wait, and forging ten
+  distinct ones trips the per-event closure that stops an event admitting
+  anybody. `SECURITY.md:148` and the `deploy.md` env table say to set
+  `TRUST_PROXY=1` behind a proxy; neither says the app must then be
+  unreachable except through it. Documentation first, since that is the actual
+  control; a hop count or a trusted-proxy list is the code answer if a
+  deployment ever needs one.
+
+- **Hash identity and calendar tokens at rest.** [LIB-112] From your security question
+  (2026-09-05): a copy of the database — a backup, a volume snapshot, a
+  screenshot of a `SELECT` — should not be a sign-in credential. The tokens
+  are random (~131 bits), so a plain `SHA-256` at rest is enough: cookie and
+  feed URL keep carrying the plaintext, the server hashes on lookup. Migration
+  018 hashes `identities.token` and `ics_token` in place, which keeps every
+  existing cookie working and every old backup restorable. `identity.ts` and
+  `agenda.ts:78` change; the backup warning and the threat-model row get
+  weaker in the good sense. It does **not** protect anyone from the running
+  server — see SECURITY.md, *The running server can act as any
+  user* — and the file still needs encrypting for the names in it and the
+  crackable speaker-code hashes. Its own branch: it is a migration on identity.
+
+- **Per-device sign-in (D4, decided).** [LIB-103] Builds after the token
+  hashing above, since both are migrations on identity. Settled
+  2026-09-09. Approach **B**: one random token per device, issued at
+  redemption, stored hashed in a `devices` table (identity, hashed token,
+  origin `login page|phrase|code|link`, first seen, last seen), the cookie carrying
+  the device token, revocation per device. This is what lets "revoke the
+  speaker code" evict the devices it let in, and an organiser sign out one
+  device without the others. Rejected: A (rotate the token, evicting every
+  other device at once) as too blunt; C (a device id plus a block list) as B's
+  plumbing without B's list. **No IP address or geolocation, ever** — comparing
+  login locations is unreliable (a venue is one NAT, a VPN is anywhere) and
+  turns a scheduling tool into a tracker; the model-free signal that a takeover
+  happened is the redemption itself. Who sees it: everyone their own devices,
+  organisers a device *count* and sign-out on a profile — no browser strings on
+  show. Its own branch, a migration on identity, so it follows the token
+  hashing in D3. Device *counting* needs no fingerprinting: a redemption is an
+  audited event, so "how many devices joined this account" is already exact;
+  telling them *apart* is what B adds.
+
+- **Account notices, and account history on the profile.** [LIB-104] Endorsed
+  2026-09-09; buildable now, needs none of D4's model change. Two parts.
+  (1) **Notify the person** whenever someone becomes them or their profile
+  moves under them, intended or not: a device signed in via speaker code,
+  speaker link or device phrase; a profile merged into theirs or theirs into
+  another; a claim approved or declined; a role changed (the live frame
+  already moves the state — this keeps the record). New notification kinds on
+  the existing per-identity inbox (`notifications.ts`, migration 020); the
+  redemption notice is the smallest, highest-value first commit, since it is
+  the earliest possible takeover warning and costs nothing in privacy. Each
+  new kind gets a mute toggle and a bell test, per the silence rules the
+  suite already pins. (2) **Account history on the profile, organisers only:**
+  the audit already records code mint/revoke, phrase mint, redemption,
+  redemption-failed, role set, claim request/approve/decline and merge — so
+  this is a query over existing rows plus one missing detail (the redemption
+  row carries no event and does not name which code adopted the device). The
+  device *count* shown here is exact today; the per-device list and sign-out
+  are D4.
+
+- **Telegram announcements, what is left.** The build shipped in 0.8.0
+  (spec `_planning/specs/telegram-announcements.md`). Still open:
+  - **Encrypt the bot token at rest.** [LIB-213] `events.telegram_bot_token`
+    is the one plaintext credential in the database. The Nostr signing key is
+    already encrypted under a key derived from the instance secret, so this
+    is the same helper applied to a second column, plus a migration.
+  - **Any group member can `/unbind`, and SECURITY.md does not say so.**
+    [LIB-223] Decide whether that is accepted, and write it down either way.
+  - **A restart empties the announced set**, so moves go quiet until each
+    session is announced again. [LIB-225]
+  - **Saving a bot or minting a code discards an unsaved line.** [LIB-226]
+  - **Room scope**: announcing only some rooms into a group. No issue yet.
+  - **The deploy-doc issue** whose creation timed out on 2026-09-15 was never
+    filed: `docs/deploy.md` and `docs/hosting.md` do not mention Telegram,
+    `TELEGRAM_BOT_TOKEN` or `PUBLIC_URL`.
+
 - **Deploy paths, and what is actually proven.** [LIB-127] Railway builds from
   `deploy/Dockerfile` (`railway.json` pins the builder — Railway's Node
   autodetection runs a plain `npm ci`, which honours our `ignore-scripts=true`
@@ -974,18 +593,195 @@ _The only queue of future work, priority-ordered. Top High-Priority item = next 
   next deploy is their first real run. `deploy/docker-compose.yml`, the Caddy
   front end and `deploy/backup.sh` have never been run at all; treat the first
   VPS deploy as their test. Railway notes: `docs/hosting.md` §10.
-- **`X-Forwarded-For` is unguarded, and the login limits now depend on it.**
-  [LIB-129] With `TRUST_PROXY=1` the app reads the address from the header, so
-  an instance also reachable off-proxy lets a caller write their own address.
-  That was a limit-evasion problem before D3 phase 2 and is a denial-of-service
-  one after it: a forged address escapes the per-address wait, and forging ten
-  distinct ones trips the per-event closure that stops an event admitting
-  anybody. `SECURITY.md:148` and the `deploy.md` env table say to set
-  `TRUST_PROXY=1` behind a proxy; neither says the app must then be
-  unreachable except through it. Documentation first, since that is the actual
-  control; a hop count or a trusted-proxy list is the code answer if a
-  deployment ever needs one.
 
+- **Profile and identity data-model items** [LIB-122, LIB-123, LIB-185] live in
+  `_planning/backlog/profile-and-identity.md` (split out 2026-09-09 at your
+  request): the login page not suggesting device linking to a merged-out device,
+  and the new one — a lost account cannot be merged back under its old
+  username, because the username is held by the signed-out identity and the
+  rename is refused. Design agreed 2026-09-09 in
+  `_planning/specs/account-recovery-merge-and-link.md`: the merge absorbs
+  the losing identity and redirects its device, rotating the survivor's
+  token by default.
+
+- **Search cannot find a person.** [LIB-106] Phases 2–4 of
+  `_planning/specs/search.md`, which is written and settled — phase 1
+  (event-wide filters and the "Search everywhere" hand-off) shipped
+  2026-09-04. `@ada` resolves in a comment and a speaker's name opens a
+  profile, so the app knows who people are, but typing a name into the
+  search box searches the *credits* on sessions: it finds their sessions
+  and not them. What is left, in order:
+
+  - **`scorePerson` and the merge rule.** Username 60 exact / 45
+    word-start, name 40, bio 6 — and two ranked lists rather than one
+    score across both types, because a single scale would have to promise
+    that 45 points of username mean the same as 45 of session title. The
+    merge: an exact hit first whatever it is (an attendee whose username
+    is `design` must not outrank the session called "Design"), then people
+    who were named, then sessions, then bio-only people. Person rows in
+    both the popdown (max 3) and the page (a People section).
+  - **`@handle`** — a query starting with `@` is a people query: strip it,
+    match usernames only. Same grammar as a mention, which is where people
+    learn it.
+  - **Bio-only matches**, page only. Never in the popdown: a row there
+    that cannot say why it is present reads as a bug.
+
+  Decided and not to be relitigated: tags are **not** offered as rows in
+  the search box (a tag is a lens, not a destination — it has no page to
+  open), and there is no separate "Advanced search" mode, because the
+  search page is it.
+
+- **No write path under flaky connectivity.** [LIB-124] Reads recover well — `EventSource`
+  auto-reconnects and `useEventData` refetches the whole bundle on reopen, and
+  the header shows "reconnecting…". Writes do not: every mutation is a bare
+  `fetch` with no queue or retry, so a star/note/edit attempted while offline
+  fails with a toast and is lost. There is also no service worker, so a cold
+  load with no connectivity renders nothing. Full offline editing is an explicit
+  v1 non-goal (SPEC §Non-goals — no CRDT), but a small outbox that retries
+  queued writes on reconnect would cover the hallway-wifi case without one.
+
+- **Finer permissions** [LIB-105] (your words, 2026-09-08: "there should maybe be a
+  few more granular permissions"). First, what is already true, because it
+  was not what you thought: a speaker credited on an official session — a
+  keynote an organiser typed their name onto — **can edit its words** today,
+  whatever role they entered with, as long as their profile is linked to
+  them (claimed, or entered through a speaker code or link). What they
+  cannot do is move it or delete it. `tests/sessionSpeakers.test.ts` pins
+  all three. If a speaker you watched could not edit, the profile was not
+  theirs yet — that is the claim flow, not the matrix. Candidates for new
+  switches, each one line in `capabilities.ts` plus a server check and a
+  client predicate, with the parity test walking them for free:
+  - **session.edit_credited** — make the "credited = may edit" rule a
+    switch rather than a constant, for events that want official copy
+    frozen.
+  - **session.move_credited** — let a credited speaker reslot their own
+    official talk (room, time), today organiser-only.
+  - **contribution.edit_own** — edit a note after posting; today the only
+    edit is delete-and-repost.
+  - **proposal.moderate** — withdraw anyone's pitch, today organiser-only
+    and not switchable.
+  - **person.edit_credited** — let a speaker fix the bio of a co-host they
+    share a session with.
+  Not proposed: switches on rooms, tags, settings, trash, roles — those are
+  what administering an event *is*, and the matrix's own comment says so.
+  Phase 4 of `_planning/plans/2026-09-08-permission-integrity.md`; phases
+  1–3 are in CHANGELOG, so each new switch is one line in
+  `capabilities.ts`, a server check, a client predicate, and a row in each
+  of the two sweeps.
+
+- **The permissions matrix still flicks on a switch.** [LIB-113] Reported 2026-08-31
+  together with the grid's drop flicker. The grid half is **found and fixed**
+  (2026-09-05, `91a497e`, CHANGELOG `[Unreleased]` → Fixed, R28): the hold
+  was never handed the save to wait for, so it let go on the next tick — the
+  lane re-layout this entry used to suspect was not it. The matrix half is
+  untouched and still needs eyes on a real browser: neither the container nor
+  the suite has a DOM, so the paint itself is untested.
+
+  For the permissions matrix there is no remaining suspect on file. The
+  optimistic overlay does move the switch on click, so if it still flicks, the
+  next thing to establish is _which_ of the three states is wrong and when —
+  note that `busy !== null` disables every switch in the table during a save,
+  and a disabled `Toggle` restyles, which is a visible change that is not a
+  revert and could easily read as one.
+
+- **Instance-level audit rows have no screen — and no pruning.** [LIB-116] A
+  whole-database backup, an event created from the landing page, or any
+  device-link mint/redeem/failure carries no `event_id`, so those rows are
+  invisible in Manage Event → Audit, which is per-event by design. They are the
+  instance owner's business and there is no instance admin page to put them on.
+  Noticed 2026-08-31: `pruneAudit` deletes by `event_id`, so these rows also
+  grow without limit — slowly (they are all rare actions), but forever.
+
+## Medium Priority
+
+- **The format exists; three places still do not use it.** [LIB-107, LIB-108, LIB-109] Landed 2026-09-02
+  (migrations 014 and 015, `session_formats`): defined per event in Manage
+  Event, picked at the top of the session form, shown on the session sheet,
+  carried by clones, the export and the importer. It carries no length —
+  migration 014 gave it one and 015 took it away, because a format that
+  retimes the session it describes makes one field answer two questions. What
+  was left out on purpose, because none of it is needed for a format to be
+  worth having, and each is a separate decision:
+
+  - **Filtering by format.** It is the obvious second filter after tags, and
+    `useFilters.ts` already carries `rooms`, `tags` and `tracks` in the URL —
+    a fourth is the same shape. Wants a decision about the filter panel on a
+    narrow header before it goes in, since that row already wraps.
+  - **The format on a block.** The grid card has room for about one more word.
+    It now spends it on the **Official** badge when an event turns that on
+    (migration 016), so this is no longer a free line — decide whether a
+    format shows as a colour dot rather than a name, and what happens on a
+    block that would carry both. Worth looking at a real grid first.
+  - **A placed pitch has no format.** `POST /proposals/:id/place` builds the
+    session without one (`routes/proposals.ts`), which is defensible — a pitch
+    never said what kind of thing it was — but it means the one path that
+    creates a session outside the form always creates a formatless one. Either
+    the pitch form gains the picker, or placing one asks.
+
+  Two smaller notes from building it. The import document now has `format` at
+  the top meaning "this is a LibreSesh document" **and** `format` on a session
+  meaning what kind of session it is; they are different scopes and both read
+  correctly, but it is a collision worth remembering before either is renamed.
+  And `SUGGESTED_FORMATS` in `shared/formats.ts` is the seed list — suggestions
+  an organiser clicks, never rows created for them — so adding to it is free.
+
+- **Pitch board.** [LIB-114, LIB-115] What is left is defaulting the creator as
+  host (a new pitch starts with an empty speaker field,
+  `ProposalModal.tsx:42`) and splitting the board into hot/new. The plan that
+  carried these was retired on 2026-09-04; its
+  up/down-vote assumption is **withdrawn** (decided 2026-08-31): interest stays
+  one-way, so no `proposal_votes` table, no migration, and `interestCount`
+  keeps its name and its meaning in `EventExport`. The button already wears an
+  up-arrow rather than a star, which was only ever about the glyph colliding
+  with "on my agenda".
+
+- **Mentions in pitches.** [LIB-110] Mentions resolve in descriptions, bios and
+  notifications; a pitch is the one place they do not. What is left is the
+  same three steps for a pitch (`ProposalBoard`,
+  `ProposalModal`, `routes/proposals.ts`): the `people` list where it
+  renders, the composer, and a notify call on its write route with a
+  `proposal` subject — which the bell already knows how to open. And
+  resolution is still by username only, so a mention of an unclaimed profile
+  — a name typed onto a session before that person arrives — has no inbox to
+  wait in; deliver on adoption (`adoptProfile` in `people.ts`) when this is
+  picked up.
+
+- **The importer still only creates an event.** [LIB-117, LIB-118]
+  What is left of that job:
+  - **Importing into an _existing_ event.** The route only creates, so a whole
+    transcribed programme still cannot be dropped into the event you are
+    already running; the session form is the only way in, one session (or one
+    run) at a time. Wants `POST /events/:slug/import`, gated on event admin
+    rather than the instance key, matching rooms/tracks/tags to the existing
+    ones by name instead of creating duplicates — same transaction and same
+    `dryRun` as now.
+  - **Duplicate a day.** The repeat control repeats _one_ session; copying a
+    whole day's programme onto other days is still hand work. Same expansion,
+    a different front door — an action on the day rail rather than in the
+    session form.
+
+- **Lockdown, deferred out of D3 on 2026-09-09.** [LIB-188] Designed in full
+  as §4 of the D3 spec and phases 3 and 5 of its plan; not being built now.
+  The principle: any admin may freeze an event, and only the instance
+  password lifts it, which closes today's hole where anyone holding the admin
+  password can undo an archive. Wants migration `018_lockdown.sql` (three
+  columns), `requireWritable` refusing `409 locked`, a freeze and lift route
+  pair, the red band and a Security section in Settings; the second cut adds
+  a `LOCKDOWN=1` env switch, a `.lockdown` file beside the database and
+  **Evict everyone**. Nothing in the three approved phases depends on it.
+
+- **Compact button overrides do nothing.** [LIB-121] `SecondaryButton className="py-1"`
+  and the `py-1.5` variants in DetailSheet, ProfilePage, ProposalBoard and
+  AdminPermissions are dead: Tailwind emits `.py-1` and `.py-1.5` _before_ the
+  primitives' `.py-2.5`, so the base always wins and those buttons are full
+  height. Verified in the built CSS on 2026-08-31. Predates the button-height
+  fix — that change kept the situation identical rather than creating it. Wants
+  either a real `size` prop on the button primitives or `tailwind-merge`; a
+  call site cannot win this with a class name.
+  Checked 2026-12-14: `tailwind-merge` 3.6.0 is a dependency now and
+  `lib/utils.ts` wraps it, but the button primitives in `ui.tsx` do not call
+  it, so the overrides are still dead. Routing the primitives' `className`
+  through that helper is the fix, with no new dependency.
 
 - **27 React Compiler findings, surfaced by eslint-plugin-react-hooks 7.** [LIB-130]
   The flat-config migration brought fourteen new rules with it. Eleven pass and
@@ -999,22 +795,52 @@ _The only queue of future work, priority-ordered. Top High-Priority item = next 
   "derive state from props" that wants to be computed during render instead.
   Each rule turned back on is its own commit.
 
-- **Nostr publishing, what is left after the merge.** The build landed on
-  `dev` with #131 on 2026-09-28 (CHANGELOG, *Unreleased*); the spec is
-  `_planning/specs/nostr-publishing.md`, the plan
-  `_planning/plans/2026-09-16-nostr-publishing.md`, Linear project *Nostr
-  publishing*. Still open, all yours:
-  - Verify on a public relay with Flockstr or Coracle and an ordinary client,
-    on staging; the sandbox cannot reach one. Includes the at-rest secret
-    rotation with `_PREVIOUS` set for one boot [LIB-220].
-  - D6, the default relay list — until it is decided, a newly enabled event
-    starts with no relays and publishes nothing [LIB-221].
-  - D7, whether livestream links need a switch of their own before they go
-    into a calendar entry, as they have on Telegram [LIB-240].
-  Not in this iteration: reading RSVPs back, signing in with a key,
-  remote signing (NIP-46), `p` tags for speakers.
+- **The two files that keep growing, what is left.** [LIB-155] The first pass
+  shipped in 0.8.1 (PR #142): `AdminPage.tsx` went from
+  2,710 lines to **822** and `SchedulePage.tsx` from 1,878 to **1,402**, by
+  moving whole tabs, editors and hooks into files of their own. Two pieces
+  were left on purpose:
+  - AdminPage's **Settings tab** (~250 lines of form plus its state). The
+    unsaved-changes guard on the tab bar reads that state, so moving the tab
+    means deciding where the draft lives first.
+  - SchedulePage's **render** (~700 lines of markup: header rows, grid, list,
+    modals). About 35 tests read that markup as text from `SchedulePage.tsx`,
+    so each section moved needs its tests pointed at the new file.
 
-## Medium Priority
+- **Whole-app UI sweep.** [LIB-153] The primitives landed, the admin page is done, and
+  as of 2026-08-31 every modal is on the `Modal` primitive (`fb5c759`).
+  **Recounted against the tree on 2026-09-05: 51 bare `underline` usages**, up
+  from 49 on 2026-09-04 and 38 on 2026-09-03 — the bell, the landing page and
+  the split-out admin tabs each brought one or two, which is exactly why this
+  is recounted rather than carried forward. (Before that it claimed 21 three
+  times running, because it was counted against a fixed list of files instead
+  of the tree, so it could not move.) **The method, so the next count is comparable:**
+  `grep -roE '(^|[^-])underline' --include='*.tsx' web/src` — which counts
+  `hover:underline` and skips `no-underline` — then drop `components/ui.tsx`
+  (8, the primitives themselves) and the 3 `[&_a]:underline` in prose wrappers
+  (links inside rendered markdown keep their underline deliberately). Today's
+  spread (54 before the 3 prose wrappers come off): ProfilePage 7,
+  ProposalBoard 6, SessionDetail 5, AdminPage 5, SessionModal 4,
+  SchedulePage 4, LandingPage 3, AgendaPage 3, SearchPage 2, NewEventPage 2,
+  ImportPage 2, MentionText 2, FilterMenu 2, EventListPage 2, AdminBackup 1,
+  AdminAudit 1, NotificationBell 1, Tour 1, Login page 1.
+  Count the tree, not the files this entry happens to name.
+  **Recounted 2026-12-14: 73** by the same grep, before `ui.tsx` and the
+  prose wrappers come off, against 54 at the same step on 2026-09-05.
+
+- **ARCHITECTURE.md concurrency paragraph.** [LIB-154] §Realtime documents broadcast and
+  heartbeats but never states the model: last-write-wins, `assertNotStale`
+  409 on an `updated_at` mismatch, no CRDT by design.
+
+- **Write down what pitch and proposal each mean.** [LIB-191] Pitch is the act,
+  the proposal board is the place it goes, and neither word replaces the other —
+  "pitch a session to the proposal board" is correct as written. Nothing states
+  that, so the internal `proposal` naming keeps reading as pending cleanup: it
+  was proposed as a rename and built once (PR #112, closed unmerged 2026-09-15)
+  before Marcel settled it the other way. One box: a short note in
+  ARCHITECTURE.md under §Why proposals are a separate table, and reword
+  `tests/pitchVocabulary.test.ts`, whose header still calls the identifiers "a
+  separate decision" that "stay for now" when the decision is now made.
 
 - **What a "week" means in a long event.** [LIB-189] Two edge cases left
   behind when the day picker shipped: a Sunday-start event splits every
@@ -1046,16 +872,6 @@ _The only queue of future work, priority-ordered. Top High-Priority item = next 
   sending the organiser to the People tab and back. Same control, harder host —
   the combobox already has a listbox, a create-a-person row and the
   `onlySelf`/`isAdmin`/archived rules to respect.
-
-- **A real date/time picker for the session modal.** [LIB-132] The native
-  `<input type="date">`/`<input type="time">` are the last controls not wearing
-  the app's own field styling, and the browser's popup cannot be themed — the
-  same complaint that moved every `<select>` to Base UI. Deferred out of the
-  shadcn/Base UI migration on 2026-09-04 because the right control depends on
-  a decision nobody has made: a one-day unconference wants a time picker and
-  no calendar at all, while a fortnight-long event wants a month grid. A real
-  calendar means `react-day-picker` (~12 kB gz) on top of Base UI, which is a
-  bundle question as much as a design one. Decide the shape first, then build.
 
 - **A calendar token is minted once and can never be revoked.** [LIB-187]
   Noticed 2026-09-09. `POST /calendar-token` writes 24 random bytes into
@@ -1090,6 +906,14 @@ _The only queue of future work, priority-ordered. Top High-Priority item = next 
   Deferred out of the first cut on 2026-09-03; the controls now live in the
   When-and-where group's **Series** field. Follow-ups from the same review:
   tz-aware time-of-day propagation, and `series_id` on export/import.
+
+- **Filed in Linear, never written up here.** The issue holds the text for
+  each; none has a spec.
+  - **An API credential that is not a browser cookie.** [LIB-203]
+  - **Open event: anyone with the bare `/e/:slug` link enters as a viewer, no
+    password.** [LIB-200]
+  - **Export and import pick their parts: every section of the document, both
+    ways.** [LIB-201]
 
 ### Forms
 
@@ -1159,42 +983,6 @@ w-48`, the other `w-full` — so they are exempted by name in
   `tests/popoverOverflow.test.ts`, which also asserts the reason still holds.
   Moving them over would delete the last two copies of the dismiss effect and
   let that allowlist go away.
-
-- **Revisit what Floating UI costs the first paint.** [LIB-140] Adopting
-  `@floating-ui/react` for the popover fix (`3c3030c`) took the bundle from
-  134.3 to 152.5 kB gzipped — **+18.2 kB, about 13%** — on a single JS chunk
-  that is already 489 kB raw. Worth asking whether that is the right trade on a
-  phone at a conference venue, which is the network this app is actually used
-  on.
-
-  The argument _for_ reducing: `@floating-ui/react-dom` is roughly a third of
-  the weight and does the whole job the bug needed — `strategy: 'fixed'`,
-  `shift`, `flip`, `size`. Everything above that line is convenience.
-
-  The argument _against_, which is why the fuller package was chosen: the extra
-  weight buys `useDismiss`, `useRole` and `FloatingFocusManager`. Dropping to
-  `react-dom` means hand-rolling the outside-click/Escape effect again in every
-  popdown — the four near-identical copies this change set out to delete — and
-  losing focus return on close, which is a real accessibility regression, not
-  just tidiness. `FloatingFocusManager` pulls in `tabbable` and is likely the
-  bulk of the 18 kB, so the cheap middle option is to keep `useDismiss`/
-  `useRole` and do focus return by hand.
-
-  **Measured 2026-09-15, and the premise has moved.** "Measure before
-  deciding: most of the win may be elsewhere" was right. Every route is a
-  `React.lazy` chunk now, so the single 489 kB / 152.5 kB-gzipped bundle is
-  gone: first paint pulls `index` (251.8 kB raw, 80.0 kB gzipped), `icons`
-  (13.8 / 4.8) and the one route asked for — about **87 kB gzipped for the
-  landing page** against 152.5 for everything. And Floating UI is not in the
-  entry chunk at all: its `floating-ui-focusable` / `-inert` markers appear
-  only in `EventBar`, `Modal`, `TimeField`, `Calendar`, `FilterMenu`,
-  `SearchBox`, `QrCode`, `AdminPage` and `SchedulePage`, all of them lazy. So
-  the 18.2 kB is paid on the first route with a popover in it, never on the
-  first paint this item was about. **Recommendation: keep `@floating-ui/react`
-  whole and close this.** Trading `useDismiss`, `useRole` and
-  `FloatingFocusManager` for the four hand-rolled Escape effects and no focus
-  return would now buy nothing a phone on venue wifi can feel. Worth reopening
-  only if the entry chunk itself grows — that is the number to watch.
 
 - **A track window cannot close a day.** [LIB-141] Noted 2026-09-01 when track hours
   landed. An override row is a window and a window must end after it starts, so
@@ -1292,13 +1080,6 @@ w-48`, the other `w-full` — so they are exempted by name in
   deciding too: whether reacting to a wrap is right at all, since every control
   that hides itself to save space is one somebody then cannot find.
 
-- **React 18 → 19, and react-router 6 → 7.** Deferred through the whole Base UI
-  migration and never needed: Base UI supports React 18, so nothing was blocked
-  on it. It stays worth doing eventually — 19 is where the ecosystem is heading
-  and the router bump comes with it — but there is no pull for it now, and a
-  major React bump on a working app is risk bought for nothing. Revisit when a
-  dependency actually asks for it.
-
 - **Show an organiser the old addresses an event still answers to.** [LIB-145] Renaming
   an event has existed since 2026-09-01, and every former slug goes on resolving, but
   nothing in the UI lists them — the only trail is the _renamed_ rows in the
@@ -1362,14 +1143,18 @@ data/app.db-shm`, restart and let boot reseed. Easy to get wrong in the
   find-and-replace: 222 identifier hits across the TypeScript alone, plus
   README, ARCHITECTURE, CHANGELOG and the SPEC.
 
-- **`HelpMenu` falls back with `??`, which only catches `undefined`.** [LIB-150] So an
-  empty `VITE_BUILD_COMMIT` prints blank rather than `unknown`
-  (`HelpMenu.tsx:26-27`); `||` fixes it. All that is left of the "About shows
-  no commit" report from 2026-09-01 — the cause was a stale dev server, not
-  the stamping, and a fresh one stamps correctly. Two characters.
+- **The About panel's tag falls back with `??`, which only catches
+  `undefined`.** [LIB-150] An empty `VITE_BUILD_TAG` prints blank rather than
+  `unknown` (`About.tsx:28`); `||` fixes it. The commit line beside it was
+  fixed when `HelpMenu` became `About`. Two characters.
+
+- **Event dates and dated breaks still use the native date input.** [LIB-205]
+  What is left of the date/time picker decision: the session form has its own
+  time field and calendar, these two forms do not.
 
 - **Print / PDF grid.** [LIB-151] Unconferences put the grid on a wall. A print
   stylesheet would cover most of it.
+
 - **Self-hosting a single event without being a sysadmin.** [LIB-186] Floated
   2026-09-09 out of the "what if the host is not trusted" question. A shared
   instance cannot offer that guarantee, because the host serves the
