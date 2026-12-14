@@ -17,8 +17,7 @@ the state of a branch, not work to pick up.
 _Nothing is in flight._ `main` carries **0.8.0** (PR #140, 2026-11-11).
 **0.8.1** is cut on `dev` and tagged `v0.8.1` on its release commit
 (2026-12-14); it gives a version to the work `main` already had under
-`[Unreleased]` and adds the page split from PR #142. The commit and the tag
-exist only in the local checkout until pushed; see **Blockers**.
+`[Unreleased]` and adds the page split from PR #142.
 
 ## Awaiting your review
 
@@ -41,11 +40,9 @@ that is where these break.
 
 ### Waiting on your yes
 
-- **Push `dev` and the `v0.8.1` tag.** This container cannot push, so it is
-  `git push origin dev v0.8.1` from the host.
-- **Merge 0.8.1 into `main`.** A `dev` → `main` pull request, once the push
-  is done. What production gains is the page split and the version number;
-  the rest of 0.8.1 is already there.
+- **Merge 0.8.1 into `main`.** The `dev` → `main` pull request is open. What
+  production gains is the page split and the version number; the rest of
+  0.8.1 is already there.
 
 ### Look at these (browser)
 
@@ -436,12 +433,7 @@ reused number would repoint a filename and every link to it. Rule recorded in
 
 ## Blockers
 
-- **This container cannot push to GitHub.** `git fetch` and `git push` over
-  SSH fail with *Host key verification failed* (2026-12-14) and `gh` is not
-  signed in. Reading works over HTTPS, since the repository is public:
-  `git fetch https://github.com/marceljay/LibreSesh.git
-  '+refs/heads/*:refs/remotes/origin/*' --tags`. Unblocked by restoring the
-  container's SSH known-hosts entry and running `gh auth login`.
+_None. What is outstanding is your review and decisions above._
 
 ---
 
