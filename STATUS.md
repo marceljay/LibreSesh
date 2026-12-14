@@ -576,13 +576,13 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
     viewer password and viewer QR keep working. An event can then be public
     to read and ticketed to take part.
 
-  Open for the spec: codes minted unnamed for a ticket portal, where the
-  first redemption creates the person; bulk minting and a CSV of links, or
-  minting on purchase through an API credential [LIB-203]; what happens to
-  people already in by password when the setting is switched on. D5 must be
-  decided with this, since it asks whether such a code should be single-use
-  and this needs it multi-use. Revoking a ticket only evicts its devices
-  once per-device sign-in (D4) exists.
+  Settled 2026-12-14: batches are unnamed and exported as CSV or JSON
+  links; a lost code is regenerated; expiry covers speaker codes; codes
+  are multi-use. Deferred past the first version: the count of attendees
+  without a code, and restoring many codes at once. A limit of two or
+  three devices per code is wanted and comes with per-device sign-in (D4)
+  [LIB-103], as does evicting a revoked ticket's devices. D5 [LIB-102] is
+  answered as multi-use by this, pending your confirmation.
 
 - **Telegram announcements, what is left.** The build shipped in 0.8.0
   (spec `_planning/specs/telegram-announcements.md`). Still open:

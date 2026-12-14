@@ -136,13 +136,18 @@ them.
 
 ### 4. Codes are minted in batches
 
-Proposed, and it depends on open question 1 (unnamed codes).
+Decided 2026-12-14. A batch is minted unnamed, since a ticket portal does not
+know names in advance: each code gets its identity and role at mint and a
+person row that stays off the roster until the code is first redeemed. The
+first redemption asks for a username; later ones land on that person.
 
 An organiser mints a batch of any size, and can mint another at any time: a
 hundred now, a hundred more when the first run of tickets sells out. Batches
 are independent. A new batch does not touch the codes of an earlier one.
 
-- **The CSV is the response to the mint, and it is given once.** One row per
+- **The export is the response to the mint, and it is given once**, as CSV
+  or JSON. No QR images are exported: the portal draws the QR from the
+  link, as it does for its own tickets. One row per
   code: batch label, a running ticket number, the phrase, the full link.
   Only hashes are stored, so the file cannot be downloaded again. A lost file
   is answered by revoking that batch's unused codes and minting a new batch.
@@ -199,31 +204,32 @@ Two things the threat model should state:
   many personal codes at about 37 bits each. The `auth` rate limit and the
   per-event closure from D3 already meter redemption attempts.
 
-## Open questions
+## Decided 2026-12-14
 
-1. **Codes for people the organiser cannot name.** A ticket portal does not
-   know names in advance. Proposal: a bulk mint of *unnamed* codes. Each one
-   gets its identity and role at mint like any other, and a person row that
-   stays off the roster until the code is first redeemed; the first
-   redemption asks for a username. Later redemptions land on that person.
-   The alternative is to require a roster import with names first.
-2. **How the codes reach the portal.** A CSV of links from the bulk mint is
-   enough for a portal that can import one. Minting on purchase needs an API
-   credential that is not a browser cookie (LIB-203), which is its own item.
-3. **D5.** D5 (LIB-102) asks whether a speaker code should become
-   single-use, and the recommendation on file is single-use with expiry.
-   This feature needs a code that works on several devices. If this spec is
-   accepted, D5 should be settled as: multi-use, with the expiry rule above,
-   and a device ceiling once D4 can count devices.
-4. **Switching the setting on for a running event.** People who already
-   entered by the attendee password hold the role and no code. Proposal:
-   they keep the role; the setting only changes who can enter from then on,
-   and the Settings page says how many attendees have no code.
-5. **Restore for many codes at once.** If an event's date moves, every code
-   may be expired at the same time. A "restore all expired codes" action on
-   the People tab would cover it. Not needed for a first cut.
-6. **Whether the expiry rule covers speaker codes too.** Proposal: yes, one
-   mechanism. Speaker codes that exist today keep `expires_at NULL`.
+1. **Batches are unnamed.** See §4.
+2. **Export is CSV or JSON, links only.** No QR image export. Minting on
+   purchase needs an API credential (LIB-203) and is its own item.
+3. **Expiry covers speaker codes too.** One mechanism. Speaker codes that
+   exist today keep `expires_at NULL`.
+4. **A lost code is answered by Regenerate.** Codes stay hashed; the
+   original is never shown again.
+5. **A code is multi-use, with a device limit later.** The limit is two or
+   three devices per code by default. It is not built here: counting the
+   devices a code let in needs the `devices` table of D4 (LIB-103), and a
+   bare redemption counter would use up a slot each time a browser clears
+   its cookies. The limit is added to D4's scope. This also answers D5
+   (LIB-102) as multi-use, pending confirmation there.
+
+## Deferred past the first version
+
+- **The count of attendees without a code.** Switching the setting on for a
+  running event is allowed, and people who already entered by the attendee
+  password keep the role, which costs nothing to build. The Settings page
+  does not yet say how many they are.
+- **Restore for many codes at once.** Restore works one person at a time.
+  If an event is postponed after its codes have expired, an organiser
+  would restore each one by hand; a single action for the whole event can
+  follow if that proves to happen.
 
 ## Not in this spec
 
@@ -242,6 +248,5 @@ Each step is one commit with its tests.
 2. The expiry rule: the event setting, `expires_at` filled at mint, the
    expired message on the login page.
 3. Restore: the route, the profile page state and action, the audit row.
-4. The code-only setting: the `POST /auth` refusal, the login page, the
-   count of attendees without a code.
-5. Bulk mint and the CSV, once question 1 is answered.
+4. The code-only setting: the `POST /auth` refusal and the login page.
+5. Batch mint and the CSV or JSON export.
