@@ -562,6 +562,27 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   device *count* shown here is exact today; the per-device list and sign-out
   are D4.
 
+- **Personal attendee codes, and an event where the attendee role is by code
+  only.** [LIB-242] Asked for on 2026-12-14; needs a spec before code. The
+  event password grants a role and no identity, so each device that enters
+  with it is a new person. That is where most merge requests come from, and
+  it is why the password cannot be handed out per ticket or revoked per
+  person. The speaker code already works the other way: one profile, any
+  number of devices, the same identity on each. Two parts:
+  - **A personal code for an attendee**: the speaker code, link and QR
+    carrying a chosen role, attendee by default.
+  - **An event setting that makes the attendee role code-only**, while the
+    viewer password and viewer QR keep working. An event can then be public
+    to read and ticketed to take part.
+
+  Open for the spec: codes minted unnamed for a ticket portal, where the
+  first redemption creates the person; bulk minting and a CSV of links, or
+  minting on purchase through an API credential [LIB-203]; what happens to
+  people already in by password when the setting is switched on. D5 must be
+  decided with this, since it asks whether such a code should be single-use
+  and this needs it multi-use. Revoking a ticket only evicts its devices
+  once per-device sign-in (D4) exists.
+
 - **Telegram announcements, what is left.** The build shipped in 0.8.0
   (spec `_planning/specs/telegram-announcements.md`). Still open:
   - **Encrypt the bot token at rest.** [LIB-213] `events.telegram_bot_token`
