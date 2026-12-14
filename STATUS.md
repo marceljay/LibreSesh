@@ -563,7 +563,8 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   are D4.
 
 - **Personal attendee codes, and an event where the attendee role is by code
-  only.** [LIB-242] Asked for on 2026-12-14; needs a spec before code. The
+  only.** [LIB-242] Asked for on 2026-12-14. Draft spec, not yet agreed:
+  `_planning/specs/personal-attendee-codes.md`. The
   event password grants a role and no identity, so each device that enters
   with it is a new person. That is where most merge requests come from, and
   it is why the password cannot be handed out per ticket or revoked per
