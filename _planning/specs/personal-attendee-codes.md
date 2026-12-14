@@ -124,6 +124,16 @@ action.
 Regenerate stays what it is: a new code, the old one dead for good. Revoke
 stays a delete. Restore applies to an expired code only.
 
+**A lost code.** An organiser cannot show a person the code they were sent,
+because only its hash is kept. What the organiser can do, from that person's
+profile, is **Regenerate**: a new code, link and QR shown once on the
+organiser's screen, to hand over directly. The old code stops working; the
+devices the person is already signed in on are not affected. A person who
+has redeemed is found by username; one who has not is found by the ticket
+number the portal holds (§4). The ticket portal usually still shows the
+original link on the buyer's order page, which is the first place to send
+them.
+
 ### 4. Codes are minted in batches
 
 Proposed, and it depends on open question 1 (unnamed codes).
