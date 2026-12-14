@@ -124,6 +124,28 @@ action.
 Regenerate stays what it is: a new code, the old one dead for good. Revoke
 stays a delete. Restore applies to an expired code only.
 
+### 4. Codes are minted in batches
+
+Proposed, and it depends on open question 1 (unnamed codes).
+
+An organiser mints a batch of any size, and can mint another at any time: a
+hundred now, a hundred more when the first run of tickets sells out. Batches
+are independent. A new batch does not touch the codes of an earlier one.
+
+- **The CSV is the response to the mint, and it is given once.** One row per
+  code: batch label, a running ticket number, the phrase, the full link.
+  Only hashes are stored, so the file cannot be downloaded again. A lost file
+  is answered by revoking that batch's unused codes and minting a new batch.
+  The download says that the file holds live credentials.
+- **A batch has a label and a date**, so the People tab can say "Batch 2,
+  minted 3 November: 100 codes, 61 used". The ticket number runs on across
+  batches (1 to 100, then 101 to 200), so a number names one code for the
+  whole event. The portal keeps the buyer; the number is how an organiser
+  finds that buyer's code here.
+- **Revoke unused**, per batch: deletes the codes nobody has redeemed and
+  leaves redeemed ones alone. This is the clean-up for unsold tickets.
+- A batch takes its expiry from the event's rule at the time it is minted.
+
 ## Data model
 
 One migration. Nothing goes on `identities` (the rule from LIB-138).
@@ -134,6 +156,9 @@ One migration. Nothing goes on `identities` (the rule from LIB-138).
 - `events.code_expiry_rule TEXT NOT NULL DEFAULT 'never'`, with
   `events.code_expiry_days INTEGER` and `events.code_expiry_at TEXT` for the
   two timed rules.
+
+- `link_codes.batch TEXT` and `link_codes.ticket_no INTEGER`, both `NULL` for
+  a code minted for one named person.
 
 `expires_at` and `used_at` on `link_codes` are used as they are.
 
