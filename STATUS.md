@@ -14,10 +14,8 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-_Nothing is in flight._ `main` carries **0.8.0** (PR #140, 2026-11-11).
-**0.8.1** is cut on `dev` and tagged `v0.8.1` on its release commit
-(2026-12-14); it gives a version to the work `main` already had under
-`[Unreleased]` and adds the page split from PR #142.
+_Nothing is in flight._ `main` carries **0.8.1** (PR #143, 2026-12-14),
+tagged `v0.8.1`.
 
 ## Awaiting your review
 
@@ -37,12 +35,6 @@ that is where these break.
 **To report back:** one line per item — the id and a verdict. `R3 ok` /
 `R2 bad: chips overrun the title` / `D2 yes`. Skip any you didn't reach. Each
 *ok* I record as seen and clear; each *bad* becomes a fix.
-
-### Waiting on your yes
-
-- **Merge 0.8.1 into `main`.** The `dev` → `main` pull request is open. What
-  production gains is the page split and the version number; the rest of
-  0.8.1 is already there.
 
 ### Look at these (browser)
 
