@@ -6,7 +6,18 @@ implemented: yes
 written: 2026-09-16
 updated: 2026-09-17
 decisions: []
-linear: [P-LIB-31]
+linear:
+  - id: P-LIB-31
+    open:
+      - LIB-207 In Review
+      - LIB-208 In Review
+      - LIB-209 In Review
+      - LIB-210 In Review
+      - LIB-213 Todo
+      - LIB-223 Todo
+      - LIB-225 Todo
+      - LIB-226 Todo
+linear_checked: 2026-12-18
 ---
 # Telegram announcements — software design specification
 

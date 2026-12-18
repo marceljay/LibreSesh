@@ -6,7 +6,10 @@ implemented: no
 written: 2026-12-14
 updated: 2026-12-14
 decisions: []
-linear: [LIB-242]
+linear:
+  - id: LIB-242
+    state: Backlog
+linear_checked: 2026-12-18
 ---
 # Personal attendee codes, and an event where the attendee role is by code only
 

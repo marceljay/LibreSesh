@@ -5,8 +5,28 @@ status: built
 implemented: yes
 written: 2026-09-05
 updated: 2026-09-10
-decisions: [D3, D4]
-linear: [P-LIB-10, LIB-101, LIB-188]
+decisions:
+  - id: D3
+    state: decided 2026-09-09
+    where: this file
+  - id: D4
+    state: decided 2026-09-09, not built
+    where: STATUS.md, backlog item "Per-device sign-in" (LIB-103)
+linear:
+  - id: P-LIB-10
+    open:
+      - LIB-101 In Progress
+      - LIB-202 In Review
+      - LIB-129 Todo
+      - LIB-112 Backlog
+      - LIB-188 Backlog
+      - LIB-195 Backlog
+      - LIB-196 Backlog
+  - id: LIB-101
+    state: In Progress
+  - id: LIB-188
+    state: Backlog
+linear_checked: 2026-12-18
 ---
 # Security hardening
 

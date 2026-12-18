@@ -5,8 +5,20 @@ status: built
 implemented: yes
 written: 2026-09-16
 updated: 2026-09-17
-decisions: [D6, D7]
-linear: [P-LIB-32]
+decisions:
+  - id: D6
+    state: open
+    where: STATUS.md, Awaiting your review (LIB-221)
+  - id: D7
+    state: open
+    where: STATUS.md, Awaiting your review (LIB-240)
+linear:
+  - id: P-LIB-32
+    open:
+      - LIB-220 Todo
+      - LIB-221 Todo
+      - LIB-240 Todo
+linear_checked: 2026-12-18
 ---
 # Nostr publishing spec
 

@@ -6,7 +6,14 @@ implemented: no
 written: 2026-09-04
 updated: 2026-09-04
 decisions: []
-linear: [P-LIB-23]
+linear:
+  - id: P-LIB-23
+    open:
+      - LIB-133 Backlog
+      - LIB-187 Backlog
+      - LIB-200 Backlog
+      - LIB-242 Backlog
+linear_checked: 2026-12-18
 ---
 # Publishing a session — a link that works without the gate
 

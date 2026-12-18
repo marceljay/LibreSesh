@@ -34,8 +34,17 @@ status: built # draft | active | built | final | superseded | retired
 implemented: yes # specs only: no | partial | yes, set by the maintainer
 written: 2026-09-16 # the day the document was written
 updated: 2026-10-02 # the last day its content changed
-decisions: [D6, D7] # the numbered decisions this document carries
-linear: [P-LIB-32] # the Linear projects or issues it is the spec or plan for
+decisions: # the numbered decisions this document carries
+  - id: D6
+    state: open # open | decided <date> | dropped <date>
+    where: STATUS.md, Awaiting your review (LIB-221) # where it is recorded
+linear: # the Linear projects or issues it is the spec or plan for
+  - id: P-LIB-32
+    open: # a project lists the issues not yet Done or Canceled
+      - LIB-220 Todo
+  - id: LIB-106
+    state: Todo # an issue carries its own state
+linear_checked: 2026-12-18 # the day the Linear states were last read
 ---
 ```
 
@@ -43,6 +52,13 @@ linear: [P-LIB-32] # the Linear projects or issues it is the spec or plan for
   being built or partly built; **built**, shipped and in CHANGELOG; **final**,
   a review or audit, complete as written; **superseded**, replaced by another
   document, named in `superseded_by`; **retired**, dropped without a successor.
+- In a spec, each entry under `decisions` says whether the decision is settled and
+  where it is recorded. Each entry under `linear` shows what is still open:
+  a project lists its issues that are not Done or Canceled, with their
+  state; an issue shows its own state. These are a copy of Linear as of
+  `linear_checked` and go stale; refresh them whenever the spec is edited
+  or an issue it names is closed. Refreshing them is not a content change. Plans, reviews and backlog
+  files keep the short form, `decisions: [D6]` and `linear: [P-LIB-32]`.
 - `decisions` and `linear` are always lists, empty when there is nothing to
   list. A document lists only the decisions decided inside it or filed from it,
   not every one it mentions. Where a Linear project exists for the document,

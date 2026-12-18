@@ -6,7 +6,14 @@ implemented: partial
 written: 2026-09-09
 updated: 2026-09-09
 decisions: []
-linear: [P-LIB-22]
+linear:
+  - id: P-LIB-22
+    open:
+      - LIB-104 Todo
+      - LIB-122 Todo
+      - LIB-123 Todo
+      - LIB-185 Backlog
+linear_checked: 2026-12-18
 ---
 # Account recovery: merging two identities and linking the device that is left
 
