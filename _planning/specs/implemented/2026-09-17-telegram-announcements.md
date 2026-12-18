@@ -58,18 +58,18 @@ rendering, delivery, and the Manage Event interface.
 
 **Out of scope:** what an announcement *is*, which triggers exist, when one is
 due, and what must never be announced. Those rules are transport-neutral and
-are specified in [`announcements.md`](announcements.md); this transport implements them and does
-not restate them. Nostr is specified in [`nostr-publishing.md`](nostr-publishing.md).
+are specified in [`2026-09-17-announcements.md`](2026-09-17-announcements.md); this transport implements them and does
+not restate them. Nostr is specified in [`2026-09-17-nostr-publishing.md`](2026-09-17-nostr-publishing.md).
 
 ### 1.3 Referenced documents
 
 | Document | Relevance |
 | --- | --- |
-| [`_planning/specs/announcements.md`](announcements.md) | The transport-neutral rules this implements |
-| [`ARCHITECTURE.md`](../../ARCHITECTURE.md) §Telegram | Where this sits in the system |
-| [`ARCHITECTURE.md`](../../ARCHITECTURE.md) §Notifications | The per-person inbox this is deliberately not |
-| [`SECURITY.md`](../../SECURITY.md) §What a connected Telegram group sees | Disclosure and credentials |
-| [`docs/managing.md`](../../docs/managing.md) §Telegram | Organiser-facing instructions |
+| [`_planning/specs/implemented/2026-09-17-announcements.md`](2026-09-17-announcements.md) | The transport-neutral rules this implements |
+| [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §Telegram | Where this sits in the system |
+| [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §Notifications | The per-person inbox this is deliberately not |
+| [`SECURITY.md`](../../../SECURITY.md) §What a connected Telegram group sees | Disclosure and credentials |
+| [`docs/managing.md`](../../../docs/managing.md) §Telegram | Organiser-facing instructions |
 | [Telegram Bot API](https://core.telegram.org/bots/api) | The external interface |
 
 ### 1.4 Definitions
@@ -96,7 +96,7 @@ An event's schedule is readable only behind an event password. This transport
 gives an organiser the option of announcing part of it into a Telegram group
 they control: what is starting next, the day's programme each morning, and a
 session as it is added or moved. The triggers themselves are defined in
-[`announcements.md`](announcements.md); this document is how Telegram renders
+[`2026-09-17-announcements.md`](2026-09-17-announcements.md); this document is how Telegram renders
 and delivers them.
 
 All logic executes inside the LibreSesh server process. There is no separate
@@ -229,10 +229,10 @@ sequenceDiagram
 | Literal text is escaped | Allow Telegram's own `<b>`/`<i>` | A template is the one string in this system an organiser writes and Telegram parses. Escaping it means a stray `<` is a `<`, and never a 400 at 09:45 that nobody can see coming |
 | Checked on save, not on send | Validate at render time | A template that only breaks on a session with no speakers breaks for the first time in front of a room. Unknown placeholders and unbalanced brackets are both knowable early, so they are refused early — and, since `checkTemplate` is shared, reported as the organiser types rather than when they press Save |
 | The grammar lives in `shared/` | A copy per side | It is rendered three times — Telegram HTML, the Example modal, the live line under the box — and three copies of one grammar is three places for the preview to start lying. `templateParts` resolves the structure; each side draws it |
-| The digest and the moved note are not templated | One template for every message | Both list a day rather than a moment, so both are terse by design (`announcements.md` fixes the digest at terse). A line written for one session in a slot reads badly forty times over |
+| The digest and the moved note are not templated | One template for every message | Both list a day rather than a moment, so both are terse by design (`2026-09-17-announcements.md` fixes the digest at terse). A line written for one session in a slot reads badly forty times over |
 | `placed` separate from `added` | One trigger for both | Building a programme is twenty sessions in an afternoon; a pitch landing mid-conference is the case the feature exists for (U5). One trigger cannot serve both |
 | Every preset names a trigger that fires | A ladder that anticipates unbuilt triggers | "Light — one message each morning" sent nothing for as long as `digest` was unwritten. §8's own rule: never a control that cannot work |
-| Light is `up_next`, not `digest` | The digest at the bottom | [`announcements.md`](announcements.md) fixes only that Medium carries the digest. Putting the per-slot message lowest makes migration 023's stored default a named preset, so no event opens its panel on "custom" |
+| Light is `up_next`, not `digest` | The digest at the bottom | [`2026-09-17-announcements.md`](2026-09-17-announcements.md) fixes only that Medium carries the digest. Putting the per-slot message lowest makes migration 023's stored default a named preset, so no event opens its panel on "custom" |
 | `changed` is buffered to the next tick | Sent from the route like `added` | A reshuffle is a dozen writes and one piece of news. The 60s tick already *is* the coalescing window |
 | `added` inside the lead window sends the whole slot | Send the one session, then the slot | Two messages seconds apart saying nearly the same thing. Sending the slot and marking it keeps the rooms already in it visible |
 | `{streams}` is a placeholder the organiser adds, absent from the default line | Part of a preset, or always on | A preset is a *noise* choice; this is a *disclosure* choice. A session link meets the password gate and a stream address does not, so it is not something to acquire by picking a volume, and the panel says what it costs beside the placeholder |
@@ -275,7 +275,7 @@ template. Out: `string[]`, one per message.
 **Since 2026-09-17 the loop is shared.** Everything below about *when* —
 the range, the mark-then-send ordering, the in-memory record, the digest
 window, `added` from the write path, `changed` coalesced over a tick — now
-lives in `server/src/announcer.ts` per [`announcements.md`](announcements.md),
+lives in `server/src/announcer.ts` per [`2026-09-17-announcements.md`](2026-09-17-announcements.md),
 with Telegram as one transport (`telegramTransport` in `telegram.ts`: which
 events and triggers it serves, its lead and digest hour, and the rendering).
 The `Announcer` exported from `telegram.ts` is the shared announcer with
@@ -297,7 +297,7 @@ then `digest`, then `up_next`. For `up_next`:
 4. Otherwise the group is **marked, then sent**.
 
 Rationale for the range, the mark ordering, and the in-memory record is in
-[`announcements.md`](announcements.md) §The loop. A failure for one event is logged and does not
+[`2026-09-17-announcements.md`](2026-09-17-announcements.md) §The loop. A failure for one event is logged and does not
 stop the others.
 
 The digest fires once per local day, inside a one-hour window after
@@ -317,14 +317,14 @@ noted during one of those awaits has to survive to the next tick.
 
 **Data structures.** `Set<string>` keyed `telegram:<eventId>:<startsAt>`, and
 `telegram:digest:<eventId>:<localDate>` for the digest. The transport prefix is
-required by [`announcements.md`](announcements.md) so one transport cannot
+required by [`2026-09-17-announcements.md`](2026-09-17-announcements.md) so one transport cannot
 silence another. A second `Set<number>` holds the sessions actually announced:
 `changed` fires only for those, because the move of a session the group was
 never told about would disclose it. It is in memory like the first, with a
 cost the first does not have: after a restart nothing counts as announced, so
 a move goes unreported until the digest or an up-next names that session
 again. Accepted for now, and recorded as LIB-225; the `announced` table
-[`announcements.md`](announcements.md) names would close both costs at once.
+[`2026-09-17-announcements.md`](2026-09-17-announcements.md) names would close both costs at once.
 
 **Interfaces.** Constructed with the database, the instance fallback token, the
 public URL and a `Sender`. `nextSlotText` serves the `/next` command.
@@ -442,7 +442,7 @@ Every call carries `AbortSignal.timeout(10_000)`.
 | One consumer per token | One bot per instance, documented in both env examples | A shared token means two pollers losing each other's commands |
 | A misconfigured bot must not flood the log | Backoff to 60s; log 1–3 then every 20th | A per-minute error for three days trains operators to ignore logs |
 | Token confidentiality | Never in a DTO, never in an export; only the last four characters are returned | It authorises posting as that bot anywhere it is a member |
-| Disclosure | Publication warning in the panel itself; [`SECURITY.md`](../../SECURITY.md) records what a group sees | Connecting a group publishes part of a gated schedule |
+| Disclosure | Publication warning in the panel itself; [`SECURITY.md`](../../../SECURITY.md) records what a group sees | Connecting a group publishes part of a gated schedule |
 
 ---
 
@@ -456,7 +456,7 @@ transports join it rather than lengthening Settings.
 
 | Control | Behaviour |
 | --- | --- |
-| Bot | Token field with a **Save bot** action; once saved, shows the last four characters and **Remove**. An ⓘ explains what a bot is and links to [`docs/managing.md`](../../docs/managing.md) |
+| Bot | Token field with a **Save bot** action; once saved, shows the last four characters and **Remove**. An ⓘ explains what a bot is and links to [`docs/managing.md`](../../../docs/managing.md) |
 | Group | **Generate a code**, then the line to send in the group; when bound, **Send a test message** and **Disconnect** |
 | How much it says | Select over the presets: **Off**, **Light**, **Medium**, **Heavy** |
 | When the morning message goes out | `TimeField`, shown only for the presets that send one |
@@ -520,8 +520,8 @@ Requirements without a design element: U3 (§11).
 | Editing or deleting posted messages | The useful correction window is minutes; it costs a stored `message_id` per post |
 | A pinned, continuously edited board | An edit sends no notification, so it serves U4 and not U2. A separate feature |
 | Commands beyond `/bind`, `/unbind`, `/next` | No demand established |
-| Personal direct messages | Requires binding a Telegram account to an identity, and overturns [`ARCHITECTURE.md`](../../ARCHITECTURE.md) §Notifications |
-| Verbosity levels beyond the default | [`announcements.md`](announcements.md) permits a transport to support one level |
+| Personal direct messages | Requires binding a Telegram account to an identity, and overturns [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §Notifications |
+| Verbosity levels beyond the default | [`2026-09-17-announcements.md`](2026-09-17-announcements.md) permits a transport to support one level |
 
 ---
 
@@ -540,7 +540,7 @@ Requirements without a design element: U3 (§11).
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-09-16 | First implemented specification. Transport-neutral rules referenced from [`announcements.md`](announcements.md) rather than restated |
+| 1.0 | 2026-09-16 | First implemented specification. Transport-neutral rules referenced from [`2026-09-17-announcements.md`](2026-09-17-announcements.md) rather than restated |
 | 1.1 | 2026-09-16 | Review pass. Presets cut to the ones whose triggers are built; livestream links added as a setting of their own (migration 024); the Example reads the screen, not the store; a failed test message reports Telegram's own words |
 | 1.2 | 2026-09-17 | `digest`, `added` and `changed` built, so the ladder is four rungs again. Migration 025 adds the digest hour; the announcer moves onto the request context, because two of the three are write-path triggers |
 | 1.3 | 2026-09-17 | What a line says, and in what order, becomes the organiser's (migration 027, seven ticked and arrangeable fields replacing migration 024's livestream boolean). `placed` becomes its own trigger (migration 026) — placing a pitch announced nothing at all, which was the case the feature exists for |

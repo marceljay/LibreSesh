@@ -8,7 +8,7 @@ One folder per kind of document, and a file is named for what it is:
 
 | Folder | Holds | File names |
 | --- | --- | --- |
-| `specs/` | What a feature is and why, written before it is built | `kebab-case.md`; a spec that carries a numbered decision keeps its number, `D3-security-hardening.md` |
+| `specs/` | What a feature is and why, written before it is built | `YYYY-MM-DD-name.md`, dated by the last day its content changed, in `implemented/` or `not-implemented/` |
 | `plans/` | How a spec is built, with the decisions settled on the way | `YYYY-MM-DD-name.md`, dated when written |
 | `reviews/` | Audits, briefings and reviews of something that already exists | `YYYY-MM-DD-name.md` or `.html` for a rendered page |
 | `backlog/` | Queues split out of STATUS.md at the user's request, one line there pointing here | `topic.md` |
@@ -23,6 +23,7 @@ and live in [`../assets/`](../assets/).
 
 Every Markdown file here except this one opens with YAML frontmatter. The date
 in a plan's or review's filename is the day it was written and nothing more;
+a spec's is the day it was last updated;
 the frontmatter says the rest.
 
 ```yaml
@@ -46,8 +47,16 @@ linear: [P-LIB-32] # the Linear projects or issues it is the spec or plan for
   not every one it mentions. Where a Linear project exists for the document,
   list the project (`P-LIB-32`) rather than every issue in it; list an issue
   (`LIB-106`) where the document is the plan for that issue alone.
+- A spec's filename opens with its `updated` date, so the date moves when
+  the content does: rename the file and fix every path that names it in the
+  same commit. A change that only repairs links or moves the file does not
+  count as a content change. `CHANGELOG.md` sections that are already
+  released and migration files keep the path they were written with.
+- A spec lives in `specs/implemented/` once its status is `built` (or it was
+  `superseded` after being built), and in `specs/not-implemented/` while it
+  is `draft` or `active`. It moves in the commit that changes its status.
 - A spec that carries one numbered decision may keep the decision in its name,
-  as `D3-security-hardening.md` does; a new file is named for its subject and
-  carries the decision in `decisions`.
+  as `2026-09-10-D3-security-hardening.md` does; a new file is named for its
+  subject and carries the decision in `decisions`.
 - `.html` files take no frontmatter; a rendered page is named for its date and
   subject like the Markdown beside it.

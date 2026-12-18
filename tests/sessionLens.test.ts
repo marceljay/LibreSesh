@@ -8,7 +8,7 @@ import { UNTRACKED } from '../web/src/lib/tracks.js';
  * and free text. It used to be a closure inside the schedule page, which meant
  * the search page could only grow a near-copy of it; it is one function now
  * precisely so "the same filters, over the whole event" is true rather than
- * approximately true. See `_planning/specs/search.md`.
+ * approximately true. See `_planning/specs/not-implemented/2026-09-05-search.md`.
  */
 const session = (over: Partial<SessionDto> = {}): SessionDto =>
   ({

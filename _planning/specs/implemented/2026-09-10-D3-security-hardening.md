@@ -11,7 +11,7 @@ linear: [P-LIB-10, LIB-101, LIB-188]
 
 **Status:** approved 2026-09-09, **scope narrowed 2026-09-10**. This is **D3**
 in STATUS.md and **LIB-101** in Linear. Companion plan:
-[`plans/2026-09-05-D3-security-hardening.md`](../plans/2026-09-05-D3-security-hardening.md).
+[`plans/2026-09-05-D3-security-hardening.md`](../../plans/2026-09-05-D3-security-hardening.md).
 Threat model and the decisions already taken: SECURITY.md.
 
 **What D3 is, after the narrowing:** §1 (the event login), §2 (the instance

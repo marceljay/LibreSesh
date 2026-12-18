@@ -1,7 +1,7 @@
 /**
  * The announcer: one loop and one record of what has been said, shared by
  * every transport that posts the schedule somewhere else. The rules live in
- * `_planning/specs/announcements.md`; this file is them, and a transport is
+ * `_planning/specs/implemented/2026-09-17-announcements.md`; this file is them, and a transport is
  * only rendering and delivery.
  *
  * Six triggers. `up_next` and `digest` come from the tick; `added`,

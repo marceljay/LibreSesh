@@ -837,7 +837,7 @@ one that had fallen behind it. The round trip is pinned in
 series and **nothing else** — no series table, no foreign key. It is a *soft*
 grouping: every member stays an independent, draggable, last-write-wins row, and
 the id only powers an offer. `server/src/series.ts` holds the rules; the spec is
-`_planning/specs/linked-sessions.md`.
+`_planning/specs/implemented/2026-09-03-linked-sessions.md`.
 
 - **Two ways to link.** `POST /sessions/repeat` with `link: true` stamps a run as
   it is created — the fast path for the morning-yoga case now that anyone who may
@@ -877,7 +877,7 @@ follower adds; the private half is stored encrypted at rest
 (`server/src/secretsAtRest.ts`, under a key derived from `COOKIE_SECRET`
 unless `SECRETS_AT_REST_KEY` is set) and decrypted only while signing and in
 the organiser's export route. The design, the decisions and the NIP-52
-mapping are in `_planning/specs/nostr-publishing.md`; SECURITY.md has what
+mapping are in `_planning/specs/implemented/2026-09-17-nostr-publishing.md`; SECURITY.md has what
 leaves the instance and what a leaked key means.
 
 **Calendar sync is state, not history.** Every published session is one
@@ -1064,7 +1064,7 @@ rewrite a line that already reached someone.
 
 Retention is 30 days once read, 90 unread, swept on write like `pruneAudit`
 rather than by a scheduler. Nothing leaves by mail, deliberately — see
-`_planning/specs/mentions-and-notifications.md`.
+`_planning/specs/implemented/2026-09-05-mentions-and-notifications.md`.
 
 ## Telegram
 
@@ -1072,11 +1072,11 @@ The one thing that leaves the building. §Notifications says nothing goes out by
 mail, and that still holds for anything addressed to a *person*; this is
 addressed to a *room*, and it is a publication an organiser opts into rather
 than a message anyone receives by default (`server/src/telegram.ts`, migration
-023, and `_planning/specs/telegram-announcements.md`).
+023, and `_planning/specs/implemented/2026-09-17-telegram-announcements.md`).
 
 Telegram is the first **transport**, not the feature. What an announcement is,
 when one exists and what must never become one are transport-neutral and live
-in `_planning/specs/announcements.md`, implemented once in
+in `_planning/specs/implemented/2026-09-17-announcements.md`, implemented once in
 `server/src/announcer.ts`: the 60-second tick, the sent record keyed by
 transport, and the write-path entry points for `added`, `changed`, `pitched`
 and `placed`. A transport is `{ name, enabled, timing, send }` — Telegram's is

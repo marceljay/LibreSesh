@@ -22,7 +22,7 @@ import { Chip, bareFieldFocusRing } from './ui';
  * The panel is the same on the schedule and on the search page; what differs is
  * the set it narrows — one day there, the whole event here — and only the
  * schedule offers the way across (`onSearchEverywhere`). See
- * `_planning/specs/search.md` §Filters, event-wide.
+ * `_planning/specs/not-implemented/2026-09-05-search.md` §Filters, event-wide.
  *
  * Positioning is `usePopover`'s problem, not this file's: the panel is wider
  * than a phone and the button it hangs off is nowhere near the left edge, which

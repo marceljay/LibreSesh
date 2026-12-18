@@ -11,7 +11,7 @@ linear: [P-LIB-32]
 
 **Status:** designed 2026-09-16, not built. No branch yet. Decided in an
 interview the same day (see [Decisions](#architecture-and-decisions)). The announcement rules are
-shared with Telegram and defined in [announcements.md](announcements.md);
+shared with Telegram and defined in [2026-09-17-announcements.md](2026-09-17-announcements.md);
 this file defines the Nostr transport and calendar event sync. Dependencies
 on the Telegram branch are listed in
 [Dependencies](#dependencies-and-implementation-order).
@@ -183,9 +183,9 @@ person.
 | Reading back                               | None in v1. `d` tags are stable so RSVPs can be ingested later without republishing                                       |
 | Existing data                              | Enabling publishes everything already written; the warning says so and the organiser's acknowledgement covers it         |
 | Delivery                                   | A version is pending per relay until that relay accepts it; the badge shows once one has                                  |
-| Telegram                                   | One announcer, two transports ([announcements.md](announcements.md))                                                       |
+| Telegram                                   | One announcer, two transports ([2026-09-17-announcements.md](2026-09-17-announcements.md))                                                       |
 | Note triggers                              | All six, each a checkbox in a **Publish** tab of Manage Event                                                              |
-| Default relays                             | Open — D6 in [STATUS.md](../../STATUS.md)                                                                                  |
+| Default relays                             | Open — D6 in [STATUS.md](../../../STATUS.md)                                                                                  |
 
 ## Selective publishing of data
 
@@ -252,7 +252,7 @@ trying it.
 
 **The at-rest secret has one default and one override.** By default it *is*
 `COOKIE_SECRET`: one secret to manage, and
-[SECURITY.md](../../SECURITY.md) already keeps it off the database's volume in
+[SECURITY.md](../../../SECURITY.md) already keeps it off the database's volume in
 production, so a copied database holds ciphertexts it cannot open (outside
 production the generated secret sits in `.cookie-secret` beside the database,
 and that property does not hold). An operator who wants the two lives apart
@@ -369,7 +369,7 @@ than the deletion's, which is what NIP-09 tells a relay to accept.
 
 **Announcer integration.** Triggers, the 60-second loop, the time window,
 at-most-once delivery, write-path hooks and excluded data are defined in
-[announcements.md](announcements.md). Nostr is a transport of that announcer:
+[2026-09-17-announcements.md](2026-09-17-announcements.md). Nostr is a transport of that announcer:
 
 ```ts
 { name: 'nostr',
@@ -437,7 +437,7 @@ ALTER TABLE proposals ADD COLUMN nostr_optout INTEGER NOT NULL DEFAULT 0;
 
 `nostr_seckey` and `nostr_pubkey` are never exported, cloned or returned to a
 client, with a test. `nostr_enabled`, `nostr_relays` and `nostr_triggers` do
-not travel either, per [announcements.md](announcements.md): a clone starts
+not travel either, per [2026-09-17-announcements.md](2026-09-17-announcements.md): a clone starts
 with Nostr off. The opt-out columns *do* travel with an export: they are the
 author's choice about the item.
 
@@ -451,7 +451,7 @@ author's choice about the item.
 | `POST /retract`    | Kind 5 for every published Nostr event, every row `deleted`, Nostr off ([Selective publishing](#selective-publishing-of-data)) |
 | `PATCH /`          | `relays`, `triggers`. A relay added to the list is appended to every row's `pending`, so it receives the whole programme |
 | `POST /resync`     | Every row dirty                                                                                 |
-| `POST /test`       | Republishes the kind-0 profile now and returns each relay's `OK` or refusal text verbatim — the *Send a test* of announcements.md, without a visible post |
+| `POST /test`       | Republishes the kind-0 profile now and returns each relay's `OK` or refusal text verbatim — the *Send a test* of 2026-09-17-announcements.md, without a visible post |
 | `POST /import-key` | Body `{ nsec }` or 400. Replaces the signing key, marks all dirty, audit row `nostr_key_imported`. `auth` rate limit |
 | `POST /export-key` | The `nsec…`. `auth` rate limit, audit row `nostr_key_exported`                                  |
 
@@ -463,7 +463,7 @@ for the badge.
 outbound publishing settings. **Nostr**: the switch and its warning;
 once on, the npub with a copy button and an *Open on njump* link, the relay
 list editor, the six trigger checkboxes each with the **Example** button
-announcements.md gives every option, **Send a test**, the status table (per
+2026-09-17-announcements.md gives every option, **Send a test**, the status table (per
 relay pending rows and latest error, per event counts), **Resync**, **Retract
 everything**, **Export key**, **Import key**. **Telegram**: the section
 [LIB-210](https://linear.app/libresesh/issue/LIB-210) builds, moved here; its
@@ -513,7 +513,7 @@ Unit tests for the pure functions; relay I/O behind a fake pool.
 
 **From `feat/telegram-announcements` (in review):** the announcer loop, which
 exists there for Telegram only — step 1 extracts it into `announcer.ts` per
-[announcements.md](announcements.md), or, if that branch has not merged, creates
+[2026-09-17-announcements.md](2026-09-17-announcements.md), or, if that branch has not merged, creates
 `announcer.ts` from the neutral spec and the Telegram branch is rebased onto it
 as a transport; `PUBLIC_URL` in `config.ts`, trivial to add here if needed; and
 the Publish tab, which the first transport to land creates. The other
@@ -526,10 +526,10 @@ and the badge, the manual verification. Calendar sync is the larger half and
 can be built and verified on a public relay before the notes exist.
 
 **Implementation order.** Each step is one Linear issue and one commit series;
-[STATUS.md](../../STATUS.md) carries the same list. Preferably branch from
+[STATUS.md](../../../STATUS.md) carries the same list. Preferably branch from
 `dev` after the Telegram PR merges; if it is still open, do steps 2 and 3 first.
 
-1. **Land the shared announcer** per [announcements.md](announcements.md) —
+1. **Land the shared announcer** per [2026-09-17-announcements.md](2026-09-17-announcements.md) —
    [LIB-214](https://linear.app/libresesh/issue/LIB-214)
 2. **Keys and schema**: `secretsAtRest.ts` with the `keyid` and rotation
    path, the migration, `nostr-tools`, the enable/disable/import/export
@@ -554,9 +554,9 @@ and roles; remote signing (NIP-46), which would keep the key out of the
 database altogether; `p` tags for speakers; zaps, DMs, relay hosting,
 recurring events.
 
-**Documentation updated in the same commits:** [ARCHITECTURE.md](../../ARCHITECTURE.md) (the
+**Documentation updated in the same commits:** [ARCHITECTURE.md](../../../ARCHITECTURE.md) (the
 announcer and its transports, calendar sync, `nostr_published` in the table of
-tables), [SECURITY.md](../../SECURITY.md) (what leaves, the encrypted key, the
-at-rest secret and its rotation, the import and export routes), [docs/schema.md](../../docs/schema.md),
-`deploy/*.env.example`, [web/public/api.md](../../web/public/api.md), and after
-step 1 [telegram-announcements.md](telegram-announcements.md).
+tables), [SECURITY.md](../../../SECURITY.md) (what leaves, the encrypted key, the
+at-rest secret and its rotation, the import and export routes), [docs/schema.md](../../../docs/schema.md),
+`deploy/*.env.example`, [web/public/api.md](../../../web/public/api.md), and after
+step 1 [2026-09-17-telegram-announcements.md](2026-09-17-telegram-announcements.md).

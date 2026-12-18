@@ -14,7 +14,7 @@ import { pruneNotifications } from '../server/src/notifications.js';
 /**
  * Delivery: a mention that survives a closed tab, and the three other things
  * worth being told about. The design is in
- * `_planning/specs/mentions-and-notifications.md`.
+ * `_planning/specs/implemented/2026-09-05-mentions-and-notifications.md`.
  *
  * What these pin is mostly what *does not* get written — the silence rules are
  * the difference between a bell people keep and one they switch off on the

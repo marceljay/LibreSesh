@@ -580,7 +580,7 @@ but nothing can take one away entirely. Nobody has asked for it yet.
 the capability commit after it). What remains is Steps 3, 4 and 5. Read
 `CLAUDE.md`, `.claude/CLAUDE.md`, `ARCHITECTURE.md` §Why a display name
 belongs to the event (rewritten for the two names), and
-`_planning/specs/identity-and-people.md` first; then this file top to
+`_planning/specs/implemented/2026-08-30-identity-and-people.md` first; then this file top to
 bottom; then the three commits above, which show the shape of things:
 `PersonDto` now carries `username` and `creditable` for everyone and
 `role`/`holderUid`/`codePending` for organisers (`personFacts` in

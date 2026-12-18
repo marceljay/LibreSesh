@@ -8,7 +8,7 @@
  * The tokenizer is pure and framework-free: it returns segments, and the caller
  * turns a `mention` segment into a link (the client, today) or a stored
  * notification target (the server, once delivery exists). See
- * `_planning/specs/mentions-and-notifications.md`.
+ * `_planning/specs/implemented/2026-09-05-mentions-and-notifications.md`.
  */
 
 export type MentionSegment =

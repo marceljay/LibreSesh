@@ -20,7 +20,7 @@ import {
 
 /**
  * A transport that records what it was handed. The announcer is tested
- * through this, not through Telegram: the rules in announcements.md are
+ * through this, not through Telegram: the rules in 2026-09-17-announcements.md are
  * transport-neutral, and this is the proof that they live in the announcer.
  */
 class FakeTransport implements Transport {

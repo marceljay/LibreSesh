@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -556,7 +556,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
 
 - **Personal attendee codes, and an event where the attendee role is by code
   only.** [LIB-242] Asked for on 2026-12-14. Draft spec, not yet agreed:
-  `_planning/specs/personal-attendee-codes.md`. The
+  `_planning/specs/not-implemented/2026-12-14-personal-attendee-codes.md`. The
   event password grants a role and no identity, so each device that enters
   with it is a new person. That is where most merge requests come from, and
   it is why the password cannot be handed out per ticket or revoked per
@@ -577,7 +577,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   answered as multi-use by this, pending your confirmation.
 
 - **Telegram announcements, what is left.** The build shipped in 0.8.0
-  (spec `_planning/specs/telegram-announcements.md`). Still open:
+  (spec `_planning/specs/implemented/2026-09-17-telegram-announcements.md`). Still open:
   - **Encrypt the bot token at rest.** [LIB-213] `events.telegram_bot_token`
     is the one plaintext credential in the database. The Nostr signing key is
     already encrypted under a key derived from the instance secret, so this
@@ -614,12 +614,12 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   and the new one — a lost account cannot be merged back under its old
   username, because the username is held by the signed-out identity and the
   rename is refused. Design agreed 2026-09-09 in
-  `_planning/specs/account-recovery-merge-and-link.md`: the merge absorbs
+  `_planning/specs/not-implemented/2026-09-09-account-recovery-merge-and-link.md`: the merge absorbs
   the losing identity and redirects its device, rotating the survivor's
   token by default.
 
 - **Search cannot find a person.** [LIB-106] Phases 2–4 of
-  `_planning/specs/search.md`, which is written and settled — phase 1
+  `_planning/specs/not-implemented/2026-09-05-search.md`, which is written and settled — phase 1
   (event-wide filters and the "Search everywhere" hand-off) shipped
   2026-09-04. `@ada` resolves in a comment and a speaker's name opens a
   profile, so the app knows who people are, but typing a name into the
@@ -902,7 +902,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
 - **Publishing a session: a link that works without the login page.** [LIB-133] A published
   session would be the app's first genuinely unauthenticated read — sharing one
   talk without sharing the event or handing over a role. No commit yet. Design
-  is done and lives in `_planning/specs/publishing-a-session.md`: the **snapshot**
+  is done and lives in `_planning/specs/not-implemented/2026-09-04-publishing-a-session.md`: the **snapshot**
   approach (decided 2026-09-02 — copy the session into a table nothing else joins
   to, and read only that, so nothing private can leak by omission), what must not
   travel (contributions, stars, agendas, authorship, and a speaker's full
@@ -1058,7 +1058,7 @@ w-48`, the other `w-full` — so they are exempted by name in
 
 - **The People list cannot put somebody out of the event.** [LIB-144] Left undone
   deliberately in the identity work (2026-09-02, spec
-  `self-as-speaker-and-merge-ux.md` §What was built). The role control
+  `2026-09-05-self-as-speaker-and-merge-ux.md` §What was built). The role control
   moves a person between viewer, attendee, speaker and organiser, and a row
   whose holder has no role reads `signed out` — but only a merge or the
   person's own logout can produce that state. So an organiser can hand a
