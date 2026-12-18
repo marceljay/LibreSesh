@@ -2,6 +2,7 @@
 title: Personal attendee codes, and an event where the attendee role is by code only
 kind: spec
 status: draft
+implemented: no
 written: 2026-12-14
 updated: 2026-12-14
 decisions: []

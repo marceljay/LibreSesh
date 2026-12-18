@@ -2,6 +2,7 @@
 title: Identity, profiles, and the duplicate-person problem
 kind: spec
 status: built
+implemented: yes
 written: 2026-08-30
 updated: 2026-08-30
 decisions: []

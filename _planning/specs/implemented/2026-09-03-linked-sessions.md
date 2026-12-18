@@ -2,6 +2,7 @@
 title: Linked sessions
 kind: spec
 status: built
+implemented: yes
 written: 2026-09-03
 updated: 2026-09-03
 decisions: []

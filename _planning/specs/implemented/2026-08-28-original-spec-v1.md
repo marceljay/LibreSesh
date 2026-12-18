@@ -2,6 +2,7 @@
 title: OpenGrid, the original specification (v1.0)
 kind: spec
 status: superseded
+implemented: yes
 superseded_by: ../../ARCHITECTURE.md
 written: 2026-08-28
 updated: 2026-08-28

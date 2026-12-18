@@ -2,6 +2,7 @@
 title: Mentioning a person, and somewhere for a mention to land
 kind: spec
 status: built
+implemented: yes
 written: 2026-09-04
 updated: 2026-09-05
 decisions: []

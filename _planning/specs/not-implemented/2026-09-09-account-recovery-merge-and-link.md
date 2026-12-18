@@ -2,6 +2,7 @@
 title: Account recovery: merging two identities and linking the device that is left
 kind: spec
 status: active
+implemented: partial
 written: 2026-09-09
 updated: 2026-09-09
 decisions: []

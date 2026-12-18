@@ -31,6 +31,7 @@ the frontmatter says the rest.
 title: Nostr publishing
 kind: spec # spec | plan | review | backlog
 status: built # draft | active | built | final | superseded | retired
+implemented: yes # specs only: no | partial | yes, set by the maintainer
 written: 2026-09-16 # the day the document was written
 updated: 2026-10-02 # the last day its content changed
 decisions: [D6, D7] # the numbered decisions this document carries
@@ -52,9 +53,12 @@ linear: [P-LIB-32] # the Linear projects or issues it is the spec or plan for
   same commit. A change that only repairs links or moves the file does not
   count as a content change. `CHANGELOG.md` sections that are already
   released and migration files keep the path they were written with.
-- A spec lives in `specs/implemented/` once its status is `built` (or it was
-  `superseded` after being built), and in `specs/not-implemented/` while it
-  is `draft` or `active`. It moves in the commit that changes its status.
+- A spec also carries `implemented`: **no**, **partial** or **yes**. The
+  maintainer decides it; it is not derived from `status` or from the code,
+  and nobody else changes it without being told to. A spec with `yes` lives
+  in `specs/implemented/`, one with `no` or `partial` in
+  `specs/not-implemented/`, and it moves in the commit that changes the
+  value. Changing this field alone is not a content change.
 - A spec that carries one numbered decision may keep the decision in its name,
   as `2026-09-10-D3-security-hardening.md` does; a new file is named for its
   subject and carries the decision in `decisions`.

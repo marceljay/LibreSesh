@@ -2,6 +2,7 @@
 title: Security hardening
 kind: spec
 status: built
+implemented: yes
 written: 2026-09-05
 updated: 2026-09-10
 decisions: [D3, D4]

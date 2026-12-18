@@ -2,6 +2,7 @@
 title: Publishing a session: a link that works without the gate
 kind: spec
 status: draft
+implemented: no
 written: 2026-09-04
 updated: 2026-09-04
 decisions: []
