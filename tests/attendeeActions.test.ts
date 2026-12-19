@@ -76,10 +76,9 @@ describe("an attendee's actions do not get a row to themselves", () => {
 
   it('leaves no second definition of the button behind', () => {
     // It used to be an `addButton` const of inline markup, mounted in one of
-    // two places. A component now, so its two mounts — the header, and the
-    // full-page session view, which are never on screen together — cannot
-    // drift apart the way two copies of the markup could.
+    // two places. A component now, with one mount: the header. The full-page
+    // session view had a second and gave it up — that page is for reading.
     expect(SCHEDULE).not.toContain('const addButton');
-    expect(SCHEDULE.match(/<NewSessionMenu/g)).toHaveLength(2);
+    expect(SCHEDULE.match(/<NewSessionMenu/g)).toHaveLength(1);
   });
 });

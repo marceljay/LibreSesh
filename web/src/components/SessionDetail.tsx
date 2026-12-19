@@ -1,5 +1,5 @@
 import { pluralForm, type PluralForms } from '../lib/plural';
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type {
   ContributionDto,
@@ -14,16 +14,8 @@ import { fmtInstant, fmtMin, place, relativeTime } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
 import { MentionText, PersonLink, personByUsername } from './MentionText';
 import { MentionTextArea } from './MentionTextArea';
-import { ClockIcon, EditIcon, HideIcon, RemoveIcon, UnhideIcon } from './icons';
-import {
-  ControlShell,
-  FormatLabel,
-  IconButton,
-  PrimaryButton,
-  SecondaryButton,
-  TagChip,
-  TextInput,
-} from './ui';
+import { ArrowRightIcon, ClockIcon, EditIcon, HideIcon, RemoveIcon, UnhideIcon } from './icons';
+import { ControlShell, FormatLabel, IconButton, SecondaryButton, TagChip, TextInput } from './ui';
 
 const KIND_LABEL: Record<ContributionKind, string> = {
   question: 'Questions',
@@ -151,6 +143,10 @@ export function SessionDetail({
   useEffect(() => setExpandedKinds({}), [session.id]);
 
   const page = layout === 'page';
+  const discussionId = useId();
+  // One level under "Discussion", which is an h2 on the page and an h3 in
+  // the sheet, where the session's title is the h2.
+  const KindHeading = page ? 'h3' : 'h4';
   const room = rooms.find((r) => r.id === session.roomId);
   const { date, startMin, endMin } = place(session, timezone);
   // The grid says which day a session is on by which column it sits in, but the
@@ -231,89 +227,104 @@ export function SessionDetail({
       </button>
     );
 
+  const chips = (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {session.type === 'open' ? (
+        <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+          non-official
+        </span>
+      ) : (
+        <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
+          official
+        </span>
+      )}
+      {session.blocksOpenBooking && (
+        <span
+          title="While this runs, attendees cannot add a session anywhere"
+          className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
+        >
+          everyone should be here
+        </span>
+      )}
+      {session.draft && (
+        <span
+          title="Off the schedule: only the organisers, whoever added it and the people credited on it can see it"
+          className="rounded-full border border-dashed border-stone-400 dark:border-stone-500 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300"
+        >
+          draft
+        </span>
+      )}
+      {session.nostr && (
+        <a
+          href={`https://njump.me/${session.nostr.naddr}`}
+          target="_blank"
+          rel="noopener"
+          title="Published to Nostr under the event’s key; opens the calendar entry"
+          className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800 hover:underline dark:bg-violet-950/60 dark:text-violet-300"
+        >
+          on Nostr
+        </a>
+      )}
+      {session.tagIds.map((id) => {
+        const tag = tags.find((t) => t.id === id);
+        if (!tag) return null;
+        return (
+          <TagChip key={id} color={tag.color}>
+            {tag.name}
+          </TagChip>
+        );
+      })}
+    </div>
+  );
+
+  const format = formats.find((f) => f.id === session.formatId);
+  const formatLabel = format ? <FormatLabel color={format.color}>{format.name}</FormatLabel> : null;
+
+  // One link each: a name on the bill is a person with a profile, and a
+  // panel of four is four people to read about.
+  const speakers =
+    session.speakers.length === 0
+      ? 'no speaker yet'
+      : session.speakers.map((person, i) => (
+          <span key={person.id}>
+            {i > 0 && ', '}
+            <Link
+              to={`/e/${slug}/p/${person.id}`}
+              className="text-blue-700 underline dark:text-blue-400"
+            >
+              {person.name}
+            </Link>
+          </span>
+        ));
+
+  const createdLine = (
+    <p className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+      <ClockIcon className="h-3.5 w-3.5 shrink-0" />
+      <span>
+        Created by{' '}
+        <PersonLink slug={slug} person={personByUsername(people, session.createdByName)}>
+          @{session.createdByName}
+        </PersonLink>{' '}
+        {fmtInstant(session.createdAt, timezone)}
+        {session.updatedAt !== session.createdAt && ` · edited ${relativeTime(session.updatedAt)}`}
+      </span>
+    </p>
+  );
+
   const header = (
-    <div className={`flex items-start gap-2 ${page ? 'mb-6' : 'mb-3'}`}>
+    <div className="mb-3 flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {session.type === 'open' ? (
-            <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-              non-official
-            </span>
-          ) : (
-            <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
-              official
-            </span>
-          )}
-          {session.blocksOpenBooking && (
-            <span
-              title="While this runs, attendees cannot add a session anywhere"
-              className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
-            >
-              everyone should be here
-            </span>
-          )}
-          {session.draft && (
-            <span
-              title="Off the schedule: only the organisers, whoever added it and the people credited on it can see it"
-              className="rounded-full border border-dashed border-stone-400 dark:border-stone-500 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300"
-            >
-              draft
-            </span>
-          )}
-          {session.nostr && (
-            <a
-              href={`https://njump.me/${session.nostr.naddr}`}
-              target="_blank"
-              rel="noopener"
-              title="Published to Nostr under the event’s key; opens the calendar entry"
-              className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800 hover:underline dark:bg-violet-950/60 dark:text-violet-300"
-            >
-              on Nostr
-            </a>
-          )}
-          {session.tagIds.map((id) => {
-            const tag = tags.find((t) => t.id === id);
-            if (!tag) return null;
-            return (
-              <TagChip key={id} color={tag.color}>
-                {tag.name}
-              </TagChip>
-            );
-          })}
-        </div>
+        {chips}
         {/* The format sits after the title, not in the chip row above it: it
             says what the session *is*, which is a note on the title rather
             than another of the labels the session carries. */}
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <h2
-            className={`font-semibold leading-snug tracking-tight ${
-              page ? 'text-2xl sm:text-3xl' : 'text-lg'
-            }`}
-          >
-            {session.title}
-          </h2>
-          {(() => {
-            const format = formats.find((f) => f.id === session.formatId);
-            return format ? <FormatLabel color={format.color}>{format.name}</FormatLabel> : null;
-          })()}
+          <h2 className="text-lg font-semibold leading-snug tracking-tight">{session.title}</h2>
+          {formatLabel}
         </div>
-        <p className={`mt-1 text-stone-500 dark:text-stone-400 ${page ? 'text-base' : 'text-sm'}`}>
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           {dayText} · {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? 'unknown room'} ·{' '}
-          {/* One link each: a name on the bill is a person with a profile,
-              and a panel of four is four people to read about. */}
-          {session.speakers.length === 0
-            ? 'no speaker yet'
-            : session.speakers.map((person, i) => (
-                <span key={person.id}>
-                  {i > 0 && ', '}
-                  <Link
-                    to={`/e/${slug}/p/${person.id}`}
-                    className="text-blue-700 underline dark:text-blue-400"
-                  >
-                    {person.name}
-                  </Link>
-                </span>
-              ))}
+          {speakers}
         </p>
         {/* The speakers are who gives a session; who booked the slot is often
             somebody else — the organiser who typed in a panel, the attendee
@@ -321,26 +332,12 @@ export function SessionDetail({
             who. It is public, like a note's byline: a session on the
             programme is a public act and its history is part of it. Where it
             shows is `isAdmin`'s business, above. */}
-        {(page || isAdmin) && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
-            <ClockIcon className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              Created by{' '}
-              <PersonLink slug={slug} person={personByUsername(people, session.createdByName)}>
-                @{session.createdByName}
-              </PersonLink>{' '}
-              {fmtInstant(session.createdAt, timezone)}
-              {session.updatedAt !== session.createdAt &&
-                ` · edited ${relativeTime(session.updatedAt)}`}
-            </span>
-          </p>
-        )}
+        {isAdmin && <div className="mt-1">{createdLine}</div>}
       </div>
       {/* The star sits under the sheet's close button rather than in a row of
           its own, which is where a control that acts on this session belongs —
           beside the other two, not stacked above the description pushing it
-          down. On the full page there are no header actions, so it is simply
-          the top-right corner. */}
+          down. The full page has a header of its own, below. */}
       <div className="flex shrink-0 flex-col items-end gap-1">
         {headerActions}
         {starButton}
@@ -358,6 +355,28 @@ export function SessionDetail({
       dangerouslySetInnerHTML={{ __html: description }}
     />
   ) : null;
+
+  // A surface of its own, in the sheet and on the page alike: the description
+  // is the part written by a person rather than filled into fields, and a tint
+  // is what sets it apart from the facts above it and the notes below.
+  const descriptionBox = descriptionBlock ? (
+    <div
+      className={`rounded-xl bg-stone-100 dark:bg-stone-800 [&>div>:last-child]:mb-0 [&>div]:mb-0 [&_code]:bg-white dark:[&_code]:bg-stone-900 ${
+        page ? 'p-4 sm:p-5' : 'px-3.5 py-3'
+      }`}
+    >
+      {descriptionBlock}
+    </div>
+  ) : null;
+
+  // The same heading on both layouts: it is what separates the session from
+  // what people said about it.
+  const discussionCount =
+    contributions !== undefined && contributions.length > 0 ? (
+      <span className="ms-2 text-sm font-normal tabular-nums text-stone-400 dark:text-stone-500">
+        {contributions.length}
+      </span>
+    ) : null;
 
   // Rendered only when there are any — most sessions have no stream, and an
   // empty row would be noise on a phone in a hallway. A session can have
@@ -385,14 +404,20 @@ export function SessionDetail({
 
   const ownerActions =
     canEdit && !archived ? (
-      // In the page's rail the gap comes from `space-y-4`; in the sheet's
-      // single stack it has to come from the row itself.
+      // The sheet is narrow, so Edit takes the width Delete leaves. On the
+      // page the pair sits at the end of the facts, at its own size.
       <div className={`flex gap-2 ${page ? '' : 'mb-4'}`}>
-        <SecondaryButton className="flex-1 justify-center gap-1.5 py-1.5" onClick={onEdit}>
+        <SecondaryButton
+          className={`justify-center gap-1.5 py-1.5 ${page ? '' : 'flex-1'}`}
+          onClick={onEdit}
+        >
           <EditIcon className="h-3.5 w-3.5" />
           Edit session
         </SecondaryButton>
-        {canDelete && (
+        {/* Not on the page: Delete is in the edit dialog, at the far end
+            from Save, and beside Edit at reading size it was the loudest
+            thing on a page somebody came to read. The sheet keeps it. */}
+        {canDelete && !page && (
           <button
             type="button"
             onClick={onDelete}
@@ -424,10 +449,10 @@ export function SessionDetail({
           const shown = hiddenCount > 0 ? items.slice(hiddenCount) : items;
           return (
             <div key={k} className="mb-3">
-              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+              <KindHeading className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
                 {KIND_LABEL[k]}
                 <span className="ms-1.5 font-normal tabular-nums">{items.length}</span>
-              </h3>
+              </KindHeading>
               {collapseAt !== null && items.length > collapseAt && (
                 <button
                   type="button"
@@ -549,16 +574,11 @@ export function SessionDetail({
         people={people}
         value={body}
         onValueChange={setBody}
-        rows={page ? 4 : 2}
+        rows={page ? 3 : 2}
         maxLength={2000}
         placeholder={kind === 'link' ? 'Link label' : `Add a ${kind}…`}
         className="resize-none"
       />
-      {people.some((p) => p.username !== null) && (
-        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-          Type <span className="font-medium">@</span> to mention someone.
-        </p>
-      )}
       {kind === 'link' && (
         <ControlShell className="mt-1.5">
           <TextInput
@@ -569,13 +589,31 @@ export function SessionDetail({
           />
         </ControlShell>
       )}
-      <PrimaryButton
-        className="mt-2 w-full py-1.5"
-        onClick={() => void submit()}
-        disabled={!body.trim() || posting}
-      >
-        Post as {displayName || 'you'}
-      </PrimaryButton>
+      {/* The hint and the way to send share one line. Send was a full-width
+          "Post as <name>" bar: a row of its own for one action, spelling out
+          a name that is already in the header. The name is still what the
+          button is called — `title` for a pointer, `aria-label` for everyone
+          else — because which name you post under is worth being able to
+          check (it is the event's, not the instance's). */}
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="min-w-0 text-xs text-stone-500 dark:text-stone-400">
+          {people.some((p) => p.username !== null) && (
+            <>
+              Type <span className="font-medium">@</span> to mention someone.
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={!body.trim() || posting}
+          aria-label={`Post as ${displayName || 'you'}`}
+          title={`Post as ${displayName || 'you'}`}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-900 text-white hover:bg-stone-700 disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+        >
+          <ArrowRightIcon className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 
@@ -583,37 +621,86 @@ export function SessionDetail({
     return (
       <>
         {header}
-        {descriptionBlock}
+        {descriptionBox && <div className="mb-4">{descriptionBox}</div>}
         {livestream}
         {ownerActions}
-        {contributionLists}
-        {composer}
+        <section
+          aria-labelledby={discussionId}
+          className="border-t border-stone-200 pt-4 dark:border-stone-700"
+        >
+          <h3 id={discussionId} className="mb-3 text-sm font-semibold tracking-tight">
+            Discussion
+            {discussionCount}
+          </h3>
+          {contributionLists}
+          {composer}
+        </section>
       </>
     );
   }
 
-  // Two columns from `lg`: the discussion is the long half and gets the width,
-  // while the things you act with — edit, composer — stay put in a sticky rail
-  // rather than sitting below a hundred notes. The star is not among them: it
-  // is in the header's top-right corner, the same place it is in the sheet. Below `lg` it falls
-  // back to the same single stack as the sheet, with the rail's contents
-  // ahead of the lists.
+  // One centred column, in two cards: the session, then what people said
+  // about it. It was two columns from `lg` — discussion on the left, the
+  // composer and Edit in a rail on the right — which put a third of the width
+  // behind a box that is empty until you type in it and left the description
+  // sharing a line with a button. A session is read top to bottom, so it is
+  // laid out that way at every width, at a measure a paragraph reads well at.
+  //
+  // The composer comes before the lists: with no rail to hold it, under the
+  // lists would be under a hundred notes.
+  const fact = 'min-w-0 px-0 py-3 sm:px-4 sm:py-0 sm:first:ps-0 sm:last:pe-0';
+  const factLabel =
+    'text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500';
+  const factValue = 'mt-0.5 text-sm font-medium text-stone-900 dark:text-stone-100';
+  const card =
+    'rounded-2xl border border-stone-200 bg-white p-5 sm:p-8 dark:border-stone-700 dark:bg-stone-900';
   return (
-    <>
-      {header}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:order-2 lg:col-span-1">
-          <div className="lg:sticky lg:top-20 space-y-4">
-            {ownerActions}
-            {composer}
+    <div className="space-y-4">
+      <article className={card}>
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">{chips}</div>
+          <div className="-me-2 -mt-2 shrink-0">{starButton}</div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+            {session.title}
+          </h1>
+          {formatLabel}
+        </div>
+        <dl className="mt-5 grid divide-y divide-stone-200 border-y border-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-4 dark:divide-stone-700 dark:border-stone-700">
+          <div className={fact}>
+            <dt className={factLabel}>When</dt>
+            <dd className={`${factValue} tabular-nums`}>
+              {dayText} · {fmtMin(startMin)}–{fmtMin(endMin)}
+            </dd>
           </div>
+          <div className={fact}>
+            <dt className={factLabel}>Where</dt>
+            <dd className={factValue}>{room?.name ?? 'unknown room'}</dd>
+          </div>
+          <div className={fact}>
+            <dt className={factLabel}>
+              {pluralForm(session.speakers.length, { one: 'Speaker', other: 'Speakers' })}
+            </dt>
+            <dd className={factValue}>{speakers}</dd>
+          </div>
+        </dl>
+        {descriptionBox && <div className="mt-6">{descriptionBox}</div>}
+        {livestream && <div className="mt-6 [&>div]:mb-0">{livestream}</div>}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          {createdLine}
+          {ownerActions}
         </div>
-        <div className="min-w-0 lg:order-1 lg:col-span-2">
-          {descriptionBlock}
-          {livestream}
-          {contributionLists}
-        </div>
-      </div>
-    </>
+      </article>
+
+      <section aria-labelledby={discussionId} className={card}>
+        <h2 id={discussionId} className="mb-4 text-lg font-semibold tracking-tight">
+          Discussion
+          {discussionCount}
+        </h2>
+        <div className="mb-6">{composer}</div>
+        <div className="[&>*:last-child]:mb-0">{contributionLists}</div>
+      </section>
+    </div>
   );
 }
