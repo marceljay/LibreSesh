@@ -144,6 +144,9 @@ export function SessionDetail({
 
   const page = layout === 'page';
   const discussionId = useId();
+  // One level under "Discussion", which is an h2 on the page and an h3 in
+  // the sheet, where the session's title is the h2.
+  const KindHeading = page ? 'h3' : 'h4';
   const room = rooms.find((r) => r.id === session.roomId);
   const { date, startMin, endMin } = place(session, timezone);
   // The grid says which day a session is on by which column it sits in, but the
@@ -353,6 +356,28 @@ export function SessionDetail({
     />
   ) : null;
 
+  // A surface of its own, in the sheet and on the page alike: the description
+  // is the part written by a person rather than filled into fields, and a tint
+  // is what sets it apart from the facts above it and the notes below.
+  const descriptionBox = descriptionBlock ? (
+    <div
+      className={`rounded-xl bg-stone-100 dark:bg-stone-800 [&>div>:last-child]:mb-0 [&>div]:mb-0 [&_code]:bg-white dark:[&_code]:bg-stone-900 ${
+        page ? 'p-4 sm:p-5' : 'px-3.5 py-3'
+      }`}
+    >
+      {descriptionBlock}
+    </div>
+  ) : null;
+
+  // The same heading on both layouts: it is what separates the session from
+  // what people said about it.
+  const discussionCount =
+    contributions !== undefined && contributions.length > 0 ? (
+      <span className="ms-2 text-sm font-normal tabular-nums text-stone-400 dark:text-stone-500">
+        {contributions.length}
+      </span>
+    ) : null;
+
   // Rendered only when there are any — most sessions have no stream, and an
   // empty row would be noise on a phone in a hallway. A session can have
   // several: a main camera, a room's own feed, an interpreted channel. One
@@ -424,10 +449,10 @@ export function SessionDetail({
           const shown = hiddenCount > 0 ? items.slice(hiddenCount) : items;
           return (
             <div key={k} className="mb-3">
-              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+              <KindHeading className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
                 {KIND_LABEL[k]}
                 <span className="ms-1.5 font-normal tabular-nums">{items.length}</span>
-              </h3>
+              </KindHeading>
               {collapseAt !== null && items.length > collapseAt && (
                 <button
                   type="button"
@@ -596,11 +621,20 @@ export function SessionDetail({
     return (
       <>
         {header}
-        {descriptionBlock}
+        {descriptionBox && <div className="mb-4">{descriptionBox}</div>}
         {livestream}
         {ownerActions}
-        {contributionLists}
-        {composer}
+        <section
+          aria-labelledby={discussionId}
+          className="border-t border-stone-200 pt-4 dark:border-stone-700"
+        >
+          <h3 id={discussionId} className="mb-3 text-sm font-semibold tracking-tight">
+            Discussion
+            {discussionCount}
+          </h3>
+          {contributionLists}
+          {composer}
+        </section>
       </>
     );
   }
@@ -651,14 +685,7 @@ export function SessionDetail({
             <dd className={factValue}>{speakers}</dd>
           </div>
         </dl>
-        {/* A surface of its own: the description is the part written by a
-            person rather than filled into fields, and a tint is what sets it
-            apart from the facts above and the footer below. */}
-        {descriptionBlock && (
-          <div className="mt-6 rounded-xl bg-stone-100 p-4 sm:p-5 dark:bg-stone-800 [&>div>:last-child]:mb-0 [&>div]:mb-0 [&_code]:bg-white dark:[&_code]:bg-stone-900">
-            {descriptionBlock}
-          </div>
-        )}
+        {descriptionBox && <div className="mt-6">{descriptionBox}</div>}
         {livestream && <div className="mt-6 [&>div]:mb-0">{livestream}</div>}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           {createdLine}
@@ -669,11 +696,7 @@ export function SessionDetail({
       <section aria-labelledby={discussionId} className={card}>
         <h2 id={discussionId} className="mb-4 text-lg font-semibold tracking-tight">
           Discussion
-          {contributions !== undefined && contributions.length > 0 && (
-            <span className="ms-2 text-sm font-normal tabular-nums text-stone-400 dark:text-stone-500">
-              {contributions.length}
-            </span>
-          )}
+          {discussionCount}
         </h2>
         <div className="mb-6">{composer}</div>
         <div className="[&>*:last-child]:mb-0">{contributionLists}</div>

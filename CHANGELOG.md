@@ -26,6 +26,10 @@ All notable changes to this project are documented here.
   <name>" button under the comment box, in the session panel and on the
   full page, is a round arrow at the end of the "Type @" line. The name
   you post under is the button's tooltip and its label for a screen reader.
+- **The session panel sets the description apart too.** In the panel that
+  opens over the schedule, the description sits on the same tinted surface
+  as on the full page, and a rule and a "Discussion" heading with its count
+  separate the session from what people wrote under it.
 
 ### Fixed
 
