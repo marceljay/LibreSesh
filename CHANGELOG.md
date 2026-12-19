@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A time field stands as tall as the fields beside it.** The button that
+  opens the list of times was 28px inside a box built for a 24px line, so
+  every From and To field stood 42px beside 38px name fields, selects and
+  buttons — the Breaks row in Manage Event showed it most. All of them are
+  38px now.
+
 ## [0.8.1] - 2026-12-14
 
 A number given late. Everything listed here was already running in production
