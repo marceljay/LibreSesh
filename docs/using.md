@@ -44,6 +44,21 @@ Viewing an event requires the viewer password — schedules are never
 public. Display names are unique within an event, so nobody can take an
 organiser's.
 
+## Adding a session from the grid
+
+On the calendar grid, with rooms as the columns, a session can be drawn where
+it should go: press on an empty slot and pull down to the length you want. The
+form opens with that room, start time and length filled in, and all three can
+still be changed. On a touch screen, tap the slot and then tap the outline
+that appears.
+
+The cursor turns into a crosshair only over a slot you may book. For an
+attendee that is a room open for booking, at a time nothing else is in that
+room, and not while a session everyone should be at is running; the pull stops
+at the next session in the room. An organiser may draw anywhere. The
+**+ Session** button in the header adds a session without the grid, and is the
+way to do it from the keyboard or in the track view.
+
 ## Filtering
 
 The **Filter** button beside the search box narrows the grid: free text,

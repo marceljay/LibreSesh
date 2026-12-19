@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Draw a session on the grid.** On the calendar grid, pressing on an empty
+  slot and pulling down opens the session form with that room, start time and
+  length filled in. On a touch screen it is a tap on the slot and a second tap
+  on the outline. A slot offers itself only where the session could be saved:
+  for an attendee, a room open for booking, a time free in that room, and no
+  session holding the floor. Rooms view only; the **+ Session** button is
+  unchanged.
+
 ### Changed
 
 - **Manage Event is in the menu behind your name.** It was a button on the

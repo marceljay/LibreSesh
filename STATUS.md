@@ -38,6 +38,16 @@ that is where these break.
 
 ### Look at these (browser)
 
+**R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
+`.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
+As Attendee: the crosshair shows only in a room open for booking and only over
+free time; press and pull down, and the form opens on that room, start and
+length; the pull stops at the next session. As Organiser: every room. As
+Viewer: nothing. A plain click on empty space does nothing. *Phone:* tap an
+empty slot, then tap the outline. Walked by `tests/gridAddGestures.test.tsx`
+and `tests/gridAdd.test.ts`; what needs eyes is how the pull feels and the
+outline in both themes.
+
 Freshest first. Everything here shipped in 0.8.0 or earlier and has been
 waiting since September; each takes a minute. Verdicts live in the review
 sheet's own store, so ticking there is enough. R6, R12, R15 and R32 left this
@@ -352,7 +362,8 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D7). Documents are named after the decision they carry, so a
+(highest used: D8 — settled 2026-12-19: a session is added from the
+grid by drawing it, LIB-244). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
 

@@ -75,6 +75,10 @@ const PLACEMENTS: readonly { value: 'official' | 'open'; label: string; note?: s
 
 export interface SessionModalProps {
   session?: SessionDto;
+  /** Where a new session starts out, when it was begun by pointing at a slot
+   *  on the grid. Only the form's opening values: every field stays editable,
+   *  and a room this viewer may not book is ignored. Unread on an edit. */
+  at?: { roomId: number; startMin: number; durMin: number };
   rooms: RoomDto[];
   /** What is already on the grid, so the form can grey the slots it fills.
    *  Optional: without it nothing is greyed and the server still decides. */
@@ -125,6 +129,7 @@ export interface SaveOpts {
 
 export function SessionModal({
   session,
+  at,
   rooms,
   sessions,
   tags,
@@ -176,16 +181,24 @@ export function SessionModal({
   // blank row at the end, the way the profile's links are edited: adding the
   // second one should not need a button pressed before there is a field.
   const [livestreams, setLivestreams] = useState<LabelledLink[]>(() => session?.livestreams ?? []);
-  const [roomId, setRoomId] = useState<number>(session?.roomId ?? allowedRooms[0]?.id ?? 0);
+  const [roomId, setRoomId] = useState<number>(
+    session?.roomId ??
+      allowedRooms.find((r) => r.id === at?.roomId)?.id ??
+      allowedRooms[0]?.id ??
+      0,
+  );
   const [day, setDay] = useState(existing?.date ?? defaultDay);
-  const [start, setStart] = useState(fmtMin(existing?.startMin ?? Math.max(dayStartMin, 14 * 60)));
-  const [durMin, setDurMin] = useState(existing?.durMin ?? 30);
+  const [start, setStart] = useState(
+    fmtMin(existing?.startMin ?? at?.startMin ?? Math.max(dayStartMin, 14 * 60)),
+  );
+  const opensAtDur = existing?.durMin ?? at?.durMin ?? null;
+  const [durMin, setDurMin] = useState(opensAtDur ?? 30);
   // A session already 40 minutes long has no chip in the list, and a select
   // whose value matches no option silently shows the first one — so the form
   // would have offered to shorten it to 15 the moment anything else was saved.
   // Opening straight into the typed field is what stops that.
   const [customDur, setCustomDur] = useState(
-    () => existing !== null && !(DURATION_CHOICES as readonly number[]).includes(existing.durMin),
+    () => opensAtDur !== null && !(DURATION_CHOICES as readonly number[]).includes(opensAtDur),
   );
   const [tagIds, setTagIds] = useState<number[]>(session?.tagIds ?? []);
   const [formatId, setFormatId] = useState<number | null>(session?.formatId ?? null);
