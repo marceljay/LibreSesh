@@ -28,7 +28,11 @@ export function scheduleTourSteps({
     {
       target: 'identity',
       title: 'This is you',
-      body: `You're known by a name on this device, not an account — you're here as ${participant}. Open it for your profile, your calendar links, or to sign out.`,
+      body: `You're known by a name on this device, not an account — you're here as ${participant}. Open it for your profile, your calendar links, or to sign out.${
+        isAdmin
+          ? ' Manage Event is in this menu too: rooms, tags, passwords, duplicating the event and archiving.'
+          : ''
+      }`,
     },
     {
       target: 'days',
@@ -78,13 +82,6 @@ export function scheduleTourSteps({
       target: 'arrange',
       title: 'Move things around',
       body: 'Turn on Arrange, then drag a block to change its time or room, or drag its bottom edge to change its length. It snaps to 5 minutes and only moves what you may edit.',
-    });
-  }
-  if (isAdmin) {
-    steps.push({
-      target: 'manage',
-      title: 'Organiser tools',
-      body: 'Rooms, tags, passwords, duplicating the event and archiving all live behind Manage Event.',
     });
   }
   steps.push({

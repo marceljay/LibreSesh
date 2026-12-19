@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { PrimaryButton, SecondaryButton } from './ui';
 
 /** One coach-mark: `target` is a `data-tour` id somewhere in the page. */
@@ -25,6 +26,39 @@ const find = (id: string): HTMLElement | null => {
   return el;
 };
 
+/** Space between the target's edge and the edge of the hole around it. */
+const HOLE_PAD = 4;
+
+interface Hole {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  radius: number;
+}
+
+/**
+ * The hole to cut for a target: its box grown by `HOLE_PAD`, with corners that
+ * follow the target's own — a pill-shaped button gets a pill-shaped hole. The
+ * radius is capped at half the shorter side, which is where CSS stops too
+ * (`rounded-full` computes to a radius far larger than the box).
+ */
+const holeFor = (rect: DOMRect, cornerRadius: string): Hole => {
+  const width = rect.width + HOLE_PAD * 2;
+  const height = rect.height + HOLE_PAD * 2;
+  const value = parseFloat(cornerRadius) || 0;
+  const own = cornerRadius.trim().endsWith('%')
+    ? (Math.min(rect.width, rect.height) * value) / 100
+    : value;
+  return {
+    left: rect.left - HOLE_PAD,
+    top: rect.top - HOLE_PAD,
+    width,
+    height,
+    radius: Math.min(own + HOLE_PAD, Math.min(width, height) / 2),
+  };
+};
+
 interface Placement {
   top: number;
   left: number;
@@ -39,6 +73,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   const [resolved] = useState(() => steps.filter((s) => find(s.target)));
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [hole, setHole] = useState<Hole | null>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
 
   // Nothing is remembered about having taken it: the tour is asked for now, so
@@ -92,7 +127,15 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
     }
     el.scrollIntoView({ block: 'center', inline: 'nearest' });
 
+    // Measured every frame, not on scroll and resize alone: the target also
+    // moves when the page lays out again with no event to say so — the
+    // schedule's header unfolds over 700ms as the tour opens — and a hole cut
+    // from a stale box sits over nothing. State only changes when the box does.
+    let last = '';
+    let focused = false;
+    let raf = 0;
     const measure = () => {
+      raf = requestAnimationFrame(measure);
       const node = find(step.target);
       if (!node) {
         const n = resolveFrom(index + 1, 1);
@@ -100,20 +143,21 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
         else setIndex(n);
         return;
       }
-      setRect(node.getBoundingClientRect());
+      const box = node.getBoundingClientRect();
+      const corner = window.getComputedStyle(node).borderTopLeftRadius;
+      const key = `${box.left},${box.top},${box.width},${box.height},${corner}`;
+      if (key !== last) {
+        last = key;
+        setRect(box);
+        setHole(holeFor(box, corner));
+      }
+      if (!focused) {
+        focused = true;
+        cardRef.current?.focus();
+      }
     };
-
-    const raf = requestAnimationFrame(() => {
-      measure();
-      cardRef.current?.focus();
-    });
-    window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, { capture: true, passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure, true);
-    };
+    raf = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(raf);
   }, [index, resolved, finish, resolveFrom]);
 
   useEffect(() => {
@@ -160,33 +204,36 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[70]">
-      {rect && (
+      {hole && (
         <>
-          {/* Four overlay panels around the target rather than an SVG mask —
-              simpler, and the target still looks live. */}
+          {/* Four invisible panels around the target swallow clicks on the
+              rest of the page, so the target itself stays live. They carry no
+              colour: four tinted rectangles can only cut a square hole, and
+              their edges show as seams where they meet on a fractional pixel. */}
           <div
-            className="pointer-events-auto absolute bg-stone-900/50 dark:bg-black/70"
-            style={{ left: 0, top: 0, width: '100%', height: Math.max(0, rect.top) }}
+            className="pointer-events-auto absolute"
+            style={{ left: 0, top: 0, width: '100%', height: Math.max(0, hole.top) }}
           />
           <div
-            className="pointer-events-auto absolute bg-stone-900/50 dark:bg-black/70"
-            style={{ left: 0, top: rect.bottom, width: '100%', bottom: 0 }}
+            className="pointer-events-auto absolute"
+            style={{ left: 0, top: hole.top + hole.height, width: '100%', bottom: 0 }}
           />
           <div
-            className="pointer-events-auto absolute bg-stone-900/50 dark:bg-black/70"
-            style={{ left: 0, top: rect.top, width: Math.max(0, rect.left), height: rect.height }}
+            className="pointer-events-auto absolute"
+            style={{ left: 0, top: hole.top, width: Math.max(0, hole.left), height: hole.height }}
           />
           <div
-            className="pointer-events-auto absolute bg-stone-900/50 dark:bg-black/70"
-            style={{ left: rect.right, top: rect.top, right: 0, height: rect.height }}
+            className="pointer-events-auto absolute"
+            style={{ left: hole.left + hole.width, top: hole.top, right: 0, height: hole.height }}
           />
+          {/* The dimming is one element: a hole the shape of the target, whose
+              spread shadow covers everything else. The inner 2px is the ring. */}
           <div
-            className="pointer-events-none absolute rounded-lg ring-2 ring-white"
+            className="pointer-events-none absolute text-stone-900/50 dark:text-black/70"
             style={{
-              left: rect.left - 4,
-              top: rect.top - 4,
-              width: rect.width + 8,
-              height: rect.height + 8,
+              ...hole,
+              borderRadius: hole.radius,
+              boxShadow: '0 0 0 2px #fff, 0 0 0 200vmax currentColor',
             }}
           />
         </>
@@ -205,24 +252,26 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
             : { top: 0, left: 0, opacity: 0 }
         }
       >
-        <div id={titleId} className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+        <button
+          type="button"
+          onClick={finish}
+          aria-label="Close tour"
+          title="Close tour"
+          className="absolute end-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-stone-500 dark:text-stone-400 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <div id={titleId} className="pe-7 text-sm font-semibold text-stone-900 dark:text-stone-100">
           {step.title}
         </div>
         <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
           {step.body}
         </p>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={finish}
-            className="text-xs font-medium text-stone-500 dark:text-stone-400 underline hover:text-stone-800 dark:hover:text-stone-200"
-          >
-            Skip tour
-          </button>
+          <span className="text-xs text-stone-400 dark:text-stone-500">
+            Step {index + 1} of {resolved.length}
+          </span>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-stone-400 dark:text-stone-500">
-              Step {index + 1} of {resolved.length}
-            </span>
             {index > 0 && <SecondaryButton onClick={back}>Back</SecondaryButton>}
             <PrimaryButton onClick={next}>{isLast ? 'Done' : 'Next'}</PrimaryButton>
           </div>

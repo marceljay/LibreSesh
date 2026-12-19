@@ -199,7 +199,9 @@ describe('the header folds once you are into the day', () => {
     // has none of its own and scrolls <main> — the listener had nothing to
     // listen to and the header never folded. Now that the list is where an
     // event opens by default, that was most of the readers.
-    expect(schedule).toMatch(/const foldable = !fullPage;/);
+    // What stops it is the full page and the tour — never the view. The tour
+    // holds the header open because half its steps point into the folded rows.
+    expect(schedule).toMatch(/const foldable = !fullPage && !tourOpen;/);
     expect(schedule).toMatch(/<main\n\s*ref=\{mainRef\}/);
   });
 

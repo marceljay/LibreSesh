@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { uid } from '../lib/format';
 import { AboutModal } from './About';
 import { DeviceLinkModal } from './DeviceLink';
-import { DevicesIcon } from './icons';
+import { DevicesIcon, SettingsIcon } from './icons';
 import { ThemeToggle } from './ThemeToggle';
 import { RoleBadge, useToast } from './ui';
 
@@ -175,6 +175,30 @@ export function ProfileMenu({
               </p>
             )}
           </div>
+          {/* The one row here that is not about you. It was a button on the
+              schedule's toolbar, which only the schedule has; the menu is on
+              every page of the event, so this is also the way back to Manage
+              Event from a session, the agenda or a profile. `go` asks the page
+              first, the same as every other row that leaves it. */}
+          {role === 'admin' && (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => void go(`/e/${slug}/admin`)}
+                className={itemClass}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <SettingsIcon className="h-3.5 w-3.5" />
+                  Manage Event
+                </span>
+              </button>
+              <div
+                role="separator"
+                className="my-1 border-t border-stone-200 dark:border-stone-700"
+              />
+            </>
+          )}
           <button
             type="button"
             role="menuitem"

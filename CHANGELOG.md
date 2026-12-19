@@ -4,6 +4,33 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **Manage Event is in the menu behind your name.** It was a button on the
+  schedule's toolbar, so it existed on the schedule and nowhere else; from a
+  session, the agenda or a profile an organiser went back to the schedule
+  first. The menu is on every page of the event, and the row is its first
+  item, for organisers only. The toolbar keeps Arrange. The tour's
+  "Organiser tools" step is gone with the button, and its first step, on
+  the menu, says where Manage Event is.
+
+### Fixed
+
+- **A time field stands as tall as the fields beside it.** The button that
+  opens the list of times was 28px inside a box built for a 24px line, so
+  every From and To field stood 42px beside 38px name fields, selects and
+  buttons — the Breaks row in Manage Event showed it most. All of them are
+  38px now.
+- **The tour points at what it is talking about.** Three things were wrong
+  with the highlight. It was a square hole, so a rounded button showed bare
+  corners inside it; it was built from four tinted panels whose edges showed
+  as thin lines where they met; and once you had scrolled into the day, the
+  header had folded its day picker, view switch and + Session button away,
+  and the tour cut its hole around the empty place they had been. The hole
+  now takes the shape of the control, the dimming is one piece, the header
+  stays open while the tour runs, and the highlight follows a control that
+  moves. "Skip tour" is an X in the corner of the card.
+
 ## [0.8.1] - 2026-12-14
 
 A number given late. Everything listed here was already running in production

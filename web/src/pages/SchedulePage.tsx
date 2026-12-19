@@ -33,7 +33,7 @@ import { EventBar } from '../components/EventBar';
 import { SessionDetail } from '../components/SessionDetail';
 import { ActiveFilters, FilterMenu } from '../components/FilterMenu';
 import { Login } from '../components/Login';
-import { CalendarIcon, ChevronDownIcon, ChevronUpIcon, SettingsIcon } from '../components/icons';
+import { CalendarIcon, ChevronDownIcon, ChevronUpIcon } from '../components/icons';
 import { ListView } from '../components/ListView';
 import { RAIL_FADE_CARD, Rail } from '../components/Rail';
 import { SearchBox } from '../components/SearchBox';
@@ -511,7 +511,10 @@ export function SchedulePage() {
    * top of the day again, or press the calendar button, which is the only way
    * back that does not cost you your place in the day.
    */
-  const foldable = !fullPage;
+  // Not while the tour runs: half its steps point at controls in the rows
+  // that fold away, and a folded row is still in the DOM, so the tour would
+  // cut its hole around the empty place where a button is not.
+  const foldable = !fullPage && !tourOpen;
 
   const {
     folded,
@@ -715,7 +718,10 @@ export function SchedulePage() {
           onTour={() => setTourOpen(true)}
           onSignOut={() => void api.logout(slug).then(() => void data.reload())}
           sub={
-            <div data-tour="live" className="truncate text-xs text-stone-500 dark:text-stone-400">
+            <div
+              data-tour="live"
+              className="w-fit max-w-full truncate text-xs text-stone-500 dark:text-stone-400"
+            >
               {plural(days.length, { one: 'day', other: 'days' })} ·{' '}
               {event.archived
                 ? 'archived — read-only'
@@ -1002,45 +1008,35 @@ export function SchedulePage() {
                   Living here also means they survive the fold — Arrange is a thing
                   you reach for mid-scroll, and it used to fold away.
 
-                  Organiser-only, block and all. Manage and Arrange both need the
-                  role, so for anyone else this rendered a full-width line holding
-                  nothing but the `+` — which now sits beside Pitch instead. */}
-                {role === 'admin' && (
+                  Organiser-only, block and all: for anyone else this rendered a
+                  full-width line holding nothing. Arrange is all it holds now —
+                  Manage Event moved to the profile menu, which is on every
+                  page rather than this one — so the block takes Arrange's own
+                  condition, which already includes the role. */}
+                {canArrange && (
                   <div className="flex basis-full items-center justify-end gap-2 sm:ms-auto sm:basis-auto">
-                    <Link
-                      data-tour="manage"
-                      to={`/e/${slug}/admin`}
-                      aria-label="Manage Event"
-                      title="Manage Event"
-                      className="flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 px-3 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500"
-                    >
-                      <SettingsIcon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Manage Event</span>
-                    </Link>
                     {/* Below `sm` this was a bare `↕`, and the + Session menu
                       now carries Arrange with its words, so the phone drops
                       the button wherever that menu is offered. `canWrite` is
                       the menu's own condition for the row. */}
-                    {canArrange && (
-                      <button
-                        type="button"
-                        data-tour="arrange"
-                        onClick={() => setArrange((a) => !a)}
-                        aria-pressed={arrange}
-                        aria-label={arrange ? 'Done arranging' : 'Arrange sessions'}
-                        title={arrange ? 'Done arranging' : 'Arrange sessions'}
-                        className={`${canWrite ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
-                          arrange
-                            ? 'border-stone-900 bg-stone-900 dark:bg-stone-100 dark:text-stone-900 text-white'
-                            : 'border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500'
-                        }`}
-                      >
-                        <span aria-hidden="true">{arrange ? '✓' : '↕'}</span>
-                        <span className="hidden sm:inline">
-                          {arrange ? 'Done arranging' : 'Arrange Sessions'}
-                        </span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      data-tour="arrange"
+                      onClick={() => setArrange((a) => !a)}
+                      aria-pressed={arrange}
+                      aria-label={arrange ? 'Done arranging' : 'Arrange sessions'}
+                      title={arrange ? 'Done arranging' : 'Arrange sessions'}
+                      className={`${canWrite ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
+                        arrange
+                          ? 'border-stone-900 bg-stone-900 dark:bg-stone-100 dark:text-stone-900 text-white'
+                          : 'border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500'
+                      }`}
+                    >
+                      <span aria-hidden="true">{arrange ? '✓' : '↕'}</span>
+                      <span className="hidden sm:inline">
+                        {arrange ? 'Done arranging' : 'Arrange Sessions'}
+                      </span>
+                    </button>
                   </div>
                 )}
               </div>
