@@ -11,6 +11,15 @@ All notable changes to this project are documented here.
   every From and To field stood 42px beside 38px name fields, selects and
   buttons — the Breaks row in Manage Event showed it most. All of them are
   38px now.
+- **The tour points at what it is talking about.** Three things were wrong
+  with the highlight. It was a square hole, so a rounded button showed bare
+  corners inside it; it was built from four tinted panels whose edges showed
+  as thin lines where they met; and once you had scrolled into the day, the
+  header had folded its day picker, view switch and + Session button away,
+  and the tour cut its hole around the empty place they had been. The hole
+  now takes the shape of the control, the dimming is one piece, the header
+  stays open while the tour runs, and the highlight follows a control that
+  moves. "Skip tour" is an X in the corner of the card.
 
 ## [0.8.1] - 2026-12-14
 

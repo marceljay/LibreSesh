@@ -511,7 +511,10 @@ export function SchedulePage() {
    * top of the day again, or press the calendar button, which is the only way
    * back that does not cost you your place in the day.
    */
-  const foldable = !fullPage;
+  // Not while the tour runs: half its steps point at controls in the rows
+  // that fold away, and a folded row is still in the DOM, so the tour would
+  // cut its hole around the empty place where a button is not.
+  const foldable = !fullPage && !tourOpen;
 
   const {
     folded,
@@ -715,7 +718,10 @@ export function SchedulePage() {
           onTour={() => setTourOpen(true)}
           onSignOut={() => void api.logout(slug).then(() => void data.reload())}
           sub={
-            <div data-tour="live" className="truncate text-xs text-stone-500 dark:text-stone-400">
+            <div
+              data-tour="live"
+              className="w-fit max-w-full truncate text-xs text-stone-500 dark:text-stone-400"
+            >
               {plural(days.length, { one: 'day', other: 'days' })} ·{' '}
               {event.archived
                 ? 'archived — read-only'
