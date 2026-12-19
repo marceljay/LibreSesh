@@ -35,7 +35,7 @@ export function PersonLink({
  * A comment body with `@username` mentions turned into profile links. The parse
  * is the shared tokenizer, so what counts as a mention here is exactly what will
  * count on the server when notifications land — see
- * `_planning/specs/implemented/2026-09-05-mentions-and-notifications.md`.
+ * `_planning/specs/partially-implemented/2026-09-05-mentions-and-notifications.md`.
  */
 export function MentionText({
   slug,

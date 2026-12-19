@@ -1,6 +1,6 @@
 /**
  * The publish queue: how the calendar events on the relays are kept equal to
- * the database (_planning/specs/implemented/2026-09-17-nostr-publishing.md §Calendar event sync).
+ * the database (_planning/specs/partially-implemented/2026-09-17-nostr-publishing.md §Calendar event sync).
  *
  * A write that changes what a calendar event would contain calls `markDirty`
  * beside its `audit()` call: one upsert, no relay I/O, never a throw into the

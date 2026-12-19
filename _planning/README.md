@@ -77,6 +77,9 @@ linear_checked: 2026-12-18 # the day the Linear states were last read
   maintainer stated it, **agent** when an agent derived it from `status` or
   the code and no person has confirmed it. An agent may set or change a
   value marked `agent`, and never one marked `human` unless told to.
+  A spec whose Linear
+  entries still list open issues is **partial** until the maintainer says
+  it is implemented; an agent does not set **yes** on such a spec.
   `implemented_set` is the day of that judgement. A spec with `yes` lives in
   `specs/implemented/`, one with `partial` in
   `specs/partially-implemented/`, one with `no` in

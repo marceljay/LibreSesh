@@ -1,7 +1,7 @@
 /**
  * Announcing the schedule into a Telegram group.
  *
- * Design notes live in `_planning/specs/implemented/2026-09-17-telegram-announcements.md`. The two
+ * Design notes live in `_planning/specs/partially-implemented/2026-09-17-telegram-announcements.md`. The two
  * that explain the shape of this file:
  *
  * A Telegram bot is **not a program and not a place where code runs**. It is a

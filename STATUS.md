@@ -577,7 +577,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   answered as multi-use by this, pending your confirmation.
 
 - **Telegram announcements, what is left.** The build shipped in 0.8.0
-  (spec `_planning/specs/implemented/2026-09-17-telegram-announcements.md`). Still open:
+  (spec `_planning/specs/partially-implemented/2026-09-17-telegram-announcements.md`). Still open:
   - **Encrypt the bot token at rest.** [LIB-213] `events.telegram_bot_token`
     is the one plaintext credential in the database. The Nostr signing key is
     already encrypted under a key derived from the instance secret, so this

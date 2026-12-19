@@ -2,9 +2,9 @@
 title: Telegram announcements
 kind: spec
 status: built
-implemented: yes
+implemented: partial
 implemented_set_by: agent
-implemented_set: 2026-12-18
+implemented_set: 2026-12-19
 written: 2026-09-16
 updated: 2026-09-17
 decisions: []
@@ -79,7 +79,7 @@ not restate them. Nostr is specified in [`2026-09-17-nostr-publishing.md`](2026-
 
 | Document | Relevance |
 | --- | --- |
-| [`_planning/specs/implemented/2026-09-17-announcements.md`](2026-09-17-announcements.md) | The transport-neutral rules this implements |
+| [`_planning/specs/partially-implemented/2026-09-17-announcements.md`](2026-09-17-announcements.md) | The transport-neutral rules this implements |
 | [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §Telegram | Where this sits in the system |
 | [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) §Notifications | The per-person inbox this is deliberately not |
 | [`SECURITY.md`](../../../SECURITY.md) §What a connected Telegram group sees | Disclosure and credentials |
