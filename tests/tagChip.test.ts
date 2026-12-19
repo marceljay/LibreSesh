@@ -93,11 +93,20 @@ describe('a format is not a tag', () => {
     // interchangeable labels, which is the confusion this moves out of.
     // Anchored on the heading itself, not on `session.title` — the star
     // button's aria-label names the title too, well above either of these.
-    const headingAt = detail.indexOf('</h2>');
-    const formatAt = detail.indexOf('<FormatLabel');
-    const tagsAt = detail.indexOf('<TagChip');
-    expect(headingAt).toBeGreaterThan(-1);
-    expect(formatAt).toBeGreaterThan(headingAt);
-    expect(tagsAt).toBeLessThan(headingAt);
+    //
+    // The chips and the format are each built once and placed twice — in the
+    // sheet's header and in the full page's — so what is checked is where
+    // each is placed, in both: chips above the heading, format after it.
+    expect(detail).toMatch(/const chips = \([\s\S]*?<TagChip/);
+    expect(detail.slice(0, detail.indexOf('const formatLabel'))).not.toContain('<FormatLabel');
+    for (const close of ['</h2>', '</h1>']) {
+      const headingAt = detail.indexOf(close);
+      expect(headingAt, close).toBeGreaterThan(-1);
+      const before = detail.lastIndexOf('{chips}', headingAt);
+      const after = detail.indexOf('{formatLabel}', headingAt);
+      expect(before, close).toBeGreaterThan(-1);
+      expect(after - headingAt, close).toBeGreaterThan(0);
+      expect(after - headingAt, close).toBeLessThan(60);
+    }
   });
 });

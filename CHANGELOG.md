@@ -13,6 +13,19 @@ All notable changes to this project are documented here.
   item, for organisers only. The toolbar keeps Arrange. The tour's
   "Organiser tools" step is gone with the button, and its first step, on
   the menu, says where Manage Event is.
+- **A session's full page is one column, centred.** It was two: the
+  discussion on the left and, on the right, a rail holding Edit and the
+  comment box, which left a third of the width behind a box that is empty
+  until you type in it. The session is now a card with its title, then
+  When, Where and Speaker set out as three labelled facts, then the
+  description on a tinted surface of its own; the discussion is a second
+  card under it, comment box first. The + Session button is gone from the
+  page, and so is Delete, which is in the edit dialog. The scrollbar sits
+  at the window's edge instead of the column's.
+- **Posting a note is a small arrow, not a bar.** The full-width "Post as
+  <name>" button under the comment box, in the session panel and on the
+  full page, is a round arrow at the end of the "Type @" line. The name
+  you post under is the button's tooltip and its label for a screen reader.
 
 ### Fixed
 

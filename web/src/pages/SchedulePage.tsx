@@ -714,7 +714,7 @@ export function SchedulePage() {
           // The full page is narrower than the grid, and the bar takes the
           // page's measure so its logo shares a left edge with the content
           // under it, as on every other page of the event.
-          width={fullPage ? 'max-w-5xl' : 'max-w-6xl'}
+          width={fullPage ? 'max-w-3xl' : 'max-w-6xl'}
           onTour={() => setTourOpen(true)}
           onSignOut={() => void api.logout(slug).then(() => void data.reload())}
           sub={
@@ -1046,62 +1046,55 @@ export function SchedulePage() {
       </header>
 
       {fullPage && selected ? (
-        <main className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto px-3 py-6 sm:px-4">
-          {/* This page drops the header's rows, so until now the only way out
-              of it was backwards. Reading somebody else's session is one of
-              the likelier moments to want one of your own — or to want to
-              pitch the thing it made you think of — and the merged control is
-              small enough to ride along at the end of the way back rather
-              than earning a row of its own. */}
-          <div className="mb-4 flex items-center justify-between gap-3">
+        /* The scroller is the full width and the column is inside it: with the
+           width on <main> itself the scrollbar sat at the column's edge, in
+           the middle of a wide window. */
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">
+            {/* The way back, and nothing beside it. The + Session control rode
+              along here for a while; this page is for reading one session,
+              and adding another is one press away on the schedule this link
+              returns to. */}
             <Link
               to={sheetUrl}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+              className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
             >
               <span aria-hidden="true">←</span>
               Back to the schedule
             </Link>
-            <NewSessionMenu
-              canAdd={canWrite}
-              pitchHref={event.pitchesEnabled ? `/e/${slug}/proposals` : null}
-              pitchCount={openPitchCount}
-              draftCount={draftCount}
-              onDrafts={() => setShowDrafts(true)}
-              onAdd={() => setEditing({})}
-            />
-          </div>
-          {/* `collapseAt={null}`: the panel collapses long discussions to keep
+            {/* `collapseAt={null}`: the panel collapses long discussions to keep
               the composer reachable, and this page is where you come to read
               the rest, so collapsing here would defeat the trip. */}
-          <SessionDetail
-            session={selected}
-            slug={slug}
-            rooms={bundle.rooms}
-            tags={bundle.tags}
-            formats={bundle.formats}
-            people={bundle.people}
-            contributions={data.contributions[selected.id]}
-            displayName={bundle.displayName}
-            timezone={timezone}
-            canEdit={canEdit(selected)}
-            canDelete={canDelete(selected)}
-            canContribute={mayContribute}
-            upgradeUnlocksContributions={upgradeUnlocksContributions}
-            canModerate={mayModerate}
-            canRemoveContribution={mayRemoveContribution}
-            archived={event.archived}
-            starred={starredIds.has(selected.id)}
-            userLabel={event.userRoleLabel}
-            isAdmin={role === 'admin'}
-            layout="page"
-            collapseAt={null}
-            onToggleStar={canStar ? () => void toggleStar(selected) : undefined}
-            onEdit={() => setEditing({ session: selected })}
-            onDelete={() => void deleteSession(selected)}
-            onAdd={addContribution}
-            onRemoveContribution={(id) => void removeContribution(id)}
-            onToggleHidden={(c) => void toggleHidden(c)}
-          />
+            <SessionDetail
+              session={selected}
+              slug={slug}
+              rooms={bundle.rooms}
+              tags={bundle.tags}
+              formats={bundle.formats}
+              people={bundle.people}
+              contributions={data.contributions[selected.id]}
+              displayName={bundle.displayName}
+              timezone={timezone}
+              canEdit={canEdit(selected)}
+              canDelete={canDelete(selected)}
+              canContribute={mayContribute}
+              upgradeUnlocksContributions={upgradeUnlocksContributions}
+              canModerate={mayModerate}
+              canRemoveContribution={mayRemoveContribution}
+              archived={event.archived}
+              starred={starredIds.has(selected.id)}
+              userLabel={event.userRoleLabel}
+              isAdmin={role === 'admin'}
+              layout="page"
+              collapseAt={null}
+              onToggleStar={canStar ? () => void toggleStar(selected) : undefined}
+              onEdit={() => setEditing({ session: selected })}
+              onDelete={() => void deleteSession(selected)}
+              onAdd={addContribution}
+              onRemoveContribution={(id) => void removeContribution(id)}
+              onToggleHidden={(c) => void toggleHidden(c)}
+            />
+          </div>
         </main>
       ) : (
         <main

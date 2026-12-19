@@ -109,8 +109,8 @@ describe('where the page offers it', () => {
     expect(tour).not.toContain('querySelector(selectorFor');
   });
 
-  it('leaves it off the full-page session, which has no grid to drag on', () => {
-    const copy = fullPage.slice(fullPage.indexOf('<NewSessionMenu'), fullPage.indexOf('/>'));
-    expect(copy).not.toContain('onArrange');
+  it('is not on the full-page session at all, which has no menu to carry it', () => {
+    expect(fullPage).not.toContain('<NewSessionMenu');
+    expect(fullPage).not.toContain('onArrange');
   });
 });

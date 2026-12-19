@@ -73,32 +73,23 @@ describe('one option is never a menu', () => {
   });
 });
 
-describe('the full-page session view gets it too', () => {
+describe('the full-page session view does without it', () => {
   /** From the way back out to the detail panel below it. */
   const page = schedule.slice(
     schedule.indexOf('{fullPage && selected ? ('),
     schedule.indexOf('<SessionDetail'),
   );
 
-  it('rides along with the way back rather than earning a row', () => {
-    // That page drops the header's rows, so until now the only way out of it
-    // was backwards — and reading somebody else's session is one of the
-    // likelier moments to want one of your own.
+  it('is not there: the page is for reading one session', () => {
+    // It rode along beside the way back for a while. Adding a session is one
+    // press away on the schedule that link returns to, and here it was the
+    // loudest thing above somebody else's title.
     expect(page).toContain('Back to the schedule');
-    expect(page).toContain('<NewSessionMenu');
-    expect(page).toContain('flex items-center justify-between');
+    expect(page).not.toContain('<NewSessionMenu');
   });
 
-  it('opens the same modal, which lives outside the page branch', () => {
-    // `setEditing` renders SessionModal at the top level, not inside the
-    // schedule branch, so the button works from here without a second mount.
-    expect(page).toContain('onAdd={() => setEditing({})}');
-    const modal = schedule.indexOf('{editing && (');
-    expect(modal).toBeGreaterThan(schedule.indexOf('<SessionDetail'));
-  });
-
-  it('is the same control, not a second copy of its markup', () => {
-    expect(schedule.match(/<NewSessionMenu/g)).toHaveLength(2);
+  it('leaves one mount, and no second copy of its markup', () => {
+    expect(schedule.match(/<NewSessionMenu/g)).toHaveLength(1);
     expect(schedule).not.toContain('const addButton');
   });
 });
