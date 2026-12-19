@@ -614,12 +614,12 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   and the new one — a lost account cannot be merged back under its old
   username, because the username is held by the signed-out identity and the
   rename is refused. Design agreed 2026-09-09 in
-  `_planning/specs/not-implemented/2026-09-09-account-recovery-merge-and-link.md`: the merge absorbs
+  `_planning/specs/partially-implemented/2026-09-09-account-recovery-merge-and-link.md`: the merge absorbs
   the losing identity and redirects its device, rotating the survivor's
   token by default.
 
 - **Search cannot find a person.** [LIB-106] Phases 2–4 of
-  `_planning/specs/not-implemented/2026-09-05-search.md`, which is written and settled — phase 1
+  `_planning/specs/partially-implemented/2026-09-05-search.md`, which is written and settled — phase 1
   (event-wide filters and the "Search everywhere" hand-off) shipped
   2026-09-04. `@ada` resolves in a comment and a speaker's name opens a
   profile, so the app knows who people are, but typing a name into the

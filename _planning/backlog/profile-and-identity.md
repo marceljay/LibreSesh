@@ -31,7 +31,7 @@ queue: finished work goes to CHANGELOG.md and leaves this file.
 
 - **A lost account cannot be merged back under its old username.**
   Reported 2026-09-09; the analysis and the agreed design are in
-  `_planning/specs/not-implemented/2026-09-09-account-recovery-merge-and-link.md`. Short form: in a
+  `_planning/specs/partially-implemented/2026-09-09-account-recovery-merge-and-link.md`. Short form: in a
   both-claimed merge the losing identity is absorbed into the survivor when
   it exists at no other event, its device is redirected to the survivor's
   token on its next request, and the survivor's token is rotated by default

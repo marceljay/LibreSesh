@@ -8,7 +8,7 @@ One folder per kind of document, and a file is named for what it is:
 
 | Folder | Holds | File names |
 | --- | --- | --- |
-| `specs/` | What a feature is and why, written before it is built | `YYYY-MM-DD-name.md`, dated by the last day its content changed, in `implemented/` or `not-implemented/` |
+| `specs/` | What a feature is and why, written before it is built | `YYYY-MM-DD-name.md`, dated by the last day its content changed, in `implemented/`, `partially-implemented/` or `not-implemented/` |
 | `plans/` | How a spec is built, with the decisions settled on the way | `YYYY-MM-DD-name.md`, dated when written |
 | `reviews/` | Audits, briefings and reviews of something that already exists | `YYYY-MM-DD-name.md` or `.html` for a rendered page |
 | `backlog/` | Queues split out of STATUS.md at the user's request, one line there pointing here | `topic.md` |
@@ -78,7 +78,8 @@ linear_checked: 2026-12-18 # the day the Linear states were last read
   the code and no person has confirmed it. An agent may set or change a
   value marked `agent`, and never one marked `human` unless told to.
   `implemented_set` is the day of that judgement. A spec with `yes` lives in
-  `specs/implemented/`, one with `no` or `partial` in
+  `specs/implemented/`, one with `partial` in
+  `specs/partially-implemented/`, one with `no` in
   `specs/not-implemented/`, and it moves in the commit that changes the
   value. Changing these fields alone is not a content change.
 - A spec that carries one numbered decision may keep the decision in its name,

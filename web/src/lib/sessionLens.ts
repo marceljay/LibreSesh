@@ -8,7 +8,7 @@ import { matchesTracks } from './tracks';
  * you are looking at.
  *
  * Search finds things — a session, a person — and a lens narrows things. The
- * distinction is the one in `_planning/specs/not-implemented/2026-09-05-search.md`, and it is why this
+ * distinction is the one in `_planning/specs/partially-implemented/2026-09-05-search.md`, and it is why this
  * module exists at all: the schedule and the search page apply the *same*
  * narrowing to different sets, so the predicate has to be one function rather
  * than two that look alike. It was two, and the search page could only have
