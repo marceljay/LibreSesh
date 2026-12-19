@@ -33,7 +33,7 @@ const SESSIONS = { one: 'session', other: 'sessions' };
  *
  * It is a page and not a panel because it is shareable — the whole question is
  * the URL, filters included — and because a search that spans a fortnight of an
- * event needs the room to scroll. See `_planning/specs/search.md`.
+ * event needs the room to scroll. See `_planning/specs/partially-implemented/2026-09-05-search.md`.
  *
  * Opening a result hands off to the schedule with `day` set, so the grid lands
  * on the right day with the session's sheet open.

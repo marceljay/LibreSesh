@@ -9,7 +9,7 @@ import { UNTRACKED } from '../web/src/lib/tracks.js';
  * screen, so "everything tagged design" meant setting the tag and then walking
  * the day strip; the search page holds the same panel with no day scope, and
  * the hand-off is a link because every filter already lives in the URL.
- * See `_planning/specs/search.md`.
+ * See `_planning/specs/partially-implemented/2026-09-05-search.md`.
  */
 describe('lensParams — the hand-off to the search page', () => {
   const filters = {

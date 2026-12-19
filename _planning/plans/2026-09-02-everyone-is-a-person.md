@@ -9,7 +9,7 @@ linear: []
 ---
 # Everyone who enters is a person
 
-Started 2026-09-02. Spec: `_planning/specs/self-as-speaker-and-merge-ux.md`.
+Started 2026-09-02. Spec: `_planning/specs/implemented/2026-09-05-self-as-speaker-and-merge-ux.md`.
 One commit per step, tests with each. Steps 0–2 in the main session on
 `dev`; Steps 3–5 are handed to a second agent on `feat/everyone-is-a-person`
 (see the spec's "Handing this to another agent").

@@ -2,7 +2,7 @@
  * Delivery: somewhere a mention lands that survives a closed tab.
  *
  * The design decisions behind this are in
- * `_planning/specs/mentions-and-notifications.md` §Settled. In short: four
+ * `_planning/specs/partially-implemented/2026-09-05-mentions-and-notifications.md` §Settled. In short: four
  * kinds, each one a switch its holder owns; the recipient is an identity so a
  * rename or a merge cannot orphan an inbox; retention is 30 days once read and
  * 90 unread; and nothing leaves by mail.

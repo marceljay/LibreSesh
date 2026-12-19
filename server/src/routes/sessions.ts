@@ -353,7 +353,7 @@ export function sessionRoutes(ctx: Ctx): Router {
       publishSession(ctx.db, ctx.broker, req.event, 'session.created', row, dto);
       return dto;
     });
-    // Deliberately silent, per `announcements.md`: a repeat is one act that
+    // Deliberately silent, per `2026-09-17-announcements.md`: a repeat is one act that
     // creates a fortnight of sessions, and announcing each would be a fortnight
     // of messages for one click.
     // A name in the description is one mention, not one per day of the run:

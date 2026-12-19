@@ -23,7 +23,7 @@ export const TRIGGERS: readonly Trigger[] = ['up_next', 'digest', 'added', 'chan
  * `added` and `changed` were named and unwritten. Light sending nothing while
  * calling itself "one message each morning" is the failure this guards.
  *
- * **Light is `up_next`, not `digest`.** `announcements.md` fixes only that
+ * **Light is `up_next`, not `digest`.** `2026-09-17-announcements.md` fixes only that
  * Medium carries the digest; which rung is quietest is ours to choose. Putting
  * the per-slot message at the bottom makes migration 023's stored default —
  * `["up_next"]` — a preset with a name, so no event opens its panel on

@@ -38,7 +38,7 @@ export const triggersOf = (event: EventRow): NostrTrigger[] =>
   JSON.parse(event.nostr_triggers) as NostrTrigger[];
 
 /**
- * Publishing to Nostr, organiser only (_planning/specs/nostr-publishing.md).
+ * Publishing to Nostr, organiser only (_planning/specs/partially-implemented/2026-09-17-nostr-publishing.md).
  *
  * The private key is decrypted in exactly one handler here, `export-key`,
  * for as long as encoding it takes; nothing else in this file sees it in

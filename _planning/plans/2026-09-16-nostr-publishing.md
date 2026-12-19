@@ -13,11 +13,11 @@ linear: [P-LIB-32]
 
 **Goal:** Publish an event's programme to Nostr as NIP-52 calendar events kept in sync with the database, plus kind-1 notes from the shared announcer, under a per-event signing key encrypted at rest.
 
-**Architecture:** Every write that changes a session marks a row in a publish-queue table; a 10-second loop builds the current version of each dirty row, signs it with the event's key and publishes it to the event's relays, tracking acceptance per relay. Kind-1 notes are a transport of the announcer defined in `_planning/specs/announcements.md`. The signing key is stored AES-256-GCM encrypted under a key derived from an at-rest secret that defaults to `COOKIE_SECRET`.
+**Architecture:** Every write that changes a session marks a row in a publish-queue table; a 10-second loop builds the current version of each dirty row, signs it with the event's key and publishes it to the event's relays, tracking acceptance per relay. Kind-1 notes are a transport of the announcer defined in `_planning/specs/partially-implemented/2026-09-17-announcements.md`. The signing key is stored AES-256-GCM encrypted under a key derived from an at-rest secret that defaults to `COOKIE_SECRET`.
 
 **Tech Stack:** Node 22 (global `WebSocket`), Express, better-sqlite3, zod, vitest + supertest, React; `nostr-tools` 2.x (`nostr-tools/pure`, `nostr-tools/pool`, `nostr-tools/nip19`).
 
-**Spec:** `_planning/specs/nostr-publishing.md` (commit ae7f6c0). Where this plan and the spec disagree, the spec wins; fix the plan.
+**Spec:** `_planning/specs/partially-implemented/2026-09-17-nostr-publishing.md` (commit ae7f6c0). Where this plan and the spec disagree, the spec wins; fix the plan.
 
 **Tickets:** LIB-214 (announcer), LIB-215 (keys and schema), LIB-216 (calendar sync), LIB-217 (notes), LIB-218 (Publish tab), LIB-219 (forms and badge), LIB-220 (manual verification), LIB-221 (D6, default relays). One task group per ticket below. Each ticket is one branch off `dev`, one PR, atomic commits inside it.
 
@@ -267,7 +267,7 @@ re-encrypt on boot instead of losing every stored secret.
 
 ```sql
 -- server/migrations/0NN_nostr.sql
--- Nostr publishing (_planning/specs/nostr-publishing.md). The event's
+-- Nostr publishing (_planning/specs/partially-implemented/2026-09-17-nostr-publishing.md). The event's
 -- signing key is a Nostr identity: lose it and nothing already published
 -- can be updated or retracted, so it is stored encrypted at rest, never
 -- exported, and the Publish tab offers an export. nostr_published is the
@@ -1132,7 +1132,7 @@ This task depends on the state of `feat/telegram-announcements` (PR #116). Do it
 - Modify: `server/src/telegram.ts` (if merged), `server/src/index.ts`, `server/src/routes/sessions.ts`, `server/src/routes/proposals.ts`
 - Test: `tests/announcer.test.ts`
 
-**Interfaces (from `_planning/specs/announcements.md`, verbatim):**
+**Interfaces (from `_planning/specs/partially-implemented/2026-09-17-announcements.md`, verbatim):**
 
 ```ts
 export type Trigger = 'up_next' | 'digest' | 'added' | 'changed' | 'pitched' | 'placed';
@@ -1157,7 +1157,7 @@ export class Announcer {
 ```
 
 - [ ] **Step 1:** If Telegram merged: move the `Announcer` class out of `server/src/telegram.ts` unchanged, make Telegram a `Transport`, keep its test suite green. If not: create `announcer.ts` from the spec's *Scheduler loop and write-path hooks* section with the rules there (window not edge; mark before send; in-memory sent set keyed `${transport}:${eventId}:${trigger}:${key}`; `added`/`placed` suppress `up_next` inside `lead`; `changed` coalesced over 60 s; imports and repeat announce one line).
-- [ ] **Step 2:** Tests with a fake transport, the list in announcements.md's *Transport interface and tests* paragraph, one `it` per clause.
+- [ ] **Step 2:** Tests with a fake transport, the list in 2026-09-17-announcements.md's *Transport interface and tests* paragraph, one `it` per clause.
 - [ ] **Step 3:** Call `announcer.announce(...)` beside `audit()` for `added`, `changed`, `pitched`, `placed` (the `placed` call sits next to Task 4's `markDirty` in the place route).
 - [ ] **Step 4:** `setInterval(() => announcer.tick(), 60_000).unref()` in `index.ts`. Commit `feat(server): shared announcer with per-transport triggers`.
 
@@ -1302,7 +1302,7 @@ Replace the three commented cases with code before running; the spec's Kind-1 no
 
 - [ ] LIB-221 (D6) decided: put the relays in `deploy/*.env.example` and staging2's variables.
 - [ ] Deploy `dev` to staging2 with `PUBLIC_URL` and `NOSTR_DEFAULT_RELAYS` set; enable Nostr on a seeded event; work through the checklist on LIB-220 (Flockstr or Coracle renders the calendar; a follow in Damus, Amethyst or Primal shows the notes; a moved session updates in place; a deleted one disappears from at least one relay; export, rotate `SECRETS_AT_REST_KEY` with `_PREVIOUS`, confirm the key still opens).
-- [ ] Docs check: `ARCHITECTURE.md`, `SECURITY.md`, `docs/schema.md`, `web/public/api.md`, `deploy/*.env.example`, and once Task 5 is in, `_planning/specs/telegram-announcements.md`'s pointer paragraphs. Move the STATUS.md backlog group to CHANGELOG.md.
+- [ ] Docs check: `ARCHITECTURE.md`, `SECURITY.md`, `docs/schema.md`, `web/public/api.md`, `deploy/*.env.example`, and once Task 5 is in, `_planning/specs/partially-implemented/2026-09-17-telegram-announcements.md`'s pointer paragraphs. Move the STATUS.md backlog group to CHANGELOG.md.
 
 ---
 

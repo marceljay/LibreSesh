@@ -1,7 +1,7 @@
 /**
  * Announcing the schedule into a Telegram group.
  *
- * Design notes live in `_planning/specs/telegram-announcements.md`. The two
+ * Design notes live in `_planning/specs/partially-implemented/2026-09-17-telegram-announcements.md`. The two
  * that explain the shape of this file:
  *
  * A Telegram bot is **not a program and not a place where code runs**. It is a
@@ -200,7 +200,7 @@ export type TimedItem = AnnounceItem;
 /**
  * The whole day in one message, deliberately terser than `up_next`.
  *
- * `announcements.md` fixes the digest at the terse level: one line a session,
+ * `2026-09-17-announcements.md` fixes the digest at the terse level: one line a session,
  * no speakers, no stream links. It is read at breakfast to decide where to be,
  * not to decide whether to walk out of the room you are already in — and a
  * forty-line message that has to be scrolled is one nobody opens twice.

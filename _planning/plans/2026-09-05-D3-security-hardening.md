@@ -9,7 +9,7 @@ linear: [P-LIB-10, LIB-101, LIB-188]
 ---
 # Plan: security hardening
 
-**Spec:** [`specs/D3-security-hardening.md`](../specs/D3-security-hardening.md).
+**Spec:** [`specs/partially-implemented/2026-09-10-D3-security-hardening.md`](../specs/partially-implemented/2026-09-10-D3-security-hardening.md).
 This is **D3** in STATUS.md and **LIB-101** in Linear.
 **Decided 2026-09-09, narrowed 2026-09-10.** D3 is phases 1 and 2 only. Both
 thresholds stand (60 failures an hour from 10+ distinct addresses stops new

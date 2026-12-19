@@ -2,10 +2,16 @@
 title: Personal attendee codes, and an event where the attendee role is by code only
 kind: spec
 status: draft
+implemented: no
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-12-14
 updated: 2026-12-14
 decisions: []
-linear: [LIB-242]
+linear:
+  - id: LIB-242
+    state: Backlog
+linear_checked: 2026-12-18
 ---
 # Personal attendee codes, and an event where the attendee role is by code only
 
@@ -20,7 +26,7 @@ marked **Required**; everything else is a proposal to accept or change.
 The event password grants a role and no identity. Every device that enters
 with it becomes a new person, so one attendee with a phone and a laptop is
 two profiles. That is the source of most merge requests, and the merge itself
-has known gaps (`account-recovery-merge-and-link.md`). The password is also
+has known gaps (`2026-09-09-account-recovery-merge-and-link.md`). The password is also
 one secret for the whole event: it cannot be issued per ticket, and it cannot
 be taken back from one person.
 
