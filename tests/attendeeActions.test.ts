@@ -19,8 +19,15 @@ import { describe, expect, it } from 'vitest';
  * `basis-full` with no children is a full-width line of zero height — the gap
  * without even the button in it.
  *
+ * Manage Event has since moved to the profile menu, which every page of the
+ * event has, so the block is Arrange alone and takes Arrange's condition.
+ *
  * Layout, so there is no DOM here. LIB-190, with LIB-193's merge on top.
  */
+const MENU = readFileSync(
+  join(__dirname, '..', 'web', 'src', 'components', 'ProfileMenu.tsx'),
+  'utf8',
+);
 const SCHEDULE = readFileSync(
   join(__dirname, '..', 'web', 'src', 'pages', 'SchedulePage.tsx'),
   'utf8',
@@ -30,21 +37,32 @@ const SCHEDULE = readFileSync(
 const BLOCK = SCHEDULE.slice(SCHEDULE.indexOf('basis-full items-center justify-end'));
 
 describe("an attendee's actions do not get a row to themselves", () => {
-  it('gives the organiser block the role, not just its buttons', () => {
+  it('gives the organiser block a guard of its own, not just its button', () => {
     // The guard has to sit outside the div, or the empty flex item survives.
+    // It is Arrange's condition, which includes the role: Arrange is all the
+    // block holds since Manage Event moved to the profile menu.
     expect(SCHEDULE).toMatch(
-      /\{role === 'admin' && \(\s*<div className="flex basis-full items-center justify-end/,
+      /\{canArrange && \(\s*<div className="flex basis-full items-center justify-end/,
     );
+    expect(SCHEDULE).toMatch(/const canArrange = [^;]*role === 'admin'/);
   });
 
   it('holds only what an organiser has', () => {
-    const untilArrange = BLOCK.slice(0, BLOCK.indexOf('data-tour="arrange"'));
-    expect(untilArrange).toContain('data-tour="manage"');
-    // Two guards for one condition is one of them rotting: the block carries
-    // the role now, so Manage does not repeat it.
-    expect(untilArrange).not.toContain("role === 'admin'");
+    const block = BLOCK.slice(0, BLOCK.indexOf('</div>'));
+    expect(block).toContain('data-tour="arrange"');
+    // One guard for the block, not a second one on the button inside it.
+    expect(block).not.toContain('canArrange &&');
     // And Add has left the block entirely.
-    expect(BLOCK.slice(0, BLOCK.indexOf('</div>'))).not.toContain('NewSessionMenu');
+    expect(block).not.toContain('NewSessionMenu');
+  });
+
+  it('keeps Manage Event in the profile menu, for organisers only', () => {
+    // The menu is on every page of the event; the toolbar is only on the
+    // schedule, and its link was the only way in that a session page lacked.
+    expect(SCHEDULE).not.toContain('data-tour="manage"');
+    expect(MENU).toMatch(
+      /\{role === 'admin' && \([\s\S]{0,300}go\(`\/e\/\$\{slug\}\/admin`\)[\s\S]{0,300}Manage Event/,
+    );
   });
 
   it('puts the way in beside the other ways of reading the programme', () => {

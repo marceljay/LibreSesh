@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **Manage Event is in the menu behind your name.** It was a button on the
+  schedule's toolbar, so it existed on the schedule and nowhere else; from a
+  session, the agenda or a profile an organiser went back to the schedule
+  first. The menu is on every page of the event, and the row is its first
+  item, for organisers only. The toolbar keeps Arrange. The tour's
+  "Organiser tools" step is gone with the button, and its first step, on
+  the menu, says where Manage Event is.
+
 ### Fixed
 
 - **A time field stands as tall as the fields beside it.** The button that
