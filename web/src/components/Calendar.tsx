@@ -10,7 +10,6 @@ import {
 import { Link } from 'react-router-dom';
 import type { BreakDto, SessionDto, TagDto } from '@shared/types';
 import { dayFullLabel, fmtMin, place, speakerLine } from '../lib/format';
-import type { GridAddMode } from '../lib/gridAdd';
 import { laneLayout } from '../lib/laneLayout';
 import { InfoIcon } from './icons';
 import { StarTally } from './StarTally';
@@ -32,7 +31,7 @@ const BLOCK_GAP_PX = 3;
 /** The step an empty slot is offered on. Coarser than `SNAP`: a pointer aims
  *  at a quarter hour, and the form still takes any 5-minute start. */
 const ADD_SNAP = 15;
-/** How long a session added with a plain click runs, room permitting. */
+/** The length a slot opens at, before the pull or on a tap, room permitting. */
 const ADD_DEFAULT_MIN = 30;
 const snap = (m: number): number => Math.round(m / SNAP) * SNAP;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
@@ -357,12 +356,13 @@ export interface CalendarProps {
    *  coming back. */
   onMove: (session: SessionDto, startMin: number, durMin: number, roomId: number) => Promise<void>;
   /**
-   * Adding a session by pointing at an empty slot. Absent wherever that is not
+   * Adding a session by drawing it on the grid: press on an empty slot and
+   * pull down to its length. A touch screen taps the slot, then taps it again
+   * — there a press that moves is a scroll. Absent wherever that is not
    * on offer: a viewer who may not add, an archived event, or columns that are
    * not rooms — a slot is a room and a time, and a track column names neither.
    */
   add?: {
-    mode: Exclude<GridAddMode, 'off'>;
     /** Minutes a new session may run from `startMin` in this column, or 0
      *  when this viewer may not place one there. Asked per slot, so a room
      *  closed to booking or a taken time never offers itself. */
@@ -417,8 +417,8 @@ export function Calendar({
   const [drag, setDrag] = useState<DragTarget | null>(null);
   const [addSlotState, setAddSlot] = useState<AddSlot | null>(null);
   const addSlot = addSlotState?.day === day ? addSlotState : null;
-  // What the last press was made with. A click does not say, and a mouse
-  // click adds at once where a tap first shows what it would add.
+  // What the last press was made with. A click does not say, and only a tap
+  // adds by clicking: with a mouse, a click that drew nothing asks for nothing.
   const lastPointer = useRef('mouse');
   const drawing = useRef(false);
   // A drawn slot ends in a click on the same element; that click is not a
@@ -706,7 +706,7 @@ export function Calendar({
 
   const onBodyPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     lastPointer.current = event.pointerType;
-    if (!add || add.mode === 'hover') return;
+    if (!add) return;
     // Mouse only. On a touch screen a press that moves is a scroll, and the
     // tap-then-tap below is the way in.
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -744,7 +744,7 @@ export function Calendar({
     };
     const onUp = () => {
       finish();
-      // Not moved: a click, and `onBodyClick` is about to hear it.
+      // Not moved: a click, which with a mouse asks for nothing.
       if (!moved) return;
       skipClick.current = true;
       window.setTimeout(() => {
@@ -766,13 +766,8 @@ export function Calendar({
       setAddSlot(null);
       return;
     }
-    if (lastPointer.current === 'mouse') {
-      // Draw-only: a click with no pull is not a request for anything.
-      if (add.mode === 'drag') return;
-      setAddSlot(null);
-      add.onAdd(slot.columnId, slot.startMin, Math.min(ADD_DEFAULT_MIN, slot.run));
-      return;
-    }
+    // A session is drawn with a mouse; a click with no pull adds nothing.
+    if (lastPointer.current === 'mouse') return;
     // A finger has no hover, and a stray tap while scrolling must not open a
     // form. The first tap shows the slot; a tap on that slot adds it.
     if (
@@ -835,9 +830,7 @@ export function Calendar({
         </div>
 
         <div
-          className={`relative flex ${
-            addSlot ? (add?.mode === 'drag' ? 'cursor-crosshair' : 'cursor-pointer') : ''
-          }`}
+          className={`relative flex ${addSlot ? 'cursor-crosshair' : ''}`}
           style={{ height }}
           data-grid-body=""
           onPointerMove={add ? onBodyPointerMove : undefined}
@@ -1010,9 +1003,10 @@ export function Calendar({
 
           {/* The slot a new session would take. Drawn, never pressed: the
               press belongs to the grid body under it, which is what knows the
-              slot is empty. Draw-only keeps it hidden until the pull starts —
-              there the cursor alone says a slot is free. */}
-          {addSlot && (add?.mode !== 'drag' || addSlot.drawn) && (
+              slot is empty. Hidden under a hovering mouse — there the
+              crosshair alone says a slot is free — and shown once it is being
+              pulled, or once a tap has placed it. */}
+          {addSlot && (addSlot.drawn || addSlot.pinned) && (
             <div
               aria-hidden
               data-grid-add-slot=""

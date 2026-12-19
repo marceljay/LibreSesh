@@ -38,6 +38,16 @@ that is where these break.
 
 ### Look at these (browser)
 
+**R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
+`.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
+As Attendee: the crosshair shows only in a room open for booking and only over
+free time; press and pull down, and the form opens on that room, start and
+length; the pull stops at the next session. As Organiser: every room. As
+Viewer: nothing. A plain click on empty space does nothing. *Phone:* tap an
+empty slot, then tap the outline. Walked by `tests/gridAddGestures.test.tsx`
+and `tests/gridAdd.test.ts`; what needs eyes is how the pull feels and the
+outline in both themes.
+
 Freshest first. Everything here shipped in 0.8.0 or earlier and has been
 waiting since September; each takes a minute. Verdicts live in the review
 sheet's own store, so ticking there is enough. R6, R12, R15 and R32 left this
@@ -352,32 +362,10 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D8). Documents are named after the decision they carry, so a
+(highest used: D8 — settled 2026-12-19: a session is added from the
+grid by drawing it, LIB-244). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
-
-- **D8 · Which gesture adds a session from the grid?** [LIB-244] Built on
-  `feat/grid-add` (worktree `.claude/worktrees/grid-add`), not merged. An
-  empty slot on the calendar grid now opens the session form on that room,
-  time and length. Three gestures are built to compare, switched from the dev
-  bar (`grid add`):
-  - **click or drag** (default) — an outlined slot follows the pointer; a
-    click adds 30 minutes, a press pulled downwards sets the length.
-  - **click** — the outline and the click only.
-  - **drag** — no outline; the cursor changes over a free slot and only a pull
-    adds.
-
-  A touch screen gets one behaviour under all three: the first tap shows the
-  slot, a second tap on it opens the form. A slot is offered only where saving
-  would succeed for the viewer — `bookableRun` in `web/src/lib/gridAdd.ts`
-  mirrors the server's `assertMayPlace`, `assertNoOverlap` and
-  `assertNotBlocked` — so a room closed to booking, a taken time and a time a
-  session holds the floor offer nothing to an attendee, and an organiser is
-  offered everything. *Check:* as Attendee, Organiser and Viewer on the demo
-  event, in each mode. Once one is chosen the other two and the dev bar switch
-  go, and `docs/using.md` and the changelog get their entry. Not built: the
-  track view (a track column names no room) and a keyboard path other than
-  the header's **+ Session**.
 
 - **D2 · The pitch board's server guard.** [LIB-100] You said deactivation is "a simple
   hide from UI and route". I went one step further: `POST /proposals` returns

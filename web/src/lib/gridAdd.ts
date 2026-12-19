@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import type { RoomDto } from '@shared/types';
 import { can } from '@shared/capabilities';
 import { MIN_DURATION_MINUTES } from '@shared/sessionLimits';
@@ -69,49 +68,3 @@ export function bookableRun({
   const run = endMin - startMin;
   return run >= MIN_DURATION_MINUTES ? run : 0;
 }
-
-/**
- * Which gesture adds a session from the grid. Three are built so they can be
- * compared in the browser; the dev bar switches between them.
- *
- * - `hover`: an outlined slot follows the pointer, and a click opens the form.
- * - `drag`: press on an empty slot and pull down to set the length.
- * - `both`: the outline and the click, and the drag for a custom length.
- */
-export type GridAddMode = 'off' | 'hover' | 'drag' | 'both';
-
-export const GRID_ADD_MODES: readonly GridAddMode[] = ['both', 'hover', 'drag', 'off'];
-const DEFAULT_MODE: GridAddMode = 'both';
-const MODE_KEY = 'libresesh.gridAdd.mode';
-const MODE_EVENT = 'libresesh:grid-add-mode';
-
-function readMode(): GridAddMode {
-  try {
-    const stored = localStorage.getItem(MODE_KEY) as GridAddMode | null;
-    return stored !== null && GRID_ADD_MODES.includes(stored) ? stored : DEFAULT_MODE;
-  } catch {
-    return DEFAULT_MODE;
-  }
-}
-
-export function setGridAddMode(mode: GridAddMode): void {
-  try {
-    localStorage.setItem(MODE_KEY, mode);
-  } catch {
-    // Storage blocked: the choice cannot be kept, and the default stands.
-  }
-  window.dispatchEvent(new Event(MODE_EVENT));
-}
-
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener(MODE_EVENT, onChange);
-  window.addEventListener('storage', onChange);
-  return () => {
-    window.removeEventListener(MODE_EVENT, onChange);
-    window.removeEventListener('storage', onChange);
-  };
-}
-
-/** The mode in force, re-read whenever the dev bar (or another tab) sets it. */
-export const useGridAddMode = (): GridAddMode =>
-  useSyncExternalStore(subscribe, readMode, () => DEFAULT_MODE);

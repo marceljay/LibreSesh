@@ -53,7 +53,7 @@ import {
   canStarSessions,
   type Viewer,
 } from '../lib/sessionPerms';
-import { bookableRun, useGridAddMode, type SlotClaim } from '../lib/gridAdd';
+import { bookableRun, type SlotClaim } from '../lib/gridAdd';
 import { useHeaderFold } from './useHeaderFold';
 import { useSessionActions, type EditingSession } from './useSessionActions';
 import { scheduleTourSteps } from './scheduleTour';
@@ -345,7 +345,6 @@ export function SchedulePage() {
         }),
     [daySessions, timezone],
   );
-  const gridAddMode = useGridAddMode();
   const visibleSessions = useMemo(
     () => daySessions.filter((s) => matchedIds.has(s.id)),
     [daySessions, matchedIds],
@@ -655,9 +654,8 @@ export function SchedulePage() {
   // track column names neither. `canWrite` is the page-wide answer, the same
   // one the header's button uses; `bookableRun` is the answer per slot.
   const gridAdd =
-    canWrite && axis === 'room' && gridAddMode !== 'off'
+    canWrite && axis === 'room'
       ? {
-          mode: gridAddMode,
           runAt: (roomId: number, startMin: number) =>
             bookableRun({
               viewer,
