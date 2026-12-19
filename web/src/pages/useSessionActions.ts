@@ -9,7 +9,11 @@ import type { SaveOpts } from '../components/SessionModal';
 import { useConfirm, useToast } from '../components/ui';
 
 /** The session form's subject: a session being edited, or `{}` for a new one. */
-export type EditingSession = { session?: SessionDto } | null;
+export type EditingSession = {
+  session?: SessionDto;
+  /** A new session begun from a slot on the grid: the form opens on it. */
+  at?: { roomId: number; startMin: number; durMin: number };
+} | null;
 
 /**
  * Everything the schedule can do to a session or its contributions: star,

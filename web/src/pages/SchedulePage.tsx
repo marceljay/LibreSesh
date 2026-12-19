@@ -53,8 +53,9 @@ import {
   canStarSessions,
   type Viewer,
 } from '../lib/sessionPerms';
+import { bookableRun, useGridAddMode, type SlotClaim } from '../lib/gridAdd';
 import { useHeaderFold } from './useHeaderFold';
-import { useSessionActions } from './useSessionActions';
+import { useSessionActions, type EditingSession } from './useSessionActions';
 import { scheduleTourSteps } from './scheduleTour';
 import { RoomInfo, TrackInfo } from './ScheduleColumnInfo';
 import { Tour } from '../components/Tour';
@@ -90,7 +91,7 @@ export function SchedulePage() {
   const [tourOpen, setTourOpen] = useState(false);
   const [arrange, setArrange] = useState(false);
   const [clashDismissed, setClashDismissed] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ session?: SessionDto } | null>(null);
+  const [editing, setEditing] = useState<EditingSession>(null);
   // The session whose "Link matching sessions…" picker is open, over the editor.
   const [linkingExisting, setLinkingExisting] = useState<SessionDto | null>(null);
   const [showDrafts, setShowDrafts] = useState(false);
@@ -332,6 +333,19 @@ export function SchedulePage() {
     () => (bundle ? bundle.sessions.filter((s) => place(s, timezone).date === day) : []),
     [bundle, timezone, day],
   );
+  /** What already holds a slot on the day in view, for `bookableRun`. Drafts
+   *  hold nothing, here as on the server. */
+  const slotClaims = useMemo(
+    (): SlotClaim[] =>
+      daySessions
+        .filter((s) => !s.draft)
+        .map((s) => {
+          const { startMin, endMin } = place(s, timezone);
+          return { roomId: s.roomId, startMin, endMin, holdsFloor: s.blocksOpenBooking };
+        }),
+    [daySessions, timezone],
+  );
+  const gridAddMode = useGridAddMode();
   const visibleSessions = useMemo(
     () => daySessions.filter((s) => matchedIds.has(s.id)),
     [daySessions, matchedIds],
@@ -637,6 +651,26 @@ export function SchedulePage() {
   // Every control below is decided by the permission matrix through `viewer`,
   // never by the role's name — see sessionPerms.ts for why.
   const canWrite = canCreateSession(viewer, bundle.rooms, event.archived);
+  // Adding from the grid. Rooms only: a slot is a room and a time, and a
+  // track column names neither. `canWrite` is the page-wide answer, the same
+  // one the header's button uses; `bookableRun` is the answer per slot.
+  const gridAdd =
+    canWrite && axis === 'room' && gridAddMode !== 'off'
+      ? {
+          mode: gridAddMode,
+          runAt: (roomId: number, startMin: number) =>
+            bookableRun({
+              viewer,
+              room: bundle.rooms.find((r) => r.id === roomId),
+              startMin,
+              dayEndMin: event.dayEndMin,
+              claims: slotClaims,
+              archived: event.archived,
+            }),
+          onAdd: (roomId: number, startMin: number, durMin: number) =>
+            setEditing({ at: { roomId, startMin, durMin } }),
+        }
+      : undefined;
   const canStar = canStarSessions(viewer);
   const mayContribute = canContribute(viewer, event.archived);
   const upgradeUnlocksContributions = can(bundle.permissions, 'user', 'contribution.create');
@@ -1175,6 +1209,7 @@ export function SchedulePage() {
                 onGoToDay={goToDay}
                 onOpen={openSession}
                 onMove={moveSession}
+                add={gridAdd}
               />
             </div>
           ) : (
@@ -1283,6 +1318,7 @@ export function SchedulePage() {
         <Suspense fallback={null}>
           <SessionModal
             session={editing.session}
+            at={editing.at}
             rooms={bundle.rooms}
             sessions={bundle.sessions}
             tags={bundle.tags}

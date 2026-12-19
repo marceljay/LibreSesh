@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DevInfo } from '../../devInfo';
+import { GRID_ADD_MODES, setGridAddMode, useGridAddMode, type GridAddMode } from '../lib/gridAdd';
 
 /**
  * A strip along the bottom of every page while `npm run dev` serves it: which
@@ -17,6 +18,13 @@ const Sep = () => (
     |
   </span>
 );
+
+const GRID_ADD_LABEL: Record<GridAddMode, string> = {
+  both: 'click or drag',
+  hover: 'click',
+  drag: 'drag',
+  off: 'off',
+};
 
 const COLLAPSED_KEY = 'libresesh.devbar.collapsed';
 
@@ -44,6 +52,7 @@ function isoDate(d: Date): string {
 
 export function DevBar() {
   const [info, setInfo] = useState<DevInfo | null>(null);
+  const gridAddMode = useGridAddMode();
   // Collapsed rather than gone: a small tab stays in the corner to bring the
   // bar back, and the choice survives reloads.
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -91,6 +100,27 @@ export function DevBar() {
       className="fixed inset-x-0 bottom-0 z-[70] flex items-center gap-x-3 overflow-x-auto whitespace-nowrap border-t border-amber-300 bg-amber-50/95 px-2 py-0.5 font-mono text-[11px] leading-tight text-amber-950 backdrop-blur-sm dark:border-amber-700 dark:bg-amber-950/90 dark:text-amber-100"
     >
       <span className="font-semibold">dev</span>
+      <Sep />
+      {/* Which gesture adds a session from the grid, while the three are
+          being compared. Goes once one is chosen. */}
+      <span role="group" aria-label="Grid add gesture" className="flex items-center gap-1">
+        grid add
+        {GRID_ADD_MODES.map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={mode === gridAddMode}
+            onClick={() => setGridAddMode(mode)}
+            className={`rounded border px-1 ${
+              mode === gridAddMode
+                ? 'border-amber-900 bg-amber-900 font-semibold text-amber-50 dark:border-amber-200 dark:bg-amber-200 dark:text-amber-950'
+                : 'border-amber-300 hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900'
+            }`}
+          >
+            {GRID_ADD_LABEL[mode]}
+          </button>
+        ))}
+      </span>
       <Sep />
       {/* Git's own terms, spelled out so "main" cannot be read as the branch:
           a repository has one "main working tree" (the checkout that owns

@@ -3,12 +3,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { Link } from 'react-router-dom';
 import type { BreakDto, SessionDto, TagDto } from '@shared/types';
 import { dayFullLabel, fmtMin, place, speakerLine } from '../lib/format';
+import type { GridAddMode } from '../lib/gridAdd';
 import { laneLayout } from '../lib/laneLayout';
 import { InfoIcon } from './icons';
 import { StarTally } from './StarTally';
@@ -27,6 +29,11 @@ const RESIZE_HANDLE_PX = 12;
  *  block as a sliver of itself — which is what the hold band was doing. */
 const BLOCK_GAP_PX = 3;
 
+/** The step an empty slot is offered on. Coarser than `SNAP`: a pointer aims
+ *  at a quarter hour, and the form still takes any 5-minute start. */
+const ADD_SNAP = 15;
+/** How long a session added with a plain click runs, room permitting. */
+const ADD_DEFAULT_MIN = 30;
 const snap = (m: number): number => Math.round(m / SNAP) * SNAP;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -349,6 +356,33 @@ export interface CalendarProps {
    *  to its old slot for a whole round trip. The type is what stops that
    *  coming back. */
   onMove: (session: SessionDto, startMin: number, durMin: number, roomId: number) => Promise<void>;
+  /**
+   * Adding a session by pointing at an empty slot. Absent wherever that is not
+   * on offer: a viewer who may not add, an archived event, or columns that are
+   * not rooms — a slot is a room and a time, and a track column names neither.
+   */
+  add?: {
+    mode: Exclude<GridAddMode, 'off'>;
+    /** Minutes a new session may run from `startMin` in this column, or 0
+     *  when this viewer may not place one there. Asked per slot, so a room
+     *  closed to booking or a taken time never offers itself. */
+    runAt: (columnId: number, startMin: number) => number;
+    /** Open the session form on this slot. */
+    onAdd: (columnId: number, startMin: number, durMin: number) => void;
+  };
+}
+
+/** The outlined slot a new session would take. */
+interface AddSlot {
+  /** The day it was offered on, so it cannot outlive a change of day. */
+  day: string;
+  columnIndex: number;
+  startMin: number;
+  durMin: number;
+  /** Placed by a tap and waiting for the second one. */
+  pinned?: boolean;
+  /** Being pulled to a length with the mouse held down. */
+  drawn?: boolean;
 }
 
 export function Calendar({
@@ -378,8 +412,18 @@ export function Calendar({
   canEdit,
   onOpen,
   onMove,
+  add,
 }: CalendarProps) {
   const [drag, setDrag] = useState<DragTarget | null>(null);
+  const [addSlotState, setAddSlot] = useState<AddSlot | null>(null);
+  const addSlot = addSlotState?.day === day ? addSlotState : null;
+  // What the last press was made with. A click does not say, and a mouse
+  // click adds at once where a tap first shows what it would add.
+  const lastPointer = useRef('mouse');
+  const drawing = useRef(false);
+  // A drawn slot ends in a click on the same element; that click is not a
+  // second request to add.
+  const skipClick = useRef(false);
   // A block whose PATCH is still in flight must not be picked up again: the
   // second request would race the first and lose on `expectedUpdatedAt`.
   const pending = useRef<number | null>(null);
@@ -605,6 +649,151 @@ export function Calendar({
     ],
   );
 
+  /**
+   * The slot under a point of the grid body, if this viewer may add there.
+   * Tried on the quarter hour first, then on the 5-minute step the pointer is
+   * actually over: a gap that opens at 14:10 has no free quarter hour under
+   * its first five minutes, and is still bookable.
+   */
+  const slotAt = (
+    body: HTMLElement,
+    clientX: number,
+    clientY: number,
+  ): { columnIndex: number; columnId: number; startMin: number; run: number } | null => {
+    if (!add) return null;
+    const rect = body.getBoundingClientRect();
+    const columnIndex = Math.floor((clientX - rect.left - GUTTER_W) / COL_W);
+    const column = columns[columnIndex];
+    if (!column) return null;
+    const minute = dayStartMin + (clientY - rect.top) / PX_PER_MIN;
+    if (minute < dayStartMin || minute >= dayEndMin) return null;
+    for (const step of [ADD_SNAP, SNAP]) {
+      const startMin = Math.max(dayStartMin, Math.floor(minute / step) * step);
+      const run = add.runAt(column.id, startMin);
+      if (run > 0) return { columnIndex, columnId: column.id, startMin, run };
+    }
+    return null;
+  };
+
+  // Everything drawn behind the blocks ignores the pointer, so an event whose
+  // target is the grid body itself is an event on empty space.
+  const onBodyPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!add || drawing.current || event.pointerType !== 'mouse') return;
+    const slot =
+      event.target === event.currentTarget
+        ? slotAt(event.currentTarget, event.clientX, event.clientY)
+        : null;
+    const durMin = slot ? Math.min(ADD_DEFAULT_MIN, slot.run) : 0;
+    setAddSlot((prev) => {
+      if (!slot) return null;
+      if (
+        prev &&
+        prev.day === day &&
+        prev.columnIndex === slot.columnIndex &&
+        prev.startMin === slot.startMin &&
+        prev.durMin === durMin
+      ) {
+        return prev;
+      }
+      return { day, columnIndex: slot.columnIndex, startMin: slot.startMin, durMin };
+    });
+  };
+
+  const onBodyPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (drawing.current || event.pointerType !== 'mouse') return;
+    setAddSlot(null);
+  };
+
+  const onBodyPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    lastPointer.current = event.pointerType;
+    if (!add || add.mode === 'hover') return;
+    // Mouse only. On a touch screen a press that moves is a scroll, and the
+    // tap-then-tap below is the way in.
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (event.target !== event.currentTarget) return;
+    const body = event.currentTarget;
+    const slot = slotAt(body, event.clientX, event.clientY);
+    if (!slot) return;
+    // Otherwise the drag selects the hour labels as text.
+    event.preventDefault();
+
+    const startY = event.clientY;
+    let durMin = Math.min(ADD_DEFAULT_MIN, slot.run);
+    let moved = false;
+    drawing.current = true;
+
+    const onMoveEvent = (ev: PointerEvent) => {
+      if (Math.abs(ev.clientY - startY) > 4) moved = true;
+      if (!moved) return;
+      // Measured again on every move: the grid can scroll under a held press.
+      const endMin = dayStartMin + (ev.clientY - body.getBoundingClientRect().top) / PX_PER_MIN;
+      durMin = clamp(snap(endMin - slot.startMin), SNAP, slot.run);
+      setAddSlot({
+        day,
+        columnIndex: slot.columnIndex,
+        startMin: slot.startMin,
+        durMin,
+        drawn: true,
+      });
+    };
+    const finish = () => {
+      window.removeEventListener('pointermove', onMoveEvent);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', finish);
+      drawing.current = false;
+    };
+    const onUp = () => {
+      finish();
+      // Not moved: a click, and `onBodyClick` is about to hear it.
+      if (!moved) return;
+      skipClick.current = true;
+      window.setTimeout(() => {
+        skipClick.current = false;
+      }, 0);
+      setAddSlot(null);
+      add.onAdd(slot.columnId, slot.startMin, durMin);
+    };
+    window.addEventListener('pointermove', onMoveEvent);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', finish);
+  };
+
+  const onBodyClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!add || skipClick.current) return;
+    if (event.target !== event.currentTarget) return;
+    const slot = slotAt(event.currentTarget, event.clientX, event.clientY);
+    if (!slot) {
+      setAddSlot(null);
+      return;
+    }
+    if (lastPointer.current === 'mouse') {
+      // Draw-only: a click with no pull is not a request for anything.
+      if (add.mode === 'drag') return;
+      setAddSlot(null);
+      add.onAdd(slot.columnId, slot.startMin, Math.min(ADD_DEFAULT_MIN, slot.run));
+      return;
+    }
+    // A finger has no hover, and a stray tap while scrolling must not open a
+    // form. The first tap shows the slot; a tap on that slot adds it.
+    if (
+      addSlot?.pinned &&
+      addSlot.columnIndex === slot.columnIndex &&
+      slot.startMin >= addSlot.startMin &&
+      slot.startMin < addSlot.startMin + addSlot.durMin
+    ) {
+      setAddSlot(null);
+      add.onAdd(slot.columnId, addSlot.startMin, addSlot.durMin);
+      return;
+    }
+    setAddSlot({
+      day,
+      columnIndex: slot.columnIndex,
+      startMin: slot.startMin,
+      durMin: Math.min(ADD_DEFAULT_MIN, slot.run),
+      pinned: true,
+    });
+  };
+
   const hourCount = Math.floor((dayEndMin - dayStartMin) / 60) + 1;
   const halfHourCount = Math.ceil((dayEndMin - dayStartMin) / 30);
 
@@ -645,7 +834,17 @@ export function Calendar({
           ))}
         </div>
 
-        <div className="relative flex" style={{ height }}>
+        <div
+          className={`relative flex ${
+            addSlot ? (add?.mode === 'drag' ? 'cursor-crosshair' : 'cursor-pointer') : ''
+          }`}
+          style={{ height }}
+          data-grid-body=""
+          onPointerMove={add ? onBodyPointerMove : undefined}
+          onPointerLeave={add ? onBodyPointerLeave : undefined}
+          onPointerDown={add ? onBodyPointerDown : undefined}
+          onClick={add ? onBodyClick : undefined}
+        >
           <div
             className="sticky start-0 z-10 shrink-0 bg-white dark:bg-stone-900"
             style={{ width: GUTTER_W }}
@@ -807,6 +1006,31 @@ export function Calendar({
               className="pointer-events-none absolute end-0 z-10 h-0.5 bg-highlight mix-blend-multiply dark:mix-blend-screen"
               style={{ top: (nowMin - dayStartMin) * PX_PER_MIN, left: GUTTER_W }}
             />
+          )}
+
+          {/* The slot a new session would take. Drawn, never pressed: the
+              press belongs to the grid body under it, which is what knows the
+              slot is empty. Draw-only keeps it hidden until the pull starts —
+              there the cursor alone says a slot is free. */}
+          {addSlot && (add?.mode !== 'drag' || addSlot.drawn) && (
+            <div
+              aria-hidden
+              data-grid-add-slot=""
+              className="pointer-events-none absolute z-[5] flex items-start gap-1 overflow-hidden rounded-md border border-dashed border-stone-400 bg-white/80 px-1.5 py-0.5 text-xs font-semibold leading-4 text-stone-600 dark:border-stone-500 dark:bg-stone-900/80 dark:text-stone-300"
+              style={{
+                top: (addSlot.startMin - dayStartMin) * PX_PER_MIN,
+                left: GUTTER_W + addSlot.columnIndex * COL_W + 4,
+                width: COL_W - 10,
+                height: Math.max(addSlot.durMin * PX_PER_MIN - BLOCK_GAP_PX, 18),
+              }}
+            >
+              <span>+</span>
+              <span className="truncate font-normal">
+                {addSlot.pinned
+                  ? `Tap again to add at ${fmtMin(addSlot.startMin)}`
+                  : `${fmtMin(addSlot.startMin)}–${fmtMin(addSlot.startMin + addSlot.durMin)}`}
+              </span>
+            </div>
           )}
 
           {placed.map(({ session, startMin, durMin, endMin }, blockIndex) => {
