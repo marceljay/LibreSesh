@@ -31,7 +31,9 @@ the frontmatter says the rest.
 title: Nostr publishing
 kind: spec # spec | plan | review | backlog
 status: built # draft | active | built | final | superseded | retired
-implemented: yes # specs only: no | partial | yes, set by the maintainer
+implemented: yes # specs only: no | partial | yes
+implemented_set_by: human # human | agent: who judged the value above
+implemented_set: 2026-12-18 # the day that judgement was made
 written: 2026-09-16 # the day the document was written
 updated: 2026-10-02 # the last day its content changed
 decisions: # the numbered decisions this document carries
@@ -69,12 +71,16 @@ linear_checked: 2026-12-18 # the day the Linear states were last read
   same commit. A change that only repairs links or moves the file does not
   count as a content change. `CHANGELOG.md` sections that are already
   released and migration files keep the path they were written with.
-- A spec also carries `implemented`: **no**, **partial** or **yes**. The
-  maintainer decides it; it is not derived from `status` or from the code,
-  and nobody else changes it without being told to. A spec with `yes` lives
-  in `specs/implemented/`, one with `no` or `partial` in
+- A spec also carries `implemented`: **no**, **partial** or **yes**. Whether
+  a spec counts as implemented is the maintainer's decision.
+  `implemented_set_by` says who judged the value shown: **human** when the
+  maintainer stated it, **agent** when an agent derived it from `status` or
+  the code and no person has confirmed it. An agent may set or change a
+  value marked `agent`, and never one marked `human` unless told to.
+  `implemented_set` is the day of that judgement. A spec with `yes` lives in
+  `specs/implemented/`, one with `no` or `partial` in
   `specs/not-implemented/`, and it moves in the commit that changes the
-  value. Changing this field alone is not a content change.
+  value. Changing these fields alone is not a content change.
 - A spec that carries one numbered decision may keep the decision in its name,
   as `2026-09-10-D3-security-hardening.md` does; a new file is named for its
   subject and carries the decision in `decisions`.

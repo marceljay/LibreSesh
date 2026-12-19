@@ -3,6 +3,8 @@ title: Account recovery: merging two identities and linking the device that is l
 kind: spec
 status: active
 implemented: partial
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-09-09
 updated: 2026-09-09
 decisions: []

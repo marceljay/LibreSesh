@@ -3,6 +3,8 @@ title: Security hardening
 kind: spec
 status: built
 implemented: yes
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-09-05
 updated: 2026-09-10
 decisions:

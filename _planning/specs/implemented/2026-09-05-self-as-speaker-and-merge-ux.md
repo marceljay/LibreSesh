@@ -3,6 +3,8 @@ title: Everyone who enters is a person: username, full name, one People list, a 
 kind: spec
 status: built
 implemented: yes
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-09-02
 updated: 2026-09-05
 decisions: []

@@ -3,6 +3,8 @@ title: Mentioning a person, and somewhere for a mention to land
 kind: spec
 status: built
 implemented: yes
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-09-04
 updated: 2026-09-05
 decisions: []

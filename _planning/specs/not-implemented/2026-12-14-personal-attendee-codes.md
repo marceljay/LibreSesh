@@ -3,6 +3,8 @@ title: Personal attendee codes, and an event where the attendee role is by code 
 kind: spec
 status: draft
 implemented: no
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-12-14
 updated: 2026-12-14
 decisions: []

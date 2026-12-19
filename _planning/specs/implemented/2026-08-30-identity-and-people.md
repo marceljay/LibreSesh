@@ -3,6 +3,8 @@ title: Identity, profiles, and the duplicate-person problem
 kind: spec
 status: built
 implemented: yes
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-08-30
 updated: 2026-08-30
 decisions: []
