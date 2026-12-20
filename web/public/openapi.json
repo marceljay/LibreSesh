@@ -3545,6 +3545,140 @@
         }
       }
     },
+    "/api/event-invites": {
+      "get": {
+        "operationId": "getEventInvites",
+        "summary": "Every event invite and its state. Instance password",
+        "tags": [
+          "EventInvites"
+        ],
+        "responses": {
+          "200": {
+            "description": "Every event invite and its state. Instance password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postEventInvites",
+        "summary": "Mint a single-use link that creates one event",
+        "tags": [
+          "EventInvites"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventInvite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mint a single-use link that creates one event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
+    "/api/event-invites/{id}": {
+      "delete": {
+        "operationId": "deleteEventInvitesById",
+        "summary": "Withdraw an unused event invite",
+        "tags": [
+          "EventInvites"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Withdraw an unused event invite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
+    "/api/event-invites/current": {
+      "get": {
+        "operationId": "getEventInvitesCurrent",
+        "summary": "Whether the invite in the header is still open",
+        "tags": [
+          "EventInvites"
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the invite in the header is still open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "eventInvite": []
+          }
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "getEvents",
@@ -3602,6 +3736,9 @@
         "security": [
           {
             "instanceKey": []
+          },
+          {
+            "eventInvite": []
           }
         ]
       }
@@ -3631,6 +3768,9 @@
         "security": [
           {
             "instanceKey": []
+          },
+          {
+            "eventInvite": []
           }
         ]
       }
@@ -3763,6 +3903,12 @@
         "in": "header",
         "name": "X-Instance-Key",
         "description": "The instance password. Creating, importing, backing up."
+      },
+      "eventInvite": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Event-Invite",
+        "description": "A single-use invite minted by the host. Creates or imports one event, nothing else."
       },
       "calendarToken": {
         "type": "apiKey",
@@ -3952,6 +4098,26 @@
           "kind",
           "body"
         ],
+        "additionalProperties": false
+      },
+      "CreateEventInvite": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,40}$"
+          },
+          "expiresInDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          }
+        },
         "additionalProperties": false
       },
       "CreateEvent": {

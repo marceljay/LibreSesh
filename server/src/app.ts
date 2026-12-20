@@ -21,6 +21,7 @@ import { contributionRoutes } from './routes/contributions.js';
 import { notificationRoutes } from './routes/notifications.js';
 import { eventAuthRoutes } from './routes/eventAuth.js';
 import { eventRoutes } from './routes/events.js';
+import { eventInviteRoutes } from './routes/eventInvites.js';
 import { importRoutes } from './routes/import.js';
 import { eventMeRoutes, meRoutes } from './routes/me.js';
 import { peopleRoutes } from './routes/people.js';
@@ -76,6 +77,7 @@ export function createApp(db: Db, config: Config, nostrPool: Pool = makePool()):
   api.use(meRoutes(ctx));
   api.use(eventRoutes(ctx));
   api.use(importRoutes(ctx));
+  api.use(eventInviteRoutes(ctx));
   api.use(backupRoutes(ctx));
 
   const event = Router({ mergeParams: true });

@@ -53,6 +53,18 @@ erDiagram
     TEXT display_name
     TEXT claimed_at
   }
+  event_invites {
+    INTEGER id PK
+    TEXT token_hash UK
+    TEXT note "nullable"
+    TEXT slug "nullable"
+    TEXT created_at
+    INTEGER created_by "nullable"
+    TEXT expires_at
+    TEXT used_at "nullable"
+    INTEGER used_event_id "nullable"
+    TEXT revoked_at "nullable"
+  }
   event_permissions {
     INTEGER event_id PK, FK
     TEXT capability PK
@@ -364,6 +376,13 @@ erDiagram
 - **Referenced by:** nothing
 - **Primary key:** `event_id`, `identity_id`
 - **Unique:** `event_id` + `display_name`
+
+### `event_invites`
+
+- **References:** nothing
+- **Referenced by:** nothing
+- **Primary key:** `id`
+- **Unique:** `token_hash`
 
 ### `event_permissions`
 

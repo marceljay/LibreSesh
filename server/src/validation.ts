@@ -128,6 +128,15 @@ export const sessionUnlinkSchema = z.object({
   sessionId: z.number().int().positive(),
 });
 
+/** A host minting an event invite (D9). Everything is optional. */
+export const createEventInviteSchema = z.object({
+  // The host's own label for who the link is for; never shown to its holder.
+  note: trimmed(120).optional(),
+  // Set, the invite creates this event and no other.
+  slug: slugSchema.optional(),
+  expiresInDays: z.number().int().min(1).max(90).optional(),
+});
+
 export const createEventSchema = z
   .object({
     name: trimmed(120),

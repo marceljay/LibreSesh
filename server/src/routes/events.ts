@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { EventRow } from '../db.js';
-import { getEventBySlug, requireInstanceKey, hashPassword, setRole } from '../auth.js';
+import { getEventBySlug, hashPassword, setRole } from '../auth.js';
 import { audit, initialFields } from '../audit.js';
 import { isDemoEvent } from '../config.js';
 import type { Ctx } from '../context.js';
@@ -8,6 +8,7 @@ import { conflict } from '../errors.js';
 import { CREATION_FIELDS, settingsReading, toEventSummary } from '../mappers.js';
 import { limit } from '../ratelimit.js';
 import { createEventSchema, parse } from '../validation.js';
+import { assertInviteAllows, consumeInvite, requireEventCreation } from '../eventInvites.js';
 import { resolveEventPasswords } from '../eventPasswords.js';
 
 export function eventRoutes(ctx: Ctx): Router {
@@ -21,8 +22,11 @@ export function eventRoutes(ctx: Ctx): Router {
     res.json(rows.map(toEventSummary));
   });
 
-  router.post('/events', requireInstanceKey(ctx), limit(ctx.limiter, 'write'), (req, res) => {
+  // The instance password, or a single-use invite from whoever holds it (D9).
+  router.post('/events', requireEventCreation(ctx), limit(ctx.limiter, 'write'), (req, res) => {
     const body = parse(createEventSchema, req.body);
+    const invite = req.eventInvite;
+    assertInviteAllows(invite, body.slug);
     if (getEventBySlug(ctx.db, body.slug))
       throw conflict('That slug is already taken', 'slug_taken');
 
@@ -34,15 +38,19 @@ export function eventRoutes(ctx: Ctx): Router {
     );
 
     const now = new Date().toISOString();
-    const info = ctx.db
-      .prepare(
-        `INSERT INTO events
+    const insert = ctx.db.prepare(
+      `INSERT INTO events
           (slug, name, timezone, start_date, end_date, day_start_min, day_end_min,
            viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, user_role_label,
            default_view, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
-      )
-      .run(
+    );
+
+    // One transaction, so an invite is spent if and only if its event exists:
+    // a failure after the insert takes the event back out, and losing a race
+    // for the invite (`consumeInvite` throws) does the same.
+    const row = ctx.db.transaction((): EventRow => {
+      const info = insert.run(
         body.slug,
         body.name,
         body.timezone,
@@ -61,22 +69,25 @@ export function eventRoutes(ctx: Ctx): Router {
         now,
       );
 
-    const eventId = Number(info.lastInsertRowid);
-    // The creator walks straight into their new event as its admin.
-    setRole(ctx.db, req.identity.id, eventId, 'admin');
-    const row = ctx.db
-      .prepare<[number], EventRow>('SELECT * FROM events WHERE id = ?')
-      .get(eventId) as EventRow;
-    // The line names what the event started as. Its label is looked up at
-    // read time, so after a rename this is the only place the first name is.
-    audit(ctx.db, {
-      identityId: req.identity.id,
-      eventId,
-      action: 'create',
-      entity: 'event',
-      entityId: eventId,
-      changes: initialFields(CREATION_FIELDS, settingsReading(row)),
-    });
+      const eventId = Number(info.lastInsertRowid);
+      // The creator walks straight into their new event as its admin.
+      setRole(ctx.db, req.identity.id, eventId, 'admin');
+      const created = ctx.db
+        .prepare<[number], EventRow>('SELECT * FROM events WHERE id = ?')
+        .get(eventId) as EventRow;
+      // The line names what the event started as. Its label is looked up at
+      // read time, so after a rename this is the only place the first name is.
+      audit(ctx.db, {
+        identityId: req.identity.id,
+        eventId,
+        action: 'create',
+        entity: 'event',
+        entityId: eventId,
+        changes: initialFields(CREATION_FIELDS, settingsReading(created)),
+      });
+      if (invite) consumeInvite(ctx.db, invite, eventId, req.identity.id);
+      return created;
+    })();
     // The only time these leave the server: they are hashed on the way in and
     // unrecoverable afterwards, so the creator has to see them now or never.
     res.status(201).json({ ...toEventSummary(row), generatedPasswords: generated });

@@ -112,6 +112,20 @@ function byCode(err: ApiError): string | null {
       return 'This event needs a password';
     case 'forbidden':
       return 'Your role does not allow that';
+    case 'invite_unknown':
+      return 'This invite link is not valid — ask the host for a new one';
+    case 'invite_used':
+      return 'This invite link has already been used to create an event — ask the host for a new one';
+    case 'invite_revoked':
+      return 'This invite link has been withdrawn — ask the host for a new one';
+    case 'invite_expired':
+      return 'This invite link has expired — ask the host for a new one';
+    case 'invite_slug': {
+      const slug = quoted(err.details?.slug);
+      return slug
+        ? `This invite link is for the address /e/${slug} and cannot create another`
+        : 'This invite link is for a different event address';
+    }
     default:
       return null;
   }
