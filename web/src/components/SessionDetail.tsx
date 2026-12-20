@@ -235,7 +235,7 @@ export function SessionDetail({
         </span>
       ) : (
         <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
-          official
+          Official
         </span>
       )}
       {session.blocksOpenBooking && (
@@ -243,7 +243,7 @@ export function SessionDetail({
           title="While this runs, attendees cannot add a session anywhere"
           className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
         >
-          everyone should be here
+          Everyone should be here
         </span>
       )}
       {session.draft && (
@@ -570,15 +570,34 @@ export function SessionDetail({
           </button>
         ))}
       </div>
-      <MentionTextArea
-        people={people}
-        value={body}
-        onValueChange={setBody}
-        rows={page ? 3 : 2}
-        maxLength={2000}
-        placeholder={kind === 'link' ? 'Link label' : `Add a ${kind}…`}
-        className="resize-none"
-      />
+      {/* Send sits inside the field, in its bottom corner, the way a message
+          composer has it: the action belongs to the text it sends, and a row
+          of its own under the field put it nearer the link input than the
+          words. `pe-12` keeps the text from running under it. The name is
+          what the button is called — `title` for a pointer, `aria-label` for
+          everyone else — because which name you post under is worth being
+          able to check (it is the event's, not the instance's). */}
+      <div className="relative">
+        <MentionTextArea
+          people={people}
+          value={body}
+          onValueChange={setBody}
+          rows={page ? 3 : 2}
+          maxLength={2000}
+          placeholder={kind === 'link' ? 'Link label' : `Add a ${kind}…`}
+          className="block resize-none pe-12"
+        />
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={!body.trim() || posting}
+          aria-label={`Post as ${displayName || 'you'}`}
+          title={`Post as ${displayName || 'you'}`}
+          className="absolute bottom-2 end-2 grid h-8 w-8 place-items-center rounded-full bg-stone-900 text-white hover:bg-stone-700 disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+        >
+          <ArrowRightIcon className="h-4 w-4" />
+        </button>
+      </div>
       {kind === 'link' && (
         <ControlShell className="mt-1.5">
           <TextInput
@@ -589,31 +608,11 @@ export function SessionDetail({
           />
         </ControlShell>
       )}
-      {/* The hint and the way to send share one line. Send was a full-width
-          "Post as <name>" bar: a row of its own for one action, spelling out
-          a name that is already in the header. The name is still what the
-          button is called — `title` for a pointer, `aria-label` for everyone
-          else — because which name you post under is worth being able to
-          check (it is the event's, not the instance's). */}
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="min-w-0 text-xs text-stone-500 dark:text-stone-400">
-          {people.some((p) => p.username !== null) && (
-            <>
-              Type <span className="font-medium">@</span> to mention someone.
-            </>
-          )}
+      {people.some((p) => p.username !== null) && (
+        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          Type <span className="font-medium">@</span> to mention someone.
         </p>
-        <button
-          type="button"
-          onClick={() => void submit()}
-          disabled={!body.trim() || posting}
-          aria-label={`Post as ${displayName || 'you'}`}
-          title={`Post as ${displayName || 'you'}`}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-900 text-white hover:bg-stone-700 disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
-        >
-          <ArrowRightIcon className="h-4 w-4" />
-        </button>
-      </div>
+      )}
     </div>
   );
 

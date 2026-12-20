@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { SessionDto } from '@shared/types';
 import { plural } from '../lib/plural';
 import { dayLabel, nowMinuteOfDay, place, todayInZone } from '../lib/format';
@@ -13,7 +13,7 @@ import { ActiveFilters, FilterMenu } from '../components/FilterMenu';
 import { Login } from '../components/Login';
 import { EventBar } from '../components/EventBar';
 import { SearchBox, SessionResultRow } from '../components/SearchBox';
-import { EmptyState, Spinner } from '../components/ui';
+import { BackLink, EmptyState, Spinner } from '../components/ui';
 
 /** What a query returns, counted. */
 const RESULTS = { one: 'result', other: 'results' };
@@ -113,9 +113,7 @@ export function SearchPage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );

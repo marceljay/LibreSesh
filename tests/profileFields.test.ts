@@ -111,7 +111,7 @@ describe('the profile page edits a field at a time', () => {
     // came from when that is known, and the bar's own "Back to the schedule"
     // otherwise, which is what a `sub` of `undefined` gets.
     expect(page).toMatch(
-      /sub=\{[\s\S]*?from && \([\s\S]*?to=\{from\.to\}[\s\S]*?← \{from\.label\}/,
+      /sub=\{[\s\S]*?from && \([\s\S]*?<BackLink to=\{from\.to\}[\s\S]*?\{from\.label\}/,
     );
     expect(page).not.toContain("'Schedule'");
     // A deep link arrives with no history, so an organiser is told the tab.
