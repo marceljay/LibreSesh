@@ -32,10 +32,11 @@ All notable changes to this project are documented here.
   card under it, comment box first. The + Session button is gone from the
   page, and so is Delete, which is in the edit dialog. The scrollbar sits
   at the window's edge instead of the column's.
-- **Posting a note is a small arrow, not a bar.** The full-width "Post as
-  <name>" button under the comment box, in the session panel and on the
-  full page, is a round arrow at the end of the "Type @" line. The name
-  you post under is the button's tooltip and its label for a screen reader.
+- **Posting a note is a small arrow inside the comment box.** The
+  full-width "Post as <name>" button under the comment box, in the session
+  panel and on the full page, is a round arrow in the box's bottom corner.
+  The name you post under is the button's tooltip and its label for a
+  screen reader.
 - **The session panel sets the description apart too.** In the panel that
   opens over the schedule, the description sits on the same tinted surface
   as on the full page, and a rule and a "Discussion" heading with its count
