@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,7 +17,12 @@ import { StarTally } from './StarTally';
 import { popoverPanelClass, usePopover } from './Popover';
 
 export const PX_PER_MIN = 1.6;
+/** The narrowest a column gets. Below this a title is three words and a time,
+ *  so an event with more rooms than fit scrolls sideways instead. */
 export const COL_W = 176;
+/** The widest a column gets. Past this a one-room day is a single block the
+ *  width of the screen; the grid's box stops growing instead. */
+const MAX_COL_W = 320;
 const GUTTER_W = 48;
 const SNAP = 5;
 /** Hold this long before a touch drag starts, so the page can still scroll. */
@@ -208,7 +214,7 @@ export interface CalendarColumn {
  * unreachable on a phone, which is where somebody standing in a corridor
  * actually reads the schedule.
  */
-function ColumnCard({ column }: { column: CalendarColumn }) {
+function ColumnCard({ column, width }: { column: CalendarColumn; width: number }) {
   const [open, setOpen] = useState(false);
   const hasInfo = column.info != null;
   const { refs, floatingStyles, getReferenceProps, getFloatingProps } = usePopover({
@@ -222,7 +228,7 @@ function ColumnCard({ column }: { column: CalendarColumn }) {
   });
 
   return (
-    <div className="shrink-0 px-1" style={{ width: COL_W }}>
+    <div className="shrink-0 px-1" style={{ width }}>
       <div
         // The panel is positioned against the *card*, not the ⓘ inside it, so
         // it stays flush with the card's edge rather than starting at the icon
@@ -424,6 +430,24 @@ export function Calendar({
   // A drawn slot ends in a click on the same element; that click is not a
   // second request to add.
   const skipClick = useRef(false);
+  /* The columns share the box's width between them, within the two limits
+     above. Measured rather than left to CSS: every block, break and drop
+     target is positioned by arithmetic on this one number, and a drag turns
+     pixels back into columns with it. */
+  const [colW, setColW] = useState(COL_W);
+  const columnCount = columns.length;
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box || columnCount === 0) return;
+    const measure = () => {
+      const share = Math.floor((box.clientWidth - GUTTER_W) / columnCount);
+      setColW(Math.min(MAX_COL_W, Math.max(COL_W, share)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [scrollRef, columnCount]);
   // A block whose PATCH is still in flight must not be picked up again: the
   // second request would race the first and lose on `expectedUpdatedAt`.
   const pending = useRef<number | null>(null);
@@ -545,7 +569,7 @@ export function Calendar({
           setDrag({ id: session.id, mode, startMin, durMin: nextDur, columnIndex: fromIndex });
         } else {
           deltaMin = snap((ev.clientY - startY) / PX_PER_MIN);
-          deltaRoom = moveBetweenColumns ? Math.round((ev.clientX - startX) / COL_W) : 0;
+          deltaRoom = moveBetweenColumns ? Math.round((ev.clientX - startX) / colW) : 0;
           setDrag({
             id: session.id,
             mode,
@@ -641,6 +665,7 @@ export function Calendar({
       canEdit,
       columnOf,
       columns,
+      colW,
       dayEndMin,
       dayStartMin,
       moveBetweenColumns,
@@ -662,7 +687,7 @@ export function Calendar({
   ): { columnIndex: number; columnId: number; startMin: number; run: number } | null => {
     if (!add) return null;
     const rect = body.getBoundingClientRect();
-    const columnIndex = Math.floor((clientX - rect.left - GUTTER_W) / COL_W);
+    const columnIndex = Math.floor((clientX - rect.left - GUTTER_W) / colW);
     const column = columns[columnIndex];
     if (!column) return null;
     const minute = dayStartMin + (clientY - rect.top) / PX_PER_MIN;
@@ -805,8 +830,12 @@ export function Calendar({
          in the space the day was using. Both go — CSS hides scrollbars per
          box, not per axis. */
       className="no-scrollbar h-full overflow-auto border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 sm:rounded-xl sm:border"
+      /* Past the widest the columns go, the box stops with them rather than
+         carrying on as an empty panel to the right of the last room. The 2 is
+         its own side borders. */
+      style={{ maxWidth: GUTTER_W + columns.length * MAX_COL_W + 2 }}
     >
-      <div className="relative" style={{ width: GUTTER_W + columns.length * COL_W }}>
+      <div className="relative" style={{ width: GUTTER_W + columns.length * colW }}>
         {/*
           Each room is a detached card, not a table header cell: a row of
           bordered cells sitting flush on a time grid reads as one table, and
@@ -825,7 +854,7 @@ export function Calendar({
             </div>
           </div>
           {columns.map((column) => (
-            <ColumnCard key={column.id} column={column} />
+            <ColumnCard key={column.id} column={column} width={colW} />
           ))}
         </div>
 
@@ -919,8 +948,8 @@ export function Calendar({
               // Very low alpha: this sits under every session block, so it has
               // to identify the column without competing with it.
               style={{
-                left: GUTTER_W + i * COL_W,
-                width: COL_W,
+                left: GUTTER_W + i * colW,
+                width: colW,
                 background: `${column.color}22`,
               }}
             />
@@ -1013,8 +1042,8 @@ export function Calendar({
               className="pointer-events-none absolute z-[5] flex items-start gap-1 overflow-hidden rounded-md border border-dashed border-stone-400 bg-white/80 px-1.5 py-0.5 text-xs font-semibold leading-4 text-stone-600 dark:border-stone-500 dark:bg-stone-900/80 dark:text-stone-300"
               style={{
                 top: (addSlot.startMin - dayStartMin) * PX_PER_MIN,
-                left: GUTTER_W + addSlot.columnIndex * COL_W + 4,
-                width: COL_W - 10,
+                left: GUTTER_W + addSlot.columnIndex * colW + 4,
+                width: colW - 10,
                 height: Math.max(addSlot.durMin * PX_PER_MIN - BLOCK_GAP_PX, 18),
               }}
             >
@@ -1043,7 +1072,7 @@ export function Calendar({
               columns.length,
             );
             const lane = lanes.get(session.id) ?? { lane: 0, lanes: 1 };
-            const width = (COL_W - 8) / lane.lanes;
+            const width = (colW - 8) / lane.lanes;
             const editable = arrange && canEdit(session);
             const live = nowMin !== null && nowMin >= startMin && nowMin < endMin;
             const clash = overlaps.has(session.id);
@@ -1099,7 +1128,7 @@ export function Calendar({
                   ${dimmed && !highlighted ? 'opacity-30' : ''}`}
                 style={{
                   top: (effectiveStart - dayStartMin) * PX_PER_MIN,
-                  left: GUTTER_W + roomIndex * COL_W + 4 + lane.lane * width,
+                  left: GUTTER_W + roomIndex * colW + 4 + lane.lane * width,
                   width: width - 2,
                   height: Math.max(effectiveDur * PX_PER_MIN - BLOCK_GAP_PX, 22),
                   touchAction: editable ? 'none' : 'auto',
