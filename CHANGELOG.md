@@ -37,6 +37,9 @@ All notable changes to this project are documented here.
   panel and on the full page, is a round arrow in the box's bottom corner.
   The name you post under is the button's tooltip and its label for a
   screen reader.
+- **"Official" and "Everyone should be here" start with a capital.** The
+  two chips at the top of a session were lower case, while the same words
+  on the schedule's badge and in the session form were capitalised.
 - **The session panel sets the description apart too.** In the panel that
   opens over the schedule, the description sits on the same tinted surface
   as on the full page, and a rule and a "Discussion" heading with its count

@@ -235,7 +235,7 @@ export function SessionDetail({
         </span>
       ) : (
         <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-stone-300">
-          official
+          Official
         </span>
       )}
       {session.blocksOpenBooking && (
@@ -243,7 +243,7 @@ export function SessionDetail({
           title="While this runs, attendees cannot add a session anywhere"
           className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300"
         >
-          everyone should be here
+          Everyone should be here
         </span>
       )}
       {session.draft && (
