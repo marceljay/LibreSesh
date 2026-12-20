@@ -2,14 +2,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionDto } from '../server/src/shared/types';
 import { Calendar, COL_W, PX_PER_MIN, type CalendarProps } from '../web/src/components/Calendar';
+import { installBrowserShims } from './dom';
 
 /**
  * Adding a session by drawing it on the grid. jsdom lays
  * nothing out, so every rectangle sits at 0,0 and a client coordinate is a
  * grid coordinate: x past the 48px gutter picks the column, y the minute.
+ * The grid's box measures 0 wide for the same reason, which leaves every
+ * column at its minimum, `COL_W`.
  */
 const GUTTER = 48;
 const DAY_START = 9 * 60;
@@ -63,6 +66,8 @@ function mount(
   return container.querySelector('[data-grid-body]') as HTMLElement;
 }
 
+// The grid measures its box with a ResizeObserver, which jsdom lacks.
+beforeEach(() => installBrowserShims());
 afterEach(() => {
   cleanup();
   onAdd.mockReset();
