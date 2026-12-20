@@ -2,12 +2,14 @@
 
 A simple, open-source scheduling tool for conferences and unconferences.
 
-Attendees read a live schedule, add notes, links and questions to sessions,
-and propose their own sessions in the rooms that allow it. Organisers build
-the programme — rooms, tracks, official sessions, pitches placed on the
-grid — from Manage Event and from the schedule itself. Changes reach every
+What you can do depends on the role you come in with. Attendees add their
+own sessions to the rooms that are open for it, and leave notes, links and
+questions on any session. Viewers following along from elsewhere mostly just
+read, and can ask questions if the organisers allow it. Organisers moderate,
+build the programme, and place keynotes everyone should be at, which keep
+other sessions from being booked in parallel. Every change shows up in every
 open browser in under a second, and an event can announce what is coming up
-into its own Telegram group.
+in its own Telegram group.
 
 Three design pillars:
 
@@ -18,11 +20,12 @@ Three design pillars:
    database server, no broker.
 3. **Mobile-first.** The schedule has to be readable on a phone in a hallway.
 
-![LibreSesh showing LongConf 2026: a week rail above a row of day tabs, filter
-chips for rooms and tracks, and the grid below with four room columns, session
-blocks carrying their tag colours, and a now-line crossing 12:13 with the
-sessions it passes through marked
-"now"](assets/app-screenshot-0.2.0.png)
+![LibreSesh showing LongConf 2026 to an attendee: a week rail above a row of
+day tabs, the List and Grid switch, search, Filter and the Now button, and the
+grid below with four room columns, session blocks carrying their tag colours,
+an attendee-booked session outlined in the Unconf Room, and a now-line crossing
+10:20 with the sessions it passes through marked
+"now"](assets/app-screenshot-0.8.1.png)
 
 ## Contents
 
@@ -103,19 +106,41 @@ The password typed at the gate is the role. Switching means signing out and
 entering a different one. **Speaker** has no shared password: an organiser
 mints a personal four-word phrase from that speaker's profile.
 
-Most capabilities are per-event policy (Manage Event → Permissions). The
-organiser column is locked on so an event nobody can moderate cannot be
-created by accident. Schedules are never public — viewing needs the viewer
-password. Display names are unique within an event.
+Most of what a role may do is per-event policy, set from Manage Event →
+Permissions. The ticks below are the defaults: an organiser can move any of
+them except the organiser column, which is locked on so an event nobody can
+moderate cannot be created by accident.
 
-| | viewer | attendee | speaker | organiser |
+| Capability | viewer | attendee | speaker | organiser |
 | --- | :---: | :---: | :---: | :---: |
-| Read the schedule; star sessions; set your name | ✓ | ✓ | ✓ | ✓ |
-| Notes, links, questions; book rooms that allow it; pitch | | ✓ | ✓ | ✓ |
-| Rewrite a session you speak at | | | ✓ | ✓ |
-| Official sessions, rooms, people, permissions, archive | | | | ✓ |
+| Star sessions, build a personal agenda | ✓ | ✓ | ✓ | ✓ |
+| Edit your own profile | ✓ | ✓ | ✓ | ✓ |
+| Register interest in a pitch | ✓ | ✓ | ✓ | ✓ |
+| Add notes, links and questions | | ✓ | ✓ | ✓ |
+| Delete your own contributions | | ✓ | ✓ | ✓ |
+| Create sessions in rooms that allow booking | | ✓ | ✓ | ✓ |
+| Edit and delete your own sessions | | ✓ | ✓ | ✓ |
+| Pitch a session to the proposal board | | ✓ | ✓ | ✓ |
+| Hide anyone's contribution | | | | ✓ |
 
-Full matrices, filtering, breaks and plenary ("holding the floor"):
+The rest is structural and the same for every event:
+
+| Capability | viewer | attendee | speaker | organiser |
+| --- | :---: | :---: | :---: | :---: |
+| Read the schedule; export or subscribe to it | ✓ | ✓ | ✓ | ✓ |
+| Set your display name for this event | ✓ | ✓ | ✓ | ✓ |
+| Rewrite the words of a session you speak at | | | ✓ | ✓ |
+| Official sessions — create, edit, move anywhere | | | | ✓ |
+| Book against a session everyone should be at | | | ✓ | ✓ |
+| Rooms, tags, tracks, people, merging duplicates | | | | ✓ |
+| Place a pitch on the grid | | | | ✓ |
+| Restore deleted items from the trash | | | | ✓ |
+| Passwords, settings, permissions, archive | | | | ✓ |
+
+Schedules are never public — viewing needs the viewer password. Display
+names are unique within an event.
+
+Filtering, breaks and plenary ("holding the floor"):
 [docs/using.md](docs/using.md). How identity, passwords and device-linking
 work: [docs/identity.md](docs/identity.md). The organiser console:
 [docs/managing.md](docs/managing.md).
