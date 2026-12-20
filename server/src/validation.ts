@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
+import {
+  MAX_DURATION_MINUTES,
+  MIN_DURATION_MINUTES,
+  SNAP_MINUTES,
+} from './shared/sessionLimits.js';
 import { MAX_TEMPLATE } from './shared/telegramTemplate.js';
 
 /** Trimmed string that must still have content after trimming. */
@@ -405,13 +410,32 @@ export const permissionsSchema = z.record(
   z.array(z.enum(['viewer', 'user', 'speaker', 'admin'])).max(4),
 );
 
-/** A pitch: everything a session has except a room and a time. */
+/** A pitch: what a session has, except that its room is absent and its time
+ *  is a wish — a preferred length, day and start the organiser may overrule. */
 export const proposalSchema = z.object({
   title: trimmed(120),
   description: optionalTrimmed(5000).optional(),
   speakerId: z.number().int().positive().nullable().optional(),
   speakerName: optionalTrimmed(120).optional(),
   tagIds: z.array(z.number().int().positive()).max(20).optional(),
+  formatId: z.number().int().positive().nullable().optional(),
+  durationMin: z
+    .number()
+    .int()
+    .min(MIN_DURATION_MINUTES)
+    .max(MAX_DURATION_MINUTES)
+    .multipleOf(SNAP_MINUTES)
+    .nullable()
+    .optional(),
+  preferredDay: dateSchema.nullable().optional(),
+  preferredStartMin: z
+    .number()
+    .int()
+    .min(0)
+    .max(1440 - SNAP_MINUTES)
+    .multipleOf(SNAP_MINUTES)
+    .nullable()
+    .optional(),
   /** Keep this pitch off Nostr; handed on to the session it becomes. */
   nostrOptOut: z.boolean().optional(),
 });

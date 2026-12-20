@@ -340,6 +340,14 @@ export interface ProposalDto {
   speaker: string;
   speakerId: number | null;
   tagIds: number[];
+  /** What kind of session it would be; carried onto the session when placed. */
+  formatId: number | null;
+  /** The pitcher's wishes for a slot — a length, a day (YYYY-MM-DD) and a start
+   *  in minutes after local midnight. Each is null when not given, and none is
+   *  a booking: they prefill the placing form and the organiser may change them. */
+  durationMin: number | null;
+  preferredDay: string | null;
+  preferredStartMin: number | null;
   createdBy: number;
   createdByName: string;
   /** Set once an organiser has placed it on the grid. */
@@ -557,6 +565,11 @@ export interface EventExport {
     speakerId: number | null;
     speaker: string;
     tagIds: number[];
+    /** Null when the `formats` part was left out, like a session's. */
+    formatId: number | null;
+    durationMin: number | null;
+    preferredDay: string | null;
+    preferredStartMin: number | null;
     placedSessionId: number | null;
     createdByName: string;
     createdAt: string;

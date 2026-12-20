@@ -209,6 +209,71 @@ describe('proposal pool', () => {
     });
   });
 
+  describe('format, length and preferred time', () => {
+    const addFormat = async (): Promise<number> =>
+      (await admin.post('/api/e/testconf/formats').send({ name: 'Workshop' }).expect(201)).body.id;
+
+    it('keeps what the pitcher asked for', async () => {
+      const formatId = await addFormat();
+      const res = await pitch(pitcher, {
+        formatId,
+        durationMin: 90,
+        preferredDay: DAY_ONE,
+        preferredStartMin: 14 * 60,
+      }).expect(201);
+      expect(res.body).toMatchObject({
+        formatId,
+        durationMin: 90,
+        preferredDay: DAY_ONE,
+        preferredStartMin: 840,
+      });
+    });
+
+    it('leaves all four empty on a pitch that names none', async () => {
+      const res = await pitch(pitcher).expect(201);
+      expect(res.body).toMatchObject({
+        formatId: null,
+        durationMin: null,
+        preferredDay: null,
+        preferredStartMin: null,
+      });
+    });
+
+    it('keeps them through an edit that does not mention them, and clears on null', async () => {
+      const p = await pitch(pitcher, { durationMin: 45, preferredStartMin: 600 }).expect(201);
+      const url = `/api/e/testconf/proposals/${p.body.id}`;
+      const renamed = await pitcher.patch(url).send({ title: 'Repair hour' }).expect(200);
+      expect(renamed.body).toMatchObject({ durationMin: 45, preferredStartMin: 600 });
+      const cleared = await pitcher.patch(url).send({ durationMin: null }).expect(200);
+      expect(cleared.body).toMatchObject({ durationMin: null, preferredStartMin: 600 });
+    });
+
+    it('refuses a day outside the event, a length off the grid and a foreign format', async () => {
+      await pitch(pitcher, { preferredDay: '2031-01-01' }).expect(400);
+      await pitch(pitcher, { durationMin: 7 }).expect(400);
+      await pitch(pitcher, { preferredStartMin: 1440 }).expect(400);
+      await pitch(pitcher, { formatId: 99999 }).expect(400);
+    });
+
+    it('hands the format to the session when placed', async () => {
+      const formatId = await addFormat();
+      const p = await pitch(pitcher, { formatId }).expect(201);
+      const placed = await admin
+        .post(`/api/e/testconf/proposals/${p.body.id}/place`)
+        .send({ roomId: openRoom, startsAt: at(DAY_ONE, 840), endsAt: at(DAY_ONE, 900) })
+        .expect(201);
+      expect(placed.body.session.formatId).toBe(formatId);
+    });
+
+    it('drops a deleted format from the pitches that named it', async () => {
+      const formatId = await addFormat();
+      await pitch(pitcher, { formatId }).expect(201);
+      await admin.delete(`/api/e/testconf/formats/${formatId}`).expect(204);
+      const bundle = await viewer.get('/api/e/testconf/bundle').expect(200);
+      expect(bundle.body.proposals[0].formatId).toBeNull();
+    });
+  });
+
   it('is blocked while the event is archived', async () => {
     await admin.patch('/api/e/testconf/settings').send({ archived: true }).expect(200);
     await pitch(pitcher).expect(409);

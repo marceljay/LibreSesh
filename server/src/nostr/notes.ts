@@ -271,6 +271,10 @@ export function exampleNote(
           updated_at: now.toISOString(),
           deleted_at: null,
           nostr_optout: 0,
+          format_id: first.format_id,
+          duration_min: null,
+          preferred_day: null,
+          preferred_start_min: null,
         }
       : undefined);
   const nowIso = now.toISOString();

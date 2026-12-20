@@ -240,6 +240,12 @@ export interface ProposalRow {
   deleted_at: string | null;
   /** 1 = kept off Nostr; handed on to the session it becomes when placed. */
   nostr_optout: number;
+  /** The pitcher's wishes (migration 031); every one optional, none a booking. */
+  format_id: number | null;
+  duration_min: number | null;
+  preferred_day: string | null;
+  /** Minutes after local midnight. */
+  preferred_start_min: number | null;
 }
 
 export interface TrackRow {

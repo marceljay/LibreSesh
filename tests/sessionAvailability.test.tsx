@@ -135,7 +135,14 @@ describe('editing a session', () => {
 });
 
 describe('placing a pitch', () => {
-  const proposal = { id: 3, title: 'Pitched' } as ProposalDto;
+  const proposal = {
+    id: 3,
+    title: 'Pitched',
+    formatId: null,
+    durationMin: null,
+    preferredDay: null,
+    preferredStartMin: null,
+  } as ProposalDto;
   const place = (sessions: SessionDto[]) => {
     const placed: PlaceWrite[] = [];
     render(

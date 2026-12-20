@@ -518,6 +518,11 @@ export interface ProposalWrite {
   /** A name that matches nobody creates a person. Used instead of `speakerId`. */
   speakerName?: string;
   tagIds?: number[];
+  formatId?: number | null;
+  /** Wishes for a slot, each `null` when not given — see `ProposalDto`. */
+  durationMin?: number | null;
+  preferredDay?: string | null;
+  preferredStartMin?: number | null;
   /** Keep the pitch off Nostr; the session it becomes inherits this. */
   nostrOptOut?: boolean;
 }
