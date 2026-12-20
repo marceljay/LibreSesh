@@ -43,8 +43,8 @@ describe('one event bar, on every page of an event', () => {
   });
 
   it('says how to get back to the schedule unless the page says otherwise', () => {
-    expect(bar).toMatch(/\{sub \?\? \(\s*<Link\s+to=\{`\/e\/\$\{slug\}`\}/);
-    expect(bar).toContain('← Back to the schedule');
+    expect(bar).toMatch(/\{sub \?\? \(\s*<BackLink\s+to=\{`\/e\/\$\{slug\}`\}/);
+    expect(bar).toContain('Back to the schedule');
     // The schedule is the one page with nothing to go back to: its line says
     // whether it is live.
     expect(read('pages', 'SchedulePage.tsx')).toMatch(/sub=\{\s*<div\s+data-tour="live"/);

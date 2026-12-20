@@ -18,6 +18,7 @@ import { MergeModal } from '../components/MergeModal';
 import { PersonStatusBadge } from '../components/PersonLine';
 import { RoleControl } from '../components/RoleControl';
 import {
+  BackLink,
   ControlShell,
   EmptyState,
   FormError,
@@ -171,10 +172,10 @@ export function ProfilePage() {
   if (status === 'notfound' || (status === 'ok' && !person)) {
     return (
       <EmptyState>
-        No such profile.{' '}
-        <Link to={`/e/${slug}`} className="underline">
-          Back to the schedule
-        </Link>
+        No such profile.
+        <div className="mt-3">
+          <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>
+        </div>
       </EmptyState>
     );
   }
@@ -183,9 +184,7 @@ export function ProfilePage() {
       <EmptyState>
         {error ?? 'Could not load this profile.'}
         <div className="mt-3">
-          <Link to={`/e/${slug}`} className="underline">
-            Back to the schedule
-          </Link>
+          <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>
         </div>
       </EmptyState>
     );
@@ -279,12 +278,9 @@ export function ProfilePage() {
                  event name takes you back there rather than to the schedule
                  regardless. */
               from && (
-                <Link
-                  to={from.to}
-                  className="text-xs text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
-                >
-                  ← {from.label}
-                </Link>
+                <BackLink to={from.to} size="sm">
+                  {from.label}
+                </BackLink>
               )
             }
           />

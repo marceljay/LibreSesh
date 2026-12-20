@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import type { GeneratedPasswords } from '../../../server/src/shared/types';
 import {
+  BackLink,
   ControlShell,
   Field,
   FormGrid,
@@ -125,9 +126,7 @@ export function NewEventPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
-      <Link to="/events" className="text-xs text-stone-500 dark:text-stone-400 underline">
-        ← All events
-      </Link>
+      <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Create an event</h1>
       <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
         Two different kinds of password are involved. The <strong>instance password</strong> belongs

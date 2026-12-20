@@ -11,7 +11,7 @@ import { useMe } from '../lib/useMe';
 import { timeClashPairs } from '../components/Calendar';
 import { Login } from '../components/Login';
 import { EventBar } from '../components/EventBar';
-import { EmptyState, Spinner, useToast } from '../components/ui';
+import { BackLink, EmptyState, Spinner, useToast } from '../components/ui';
 
 /** Same cadence as the schedule's clock: a minute is the resolution anything
  *  on this page is drawn at. */
@@ -113,9 +113,7 @@ export function AgendaPage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );

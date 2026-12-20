@@ -59,7 +59,7 @@ import { useSessionActions, type EditingSession } from './useSessionActions';
 import { scheduleTourSteps } from './scheduleTour';
 import { RoomInfo, TrackInfo } from './ScheduleColumnInfo';
 import { Tour } from '../components/Tour';
-import { EmptyState, Spinner, useToast } from '../components/ui';
+import { BackLink, EmptyState, Spinner, useToast } from '../components/ui';
 import { ViewSwitch } from '../components/ViewSwitch';
 
 const NOW_TICK_MS = 30_000;
@@ -638,9 +638,7 @@ export function SchedulePage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );
@@ -1087,13 +1085,9 @@ export function SchedulePage() {
               along here for a while; this page is for reading one session,
               and adding another is one press away on the schedule this link
               returns to. */}
-            <Link
-              to={sheetUrl}
-              className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
-            >
-              <span aria-hidden="true">←</span>
+            <BackLink to={sheetUrl} className="mb-4">
               Back to the schedule
-            </Link>
+            </BackLink>
             {/* `collapseAt={null}`: the panel collapses long discussions to keep
               the composer reachable, and this page is where you come to read
               the rest, so collapsing here would defeat the trip. */}

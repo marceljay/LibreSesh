@@ -20,7 +20,8 @@ import {
   sanitizeNumberInput,
   type NumberFieldSpec,
 } from '../lib/numberField';
-import { HideIcon, UnhideIcon } from './icons';
+import { Link, type LinkProps } from 'react-router-dom';
+import { ArrowLeftIcon, HideIcon, UnhideIcon } from './icons';
 
 /*
  * Inline controls all stand 38px tall — `2.375rem` — so a field, a select and a
@@ -1235,6 +1236,50 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
 export const useConfirm = (): ((request: ConfirmRequest) => Promise<boolean>) =>
   useContext(ConfirmContext);
+
+/**
+ * The link back to the page this one was reached from — the schedule, the list
+ * of events, whatever a profile was opened from. One component because there
+ * were four spellings of it: a `←` typed into the label, the same character in
+ * its own span, a bare underlined sentence, and an underlined sentence inside
+ * another sentence.
+ *
+ * The arrow sits in a filled disc and the label is not underlined. The disc is
+ * what says "control" here, and it fills on hover while the arrow moves the way
+ * the link goes. Nothing pads the outside, so the disc's edge lines up with the
+ * text column under it and the link centres properly in an `EmptyState`.
+ *
+ * `size="sm"` is for the line under the event name in the header bar.
+ */
+export function BackLink({
+  size = 'md',
+  className = '',
+  children,
+  ...props
+}: LinkProps & { size?: 'sm' | 'md' }) {
+  return (
+    <Link
+      {...props}
+      className={`group inline-flex max-w-full items-center rounded-full font-medium text-stone-600 no-underline transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 ${
+        size === 'sm' ? 'gap-1.5 text-xs' : 'gap-2 text-sm'
+      } ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`grid shrink-0 place-items-center rounded-full bg-stone-200/70 text-stone-600 transition-colors group-hover:bg-stone-900 group-hover:text-white dark:bg-stone-800 dark:text-stone-300 dark:group-hover:bg-stone-100 dark:group-hover:text-stone-900 ${
+          size === 'sm' ? 'h-5 w-5' : 'h-7 w-7'
+        }`}
+      >
+        <ArrowLeftIcon
+          className={`transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none rtl:rotate-180 rtl:group-hover:translate-x-0.5 ${
+            size === 'sm' ? 'h-3 w-3' : 'h-4 w-4'
+          }`}
+        />
+      </span>
+      <span className="truncate">{children}</span>
+    </Link>
+  );
+}
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (

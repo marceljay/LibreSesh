@@ -40,6 +40,13 @@ All notable changes to this project are documented here.
 - **"Official" and "Everyone should be here" start with a capital.** The
   two chips at the top of a session were lower case, while the same words
   on the schedule's badge and in the session form were capitalised.
+- **Every link back looks the same.** "Back to the schedule", "Back to
+  all events" and the link back from a profile were written four ways: an
+  arrow typed into the text, an underlined sentence, an underlined
+  sentence inside another sentence. They are one link now: an arrow in a
+  round disc beside the words, no underline, and the disc fills when the
+  pointer is over it. "← All events" on the new-event and import pages
+  reads "Back to all events" like the rest.
 - **The session panel sets the description apart too.** In the panel that
   opens over the schedule, the description sits on the same tinted surface
   as on the full page, and a rule and a "Discussion" heading with its count
