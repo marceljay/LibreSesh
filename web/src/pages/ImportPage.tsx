@@ -16,6 +16,7 @@ import {
 } from '../lib/importDoc';
 import { EXPORT_PART_NEEDS } from '@shared/exportParts';
 import {
+  BackLink,
   ControlShell,
   Field,
   FormError,
@@ -221,9 +222,7 @@ export function ImportPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <Link to="/events" className={`text-xs ${linkClass} underline`}>
-        ← All events
-      </Link>
+      <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Import a schedule</h1>
       <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
         Builds a whole event — rooms, tracks, breaks and a full grid of sessions — from one JSON

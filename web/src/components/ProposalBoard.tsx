@@ -13,6 +13,7 @@ import { EventBar } from './EventBar';
 import { PlaceProposalModal } from './PlaceProposalModal';
 import { ProposalModal } from './ProposalModal';
 import {
+  BackLink,
   EmptyState,
   PrimaryButton,
   SecondaryButton,
@@ -202,9 +203,7 @@ export function ProposalBoard() {
       <EmptyState>
         {error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to={`/e/${slug}`} className="underline">
-            Back to the schedule
-          </Link>
+          <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>
         </div>
       </EmptyState>
     );
@@ -219,9 +218,7 @@ export function ProposalBoard() {
       <EmptyState>
         This event is not running a pitch board.
         <div className="mt-3">
-          <Link to={`/e/${slug}`} className="underline">
-            Back to the schedule
-          </Link>
+          <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>
         </div>
       </EmptyState>
     );

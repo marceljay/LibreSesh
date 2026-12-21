@@ -47,6 +47,7 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import {
+  BackLink,
   ControlShell,
   EmptyState,
   Field,
@@ -312,10 +313,10 @@ export function AdminPage() {
   if (bundle.role !== 'admin') {
     return (
       <EmptyState>
-        Only organisers can manage this event.{' '}
-        <Link to={`/e/${slug}`} className={linkClass}>
-          Back to the schedule
-        </Link>
+        Only organisers can manage this event.
+        <div className="mt-3">
+          <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>
+        </div>
       </EmptyState>
     );
   }

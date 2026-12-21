@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { SessionDto } from '@shared/types';
 import { plural } from '../lib/plural';
 import { dayLabel, nowMinuteOfDay, place, todayInZone } from '../lib/format';
@@ -13,7 +13,7 @@ import { ActiveFilters, FilterMenu } from '../components/FilterMenu';
 import { Login } from '../components/Login';
 import { EventBar } from '../components/EventBar';
 import { SearchBox, SessionResultRow } from '../components/SearchBox';
-import { EmptyState, Spinner } from '../components/ui';
+import { BackLink, EmptyState, Spinner } from '../components/ui';
 
 /** What a query returns, counted. */
 const RESULTS = { one: 'result', other: 'results' };
@@ -33,7 +33,7 @@ const SESSIONS = { one: 'session', other: 'sessions' };
  *
  * It is a page and not a panel because it is shareable — the whole question is
  * the URL, filters included — and because a search that spans a fortnight of an
- * event needs the room to scroll. See `_planning/specs/search.md`.
+ * event needs the room to scroll. See `_planning/specs/partially-implemented/2026-09-05-search.md`.
  *
  * Opening a result hands off to the schedule with `day` set, so the grid lands
  * on the right day with the session's sheet open.
@@ -113,9 +113,7 @@ export function SearchPage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );

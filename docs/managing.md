@@ -1,6 +1,6 @@
 # Managing an event
 
-**Manage Event** — the link beside your name, organisers only — is seven
+**Manage Event** — in the menu behind your name, organisers only — is seven
 tabs. The open tab lives in the URL as `?tab=`, so a link lands a
 co-organiser on the same one.
 

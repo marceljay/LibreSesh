@@ -2,10 +2,19 @@
 title: Mentioning a person, and somewhere for a mention to land
 kind: spec
 status: built
+implemented: partial
+implemented_set_by: agent
+implemented_set: 2026-12-19
 written: 2026-09-04
 updated: 2026-09-05
 decisions: []
-linear: [P-LIB-14]
+linear:
+  - id: P-LIB-14
+    open:
+      - LIB-95 Todo
+      - LIB-96 Todo
+      - LIB-106 Todo
+linear_checked: 2026-12-18
 ---
 # Mentioning a person, and somewhere for a mention to land
 

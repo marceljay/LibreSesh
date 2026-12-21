@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -14,10 +14,8 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-_Nothing is in flight._ `main` carries **0.8.0** (PR #140, 2026-11-11).
-**0.8.1** is cut on `dev` and tagged `v0.8.1` on its release commit
-(2026-12-14); it gives a version to the work `main` already had under
-`[Unreleased]` and adds the page split from PR #142.
+_Nothing is in flight._ `main` carries **0.8.1** (PR #143, 2026-12-14),
+tagged `v0.8.1`.
 
 ## Awaiting your review
 
@@ -38,13 +36,17 @@ that is where these break.
 `R2 bad: chips overrun the title` / `D2 yes`. Skip any you didn't reach. Each
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
-### Waiting on your yes
-
-- **Merge 0.8.1 into `main`.** The `dev` → `main` pull request is open. What
-  production gains is the page split and the version number; the rest of
-  0.8.1 is already there.
-
 ### Look at these (browser)
+
+**R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
+`.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
+As Attendee: the crosshair shows only in a room open for booking and only over
+free time; press and pull down, and the form opens on that room, start and
+length; the pull stops at the next session. As Organiser: every room. As
+Viewer: nothing. A plain click on empty space does nothing. *Phone:* tap an
+empty slot, then tap the outline. Walked by `tests/gridAddGestures.test.tsx`
+and `tests/gridAdd.test.ts`; what needs eyes is how the pull feels and the
+outline in both themes.
 
 Freshest first. Everything here shipped in 0.8.0 or earlier and has been
 waiting since September; each takes a minute. Verdicts live in the review
@@ -360,7 +362,8 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D7). Documents are named after the decision they carry, so a
+(highest used: D8 — settled 2026-12-19: a session is added from the
+grid by drawing it, LIB-244). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
 
@@ -562,8 +565,30 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   device *count* shown here is exact today; the per-device list and sign-out
   are D4.
 
+- **Personal attendee codes, and an event where the attendee role is by code
+  only.** [LIB-242] Asked for on 2026-12-14. Draft spec, not yet agreed:
+  `_planning/specs/not-implemented/2026-12-14-personal-attendee-codes.md`. The
+  event password grants a role and no identity, so each device that enters
+  with it is a new person. That is where most merge requests come from, and
+  it is why the password cannot be handed out per ticket or revoked per
+  person. The speaker code already works the other way: one profile, any
+  number of devices, the same identity on each. Two parts:
+  - **A personal code for an attendee**: the speaker code, link and QR
+    carrying a chosen role, attendee by default.
+  - **An event setting that makes the attendee role code-only**, while the
+    viewer password and viewer QR keep working. An event can then be public
+    to read and ticketed to take part.
+
+  Settled 2026-12-14: batches are unnamed and exported as CSV or JSON
+  links; a lost code is regenerated; expiry covers speaker codes; codes
+  are multi-use. Deferred past the first version: the count of attendees
+  without a code, and restoring many codes at once. A limit of two or
+  three devices per code is wanted and comes with per-device sign-in (D4)
+  [LIB-103], as does evicting a revoked ticket's devices. D5 [LIB-102] is
+  answered as multi-use by this, pending your confirmation.
+
 - **Telegram announcements, what is left.** The build shipped in 0.8.0
-  (spec `_planning/specs/telegram-announcements.md`). Still open:
+  (spec `_planning/specs/partially-implemented/2026-09-17-telegram-announcements.md`). Still open:
   - **Encrypt the bot token at rest.** [LIB-213] `events.telegram_bot_token`
     is the one plaintext credential in the database. The Nostr signing key is
     already encrypted under a key derived from the instance secret, so this
@@ -600,12 +625,12 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   and the new one — a lost account cannot be merged back under its old
   username, because the username is held by the signed-out identity and the
   rename is refused. Design agreed 2026-09-09 in
-  `_planning/specs/account-recovery-merge-and-link.md`: the merge absorbs
+  `_planning/specs/partially-implemented/2026-09-09-account-recovery-merge-and-link.md`: the merge absorbs
   the losing identity and redirects its device, rotating the survivor's
   token by default.
 
 - **Search cannot find a person.** [LIB-106] Phases 2–4 of
-  `_planning/specs/search.md`, which is written and settled — phase 1
+  `_planning/specs/partially-implemented/2026-09-05-search.md`, which is written and settled — phase 1
   (event-wide filters and the "Search everywhere" hand-off) shipped
   2026-09-04. `@ada` resolves in a comment and a speaker's name opens a
   profile, so the app knows who people are, but typing a name into the
@@ -888,7 +913,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
 - **Publishing a session: a link that works without the login page.** [LIB-133] A published
   session would be the app's first genuinely unauthenticated read — sharing one
   talk without sharing the event or handing over a role. No commit yet. Design
-  is done and lives in `_planning/specs/publishing-a-session.md`: the **snapshot**
+  is done and lives in `_planning/specs/not-implemented/2026-09-04-publishing-a-session.md`: the **snapshot**
   approach (decided 2026-09-02 — copy the session into a table nothing else joins
   to, and read only that, so nothing private can leak by omission), what must not
   travel (contributions, stars, agendas, authorship, and a speaker's full
@@ -1044,7 +1069,7 @@ w-48`, the other `w-full` — so they are exempted by name in
 
 - **The People list cannot put somebody out of the event.** [LIB-144] Left undone
   deliberately in the identity work (2026-09-02, spec
-  `self-as-speaker-and-merge-ux.md` §What was built). The role control
+  `2026-09-05-self-as-speaker-and-merge-ux.md` §What was built). The role control
   moves a person between viewer, attendee, speaker and organiser, and a row
   whose holder has no role reads `signed out` — but only a merge or the
   person's own logout can produce that state. So an organiser can hand a

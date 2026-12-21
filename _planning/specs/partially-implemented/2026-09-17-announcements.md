@@ -2,20 +2,39 @@
 title: Announcement engine
 kind: spec
 status: built
+implemented: partial
+implemented_set_by: agent
+implemented_set: 2026-12-19
 written: 2026-09-16
 updated: 2026-09-17
 decisions: []
-linear: [P-LIB-31, P-LIB-32]
+linear:
+  - id: P-LIB-31
+    open:
+      - LIB-207 In Review
+      - LIB-208 In Review
+      - LIB-209 In Review
+      - LIB-210 In Review
+      - LIB-213 Todo
+      - LIB-223 Todo
+      - LIB-225 Todo
+      - LIB-226 Todo
+  - id: P-LIB-32
+    open:
+      - LIB-220 Todo
+      - LIB-221 Todo
+      - LIB-240 Todo
+linear_checked: 2026-12-18
 ---
 # Announcement engine spec
 
 **Status:** written 2026-09-16. Shared rules for the Telegram and Nostr
 transports, extracted from the Telegram spec. Transport-independent: no wire
 format, message layout or database column is defined here.
-[telegram-announcements.md](telegram-announcements.md) (on
+[2026-09-17-telegram-announcements.md](2026-09-17-telegram-announcements.md) (on
 `feat/telegram-announcements` until
 [PR #116](https://github.com/marceljay/LibreSesh/pull/116) merges) and
-[nostr-publishing.md](nostr-publishing.md) define the per-transport rendering and delivery. This file defines the
+[2026-09-17-nostr-publishing.md](2026-09-17-nostr-publishing.md) define the per-transport rendering and delivery. This file defines the
 announcement data, the conditions that produce one, and the data that is
 excluded.
 
@@ -162,7 +181,7 @@ Rate rules:
 
 Every transport publishes data outside the password gate: titles, speakers,
 rooms and times become readable to anyone with access to the destination. The
-enable switch states this in its section, not in a tooltip, and [SECURITY.md](../../SECURITY.md) records it per transport.
+enable switch states this in its section, not in a tooltip, and [SECURITY.md](../../../SECURITY.md) records it per transport.
 
 ## Storage and admin UI
 

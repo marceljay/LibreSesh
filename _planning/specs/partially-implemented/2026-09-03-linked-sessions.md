@@ -2,10 +2,19 @@
 title: Linked sessions
 kind: spec
 status: built
+implemented: partial
+implemented_set_by: agent
+implemented_set: 2026-12-19
 written: 2026-09-03
 updated: 2026-09-03
 decisions: []
-linear: [P-LIB-19]
+linear:
+  - id: P-LIB-19
+    open:
+      - LIB-118 Todo
+      - LIB-134 Backlog
+      - LIB-146 Backlog
+linear_checked: 2026-12-18
 ---
 # Linked sessions
 

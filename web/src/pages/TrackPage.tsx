@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { SessionDto, TrackDto } from '@shared/types';
 import { fmtMinute, windowLabel } from '@shared/trackHours';
 import { EventBar } from '../components/EventBar';
 import { Login } from '../components/Login';
 import { SessionResultRow } from '../components/SearchBox';
-import { EmptyState, Spinner } from '../components/ui';
+import { BackLink, EmptyState, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import { dayLabel, place, todayInZone } from '../lib/format';
 import { plural } from '../lib/plural';
@@ -75,23 +75,13 @@ export function TrackPage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );
   }
 
-  const back = (
-    <Link
-      to={`/e/${slug}`}
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
-    >
-      <span aria-hidden="true">←</span>
-      Back to the schedule
-    </Link>
-  );
+  const back = <BackLink to={`/e/${slug}`}>Back to the schedule</BackLink>;
 
   if (!track) {
     return (

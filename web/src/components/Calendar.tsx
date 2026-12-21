@@ -1,8 +1,10 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
@@ -15,7 +17,12 @@ import { StarTally } from './StarTally';
 import { popoverPanelClass, usePopover } from './Popover';
 
 export const PX_PER_MIN = 1.6;
+/** The narrowest a column gets. Below this a title is three words and a time,
+ *  so an event with more rooms than fit scrolls sideways instead. */
 export const COL_W = 176;
+/** The widest a column gets. Past this a one-room day is a single block the
+ *  width of the screen; the grid's box stops growing instead. */
+const MAX_COL_W = 320;
 const GUTTER_W = 48;
 const SNAP = 5;
 /** Hold this long before a touch drag starts, so the page can still scroll. */
@@ -27,6 +34,11 @@ const RESIZE_HANDLE_PX = 12;
  *  block as a sliver of itself — which is what the hold band was doing. */
 const BLOCK_GAP_PX = 3;
 
+/** The step an empty slot is offered on. Coarser than `SNAP`: a pointer aims
+ *  at a quarter hour, and the form still takes any 5-minute start. */
+const ADD_SNAP = 15;
+/** The length a slot opens at, before the pull or on a tap, room permitting. */
+const ADD_DEFAULT_MIN = 30;
 const snap = (m: number): number => Math.round(m / SNAP) * SNAP;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -202,7 +214,7 @@ export interface CalendarColumn {
  * unreachable on a phone, which is where somebody standing in a corridor
  * actually reads the schedule.
  */
-function ColumnCard({ column }: { column: CalendarColumn }) {
+function ColumnCard({ column, width }: { column: CalendarColumn; width: number }) {
   const [open, setOpen] = useState(false);
   const hasInfo = column.info != null;
   const { refs, floatingStyles, getReferenceProps, getFloatingProps } = usePopover({
@@ -216,7 +228,7 @@ function ColumnCard({ column }: { column: CalendarColumn }) {
   });
 
   return (
-    <div className="shrink-0 px-1" style={{ width: COL_W }}>
+    <div className="shrink-0 px-1" style={{ width }}>
       <div
         // The panel is positioned against the *card*, not the ⓘ inside it, so
         // it stays flush with the card's edge rather than starting at the icon
@@ -349,6 +361,34 @@ export interface CalendarProps {
    *  to its old slot for a whole round trip. The type is what stops that
    *  coming back. */
   onMove: (session: SessionDto, startMin: number, durMin: number, roomId: number) => Promise<void>;
+  /**
+   * Adding a session by drawing it on the grid: press on an empty slot and
+   * pull down to its length. A touch screen taps the slot, then taps it again
+   * — there a press that moves is a scroll. Absent wherever that is not
+   * on offer: a viewer who may not add, an archived event, or columns that are
+   * not rooms — a slot is a room and a time, and a track column names neither.
+   */
+  add?: {
+    /** Minutes a new session may run from `startMin` in this column, or 0
+     *  when this viewer may not place one there. Asked per slot, so a room
+     *  closed to booking or a taken time never offers itself. */
+    runAt: (columnId: number, startMin: number) => number;
+    /** Open the session form on this slot. */
+    onAdd: (columnId: number, startMin: number, durMin: number) => void;
+  };
+}
+
+/** The outlined slot a new session would take. */
+interface AddSlot {
+  /** The day it was offered on, so it cannot outlive a change of day. */
+  day: string;
+  columnIndex: number;
+  startMin: number;
+  durMin: number;
+  /** Placed by a tap and waiting for the second one. */
+  pinned?: boolean;
+  /** Being pulled to a length with the mouse held down. */
+  drawn?: boolean;
 }
 
 export function Calendar({
@@ -378,8 +418,36 @@ export function Calendar({
   canEdit,
   onOpen,
   onMove,
+  add,
 }: CalendarProps) {
   const [drag, setDrag] = useState<DragTarget | null>(null);
+  const [addSlotState, setAddSlot] = useState<AddSlot | null>(null);
+  const addSlot = addSlotState?.day === day ? addSlotState : null;
+  // What the last press was made with. A click does not say, and only a tap
+  // adds by clicking: with a mouse, a click that drew nothing asks for nothing.
+  const lastPointer = useRef('mouse');
+  const drawing = useRef(false);
+  // A drawn slot ends in a click on the same element; that click is not a
+  // second request to add.
+  const skipClick = useRef(false);
+  /* The columns share the box's width between them, within the two limits
+     above. Measured rather than left to CSS: every block, break and drop
+     target is positioned by arithmetic on this one number, and a drag turns
+     pixels back into columns with it. */
+  const [colW, setColW] = useState(COL_W);
+  const columnCount = columns.length;
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box || columnCount === 0) return;
+    const measure = () => {
+      const share = Math.floor((box.clientWidth - GUTTER_W) / columnCount);
+      setColW(Math.min(MAX_COL_W, Math.max(COL_W, share)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [scrollRef, columnCount]);
   // A block whose PATCH is still in flight must not be picked up again: the
   // second request would race the first and lose on `expectedUpdatedAt`.
   const pending = useRef<number | null>(null);
@@ -501,7 +569,7 @@ export function Calendar({
           setDrag({ id: session.id, mode, startMin, durMin: nextDur, columnIndex: fromIndex });
         } else {
           deltaMin = snap((ev.clientY - startY) / PX_PER_MIN);
-          deltaRoom = moveBetweenColumns ? Math.round((ev.clientX - startX) / COL_W) : 0;
+          deltaRoom = moveBetweenColumns ? Math.round((ev.clientX - startX) / colW) : 0;
           setDrag({
             id: session.id,
             mode,
@@ -597,6 +665,7 @@ export function Calendar({
       canEdit,
       columnOf,
       columns,
+      colW,
       dayEndMin,
       dayStartMin,
       moveBetweenColumns,
@@ -604,6 +673,146 @@ export function Calendar({
       onOpen,
     ],
   );
+
+  /**
+   * The slot under a point of the grid body, if this viewer may add there.
+   * Tried on the quarter hour first, then on the 5-minute step the pointer is
+   * actually over: a gap that opens at 14:10 has no free quarter hour under
+   * its first five minutes, and is still bookable.
+   */
+  const slotAt = (
+    body: HTMLElement,
+    clientX: number,
+    clientY: number,
+  ): { columnIndex: number; columnId: number; startMin: number; run: number } | null => {
+    if (!add) return null;
+    const rect = body.getBoundingClientRect();
+    const columnIndex = Math.floor((clientX - rect.left - GUTTER_W) / colW);
+    const column = columns[columnIndex];
+    if (!column) return null;
+    const minute = dayStartMin + (clientY - rect.top) / PX_PER_MIN;
+    if (minute < dayStartMin || minute >= dayEndMin) return null;
+    for (const step of [ADD_SNAP, SNAP]) {
+      const startMin = Math.max(dayStartMin, Math.floor(minute / step) * step);
+      const run = add.runAt(column.id, startMin);
+      if (run > 0) return { columnIndex, columnId: column.id, startMin, run };
+    }
+    return null;
+  };
+
+  // Everything drawn behind the blocks ignores the pointer, so an event whose
+  // target is the grid body itself is an event on empty space.
+  const onBodyPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!add || drawing.current || event.pointerType !== 'mouse') return;
+    const slot =
+      event.target === event.currentTarget
+        ? slotAt(event.currentTarget, event.clientX, event.clientY)
+        : null;
+    const durMin = slot ? Math.min(ADD_DEFAULT_MIN, slot.run) : 0;
+    setAddSlot((prev) => {
+      if (!slot) return null;
+      if (
+        prev &&
+        prev.day === day &&
+        prev.columnIndex === slot.columnIndex &&
+        prev.startMin === slot.startMin &&
+        prev.durMin === durMin
+      ) {
+        return prev;
+      }
+      return { day, columnIndex: slot.columnIndex, startMin: slot.startMin, durMin };
+    });
+  };
+
+  const onBodyPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (drawing.current || event.pointerType !== 'mouse') return;
+    setAddSlot(null);
+  };
+
+  const onBodyPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    lastPointer.current = event.pointerType;
+    if (!add) return;
+    // Mouse only. On a touch screen a press that moves is a scroll, and the
+    // tap-then-tap below is the way in.
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (event.target !== event.currentTarget) return;
+    const body = event.currentTarget;
+    const slot = slotAt(body, event.clientX, event.clientY);
+    if (!slot) return;
+    // Otherwise the drag selects the hour labels as text.
+    event.preventDefault();
+
+    const startY = event.clientY;
+    let durMin = Math.min(ADD_DEFAULT_MIN, slot.run);
+    let moved = false;
+    drawing.current = true;
+
+    const onMoveEvent = (ev: PointerEvent) => {
+      if (Math.abs(ev.clientY - startY) > 4) moved = true;
+      if (!moved) return;
+      // Measured again on every move: the grid can scroll under a held press.
+      const endMin = dayStartMin + (ev.clientY - body.getBoundingClientRect().top) / PX_PER_MIN;
+      durMin = clamp(snap(endMin - slot.startMin), SNAP, slot.run);
+      setAddSlot({
+        day,
+        columnIndex: slot.columnIndex,
+        startMin: slot.startMin,
+        durMin,
+        drawn: true,
+      });
+    };
+    const finish = () => {
+      window.removeEventListener('pointermove', onMoveEvent);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', finish);
+      drawing.current = false;
+    };
+    const onUp = () => {
+      finish();
+      // Not moved: a click, which with a mouse asks for nothing.
+      if (!moved) return;
+      skipClick.current = true;
+      window.setTimeout(() => {
+        skipClick.current = false;
+      }, 0);
+      setAddSlot(null);
+      add.onAdd(slot.columnId, slot.startMin, durMin);
+    };
+    window.addEventListener('pointermove', onMoveEvent);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', finish);
+  };
+
+  const onBodyClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!add || skipClick.current) return;
+    if (event.target !== event.currentTarget) return;
+    const slot = slotAt(event.currentTarget, event.clientX, event.clientY);
+    if (!slot) {
+      setAddSlot(null);
+      return;
+    }
+    // A session is drawn with a mouse; a click with no pull adds nothing.
+    if (lastPointer.current === 'mouse') return;
+    // A finger has no hover, and a stray tap while scrolling must not open a
+    // form. The first tap shows the slot; a tap on that slot adds it.
+    if (
+      addSlot?.pinned &&
+      addSlot.columnIndex === slot.columnIndex &&
+      slot.startMin >= addSlot.startMin &&
+      slot.startMin < addSlot.startMin + addSlot.durMin
+    ) {
+      setAddSlot(null);
+      add.onAdd(slot.columnId, addSlot.startMin, addSlot.durMin);
+      return;
+    }
+    setAddSlot({
+      day,
+      columnIndex: slot.columnIndex,
+      startMin: slot.startMin,
+      durMin: Math.min(ADD_DEFAULT_MIN, slot.run),
+      pinned: true,
+    });
+  };
 
   const hourCount = Math.floor((dayEndMin - dayStartMin) / 60) + 1;
   const halfHourCount = Math.ceil((dayEndMin - dayStartMin) / 30);
@@ -621,8 +830,12 @@ export function Calendar({
          in the space the day was using. Both go — CSS hides scrollbars per
          box, not per axis. */
       className="no-scrollbar h-full overflow-auto border-t border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 sm:rounded-xl sm:border"
+      /* Past the widest the columns go, the box stops with them rather than
+         carrying on as an empty panel to the right of the last room. The 2 is
+         its own side borders. */
+      style={{ maxWidth: GUTTER_W + columns.length * MAX_COL_W + 2 }}
     >
-      <div className="relative" style={{ width: GUTTER_W + columns.length * COL_W }}>
+      <div className="relative" style={{ width: GUTTER_W + columns.length * colW }}>
         {/*
           Each room is a detached card, not a table header cell: a row of
           bordered cells sitting flush on a time grid reads as one table, and
@@ -641,11 +854,19 @@ export function Calendar({
             </div>
           </div>
           {columns.map((column) => (
-            <ColumnCard key={column.id} column={column} />
+            <ColumnCard key={column.id} column={column} width={colW} />
           ))}
         </div>
 
-        <div className="relative flex" style={{ height }}>
+        <div
+          className={`relative flex ${addSlot ? 'cursor-crosshair' : ''}`}
+          style={{ height }}
+          data-grid-body=""
+          onPointerMove={add ? onBodyPointerMove : undefined}
+          onPointerLeave={add ? onBodyPointerLeave : undefined}
+          onPointerDown={add ? onBodyPointerDown : undefined}
+          onClick={add ? onBodyClick : undefined}
+        >
           <div
             className="sticky start-0 z-10 shrink-0 bg-white dark:bg-stone-900"
             style={{ width: GUTTER_W }}
@@ -727,8 +948,8 @@ export function Calendar({
               // Very low alpha: this sits under every session block, so it has
               // to identify the column without competing with it.
               style={{
-                left: GUTTER_W + i * COL_W,
-                width: COL_W,
+                left: GUTTER_W + i * colW,
+                width: colW,
                 background: `${column.color}22`,
               }}
             />
@@ -809,6 +1030,32 @@ export function Calendar({
             />
           )}
 
+          {/* The slot a new session would take. Drawn, never pressed: the
+              press belongs to the grid body under it, which is what knows the
+              slot is empty. Hidden under a hovering mouse — there the
+              crosshair alone says a slot is free — and shown once it is being
+              pulled, or once a tap has placed it. */}
+          {addSlot && (addSlot.drawn || addSlot.pinned) && (
+            <div
+              aria-hidden
+              data-grid-add-slot=""
+              className="pointer-events-none absolute z-[5] flex items-start gap-1 overflow-hidden rounded-md border border-dashed border-stone-400 bg-white/80 px-1.5 py-0.5 text-xs font-semibold leading-4 text-stone-600 dark:border-stone-500 dark:bg-stone-900/80 dark:text-stone-300"
+              style={{
+                top: (addSlot.startMin - dayStartMin) * PX_PER_MIN,
+                left: GUTTER_W + addSlot.columnIndex * colW + 4,
+                width: colW - 10,
+                height: Math.max(addSlot.durMin * PX_PER_MIN - BLOCK_GAP_PX, 18),
+              }}
+            >
+              <span>+</span>
+              <span className="truncate font-normal">
+                {addSlot.pinned
+                  ? `Tap again to add at ${fmtMin(addSlot.startMin)}`
+                  : `${fmtMin(addSlot.startMin)}–${fmtMin(addSlot.startMin + addSlot.durMin)}`}
+              </span>
+            </div>
+          )}
+
           {placed.map(({ session, startMin, durMin, endMin }, blockIndex) => {
             const active = drag?.id === session.id ? drag : null;
             const {
@@ -825,7 +1072,7 @@ export function Calendar({
               columns.length,
             );
             const lane = lanes.get(session.id) ?? { lane: 0, lanes: 1 };
-            const width = (COL_W - 8) / lane.lanes;
+            const width = (colW - 8) / lane.lanes;
             const editable = arrange && canEdit(session);
             const live = nowMin !== null && nowMin >= startMin && nowMin < endMin;
             const clash = overlaps.has(session.id);
@@ -881,7 +1128,7 @@ export function Calendar({
                   ${dimmed && !highlighted ? 'opacity-30' : ''}`}
                 style={{
                   top: (effectiveStart - dayStartMin) * PX_PER_MIN,
-                  left: GUTTER_W + roomIndex * COL_W + 4 + lane.lane * width,
+                  left: GUTTER_W + roomIndex * colW + 4 + lane.lane * width,
                   width: width - 2,
                   height: Math.max(effectiveDur * PX_PER_MIN - BLOCK_GAP_PX, 22),
                   touchAction: editable ? 'none' : 'auto',

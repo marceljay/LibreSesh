@@ -4,6 +4,71 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Draw a session on the grid.** On the calendar grid, pressing on an empty
+  slot and pulling down opens the session form with that room, start time and
+  length filled in. On a touch screen it is a tap on the slot and a second tap
+  on the outline. A slot offers itself only where the session could be saved:
+  for an attendee, a room open for booking, a time free in that room, and no
+  session holding the floor. Rooms view only; the **+ Session** button is
+  unchanged.
+
+### Changed
+
+- **Manage Event is in the menu behind your name.** It was a button on the
+  schedule's toolbar, so it existed on the schedule and nowhere else; from a
+  session, the agenda or a profile an organiser went back to the schedule
+  first. The menu is on every page of the event, and the row is its first
+  item, for organisers only. The toolbar keeps Arrange. The tour's
+  "Organiser tools" step is gone with the button, and its first step, on
+  the menu, says where Manage Event is.
+- **A session's full page is one column, centred.** It was two: the
+  discussion on the left and, on the right, a rail holding Edit and the
+  comment box, which left a third of the width behind a box that is empty
+  until you type in it. The session is now a card with its title, then
+  When, Where and Speaker set out as three labelled facts, then the
+  description on a tinted surface of its own; the discussion is a second
+  card under it, comment box first. The + Session button is gone from the
+  page, and so is Delete, which is in the edit dialog. The scrollbar sits
+  at the window's edge instead of the column's.
+- **Posting a note is a small arrow inside the comment box.** The
+  full-width "Post as <name>" button under the comment box, in the session
+  panel and on the full page, is a round arrow in the box's bottom corner.
+  The name you post under is the button's tooltip and its label for a
+  screen reader.
+- **"Official" and "Everyone should be here" start with a capital.** The
+  two chips at the top of a session were lower case, while the same words
+  on the schedule's badge and in the session form were capitalised.
+- **Every link back looks the same.** "Back to the schedule", "Back to
+  all events" and the link back from a profile were written four ways: an
+  arrow typed into the text, an underlined sentence, an underlined
+  sentence inside another sentence. They are one link now: an arrow in a
+  round disc beside the words, no underline, and the disc fills when the
+  pointer is over it. "← All events" on the new-event and import pages
+  reads "Back to all events" like the rest.
+- **The session panel sets the description apart too.** In the panel that
+  opens over the schedule, the description sits on the same tinted surface
+  as on the full page, and a rule and a "Discussion" heading with its count
+  separate the session from what people wrote under it.
+
+### Fixed
+
+- **A time field stands as tall as the fields beside it.** The button that
+  opens the list of times was 28px inside a box built for a 24px line, so
+  every From and To field stood 42px beside 38px name fields, selects and
+  buttons — the Breaks row in Manage Event showed it most. All of them are
+  38px now.
+- **The tour points at what it is talking about.** Three things were wrong
+  with the highlight. It was a square hole, so a rounded button showed bare
+  corners inside it; it was built from four tinted panels whose edges showed
+  as thin lines where they met; and once you had scrolled into the day, the
+  header had folded its day picker, view switch and + Session button away,
+  and the tour cut its hole around the empty place they had been. The hole
+  now takes the shape of the control, the dimming is one piece, the header
+  stays open while the tour runs, and the highlight follows a control that
+  moves. "Skip tour" is an X in the corner of the card.
+
 ## [0.8.1] - 2026-12-14
 
 A number given late. Everything listed here was already running in production

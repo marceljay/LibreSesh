@@ -125,6 +125,15 @@ export function FilterIcon({ className }: { className?: string }) {
 }
 
 /** Arrow to the right — go on to the full list. */
+/** The way back: the page this one was reached from. */
+export function ArrowLeftIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M13 8H3M7 4 3 8l4 4" />
+    </Icon>
+  );
+}
+
 export function ArrowRightIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>

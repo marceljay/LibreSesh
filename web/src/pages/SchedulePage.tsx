@@ -33,7 +33,7 @@ import { EventBar } from '../components/EventBar';
 import { SessionDetail } from '../components/SessionDetail';
 import { ActiveFilters, FilterMenu } from '../components/FilterMenu';
 import { Login } from '../components/Login';
-import { CalendarIcon, ChevronDownIcon, ChevronUpIcon, SettingsIcon } from '../components/icons';
+import { CalendarIcon, ChevronDownIcon, ChevronUpIcon } from '../components/icons';
 import { ListView } from '../components/ListView';
 import { RAIL_FADE_CARD, Rail } from '../components/Rail';
 import { SearchBox } from '../components/SearchBox';
@@ -53,12 +53,13 @@ import {
   canStarSessions,
   type Viewer,
 } from '../lib/sessionPerms';
+import { bookableRun, type SlotClaim } from '../lib/gridAdd';
 import { useHeaderFold } from './useHeaderFold';
-import { useSessionActions } from './useSessionActions';
+import { useSessionActions, type EditingSession } from './useSessionActions';
 import { scheduleTourSteps } from './scheduleTour';
 import { RoomInfo, TrackInfo } from './ScheduleColumnInfo';
 import { Tour } from '../components/Tour';
-import { EmptyState, Spinner, useToast } from '../components/ui';
+import { BackLink, EmptyState, Spinner, useToast } from '../components/ui';
 import { ViewSwitch } from '../components/ViewSwitch';
 
 const NOW_TICK_MS = 30_000;
@@ -90,7 +91,7 @@ export function SchedulePage() {
   const [tourOpen, setTourOpen] = useState(false);
   const [arrange, setArrange] = useState(false);
   const [clashDismissed, setClashDismissed] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ session?: SessionDto } | null>(null);
+  const [editing, setEditing] = useState<EditingSession>(null);
   // The session whose "Link matching sessions…" picker is open, over the editor.
   const [linkingExisting, setLinkingExisting] = useState<SessionDto | null>(null);
   const [showDrafts, setShowDrafts] = useState(false);
@@ -332,6 +333,18 @@ export function SchedulePage() {
     () => (bundle ? bundle.sessions.filter((s) => place(s, timezone).date === day) : []),
     [bundle, timezone, day],
   );
+  /** What already holds a slot on the day in view, for `bookableRun`. Drafts
+   *  hold nothing, here as on the server. */
+  const slotClaims = useMemo(
+    (): SlotClaim[] =>
+      daySessions
+        .filter((s) => !s.draft)
+        .map((s) => {
+          const { startMin, endMin } = place(s, timezone);
+          return { roomId: s.roomId, startMin, endMin, holdsFloor: s.blocksOpenBooking };
+        }),
+    [daySessions, timezone],
+  );
   const visibleSessions = useMemo(
     () => daySessions.filter((s) => matchedIds.has(s.id)),
     [daySessions, matchedIds],
@@ -511,7 +524,10 @@ export function SchedulePage() {
    * top of the day again, or press the calendar button, which is the only way
    * back that does not cost you your place in the day.
    */
-  const foldable = !fullPage;
+  // Not while the tour runs: half its steps point at controls in the rows
+  // that fold away, and a folded row is still in the DOM, so the tour would
+  // cut its hole around the empty place where a button is not.
+  const foldable = !fullPage && !tourOpen;
 
   const {
     folded,
@@ -622,9 +638,7 @@ export function SchedulePage() {
       <EmptyState>
         {data.error ?? 'Could not load this event.'}
         <div className="mt-3">
-          <Link to="/events" className="underline">
-            Back to all events
-          </Link>
+          <BackLink to="/events">Back to all events</BackLink>
         </div>
       </EmptyState>
     );
@@ -634,6 +648,25 @@ export function SchedulePage() {
   // Every control below is decided by the permission matrix through `viewer`,
   // never by the role's name — see sessionPerms.ts for why.
   const canWrite = canCreateSession(viewer, bundle.rooms, event.archived);
+  // Adding from the grid. Rooms only: a slot is a room and a time, and a
+  // track column names neither. `canWrite` is the page-wide answer, the same
+  // one the header's button uses; `bookableRun` is the answer per slot.
+  const gridAdd =
+    canWrite && axis === 'room'
+      ? {
+          runAt: (roomId: number, startMin: number) =>
+            bookableRun({
+              viewer,
+              room: bundle.rooms.find((r) => r.id === roomId),
+              startMin,
+              dayEndMin: event.dayEndMin,
+              claims: slotClaims,
+              archived: event.archived,
+            }),
+          onAdd: (roomId: number, startMin: number, durMin: number) =>
+            setEditing({ at: { roomId, startMin, durMin } }),
+        }
+      : undefined;
   const canStar = canStarSessions(viewer);
   const mayContribute = canContribute(viewer, event.archived);
   const upgradeUnlocksContributions = can(bundle.permissions, 'user', 'contribution.create');
@@ -711,11 +744,14 @@ export function SchedulePage() {
           // The full page is narrower than the grid, and the bar takes the
           // page's measure so its logo shares a left edge with the content
           // under it, as on every other page of the event.
-          width={fullPage ? 'max-w-5xl' : 'max-w-6xl'}
+          width={fullPage ? 'max-w-3xl' : 'max-w-6xl'}
           onTour={() => setTourOpen(true)}
           onSignOut={() => void api.logout(slug).then(() => void data.reload())}
           sub={
-            <div data-tour="live" className="truncate text-xs text-stone-500 dark:text-stone-400">
+            <div
+              data-tour="live"
+              className="w-fit max-w-full truncate text-xs text-stone-500 dark:text-stone-400"
+            >
               {plural(days.length, { one: 'day', other: 'days' })} ·{' '}
               {event.archived
                 ? 'archived — read-only'
@@ -1002,45 +1038,35 @@ export function SchedulePage() {
                   Living here also means they survive the fold — Arrange is a thing
                   you reach for mid-scroll, and it used to fold away.
 
-                  Organiser-only, block and all. Manage and Arrange both need the
-                  role, so for anyone else this rendered a full-width line holding
-                  nothing but the `+` — which now sits beside Pitch instead. */}
-                {role === 'admin' && (
+                  Organiser-only, block and all: for anyone else this rendered a
+                  full-width line holding nothing. Arrange is all it holds now —
+                  Manage Event moved to the profile menu, which is on every
+                  page rather than this one — so the block takes Arrange's own
+                  condition, which already includes the role. */}
+                {canArrange && (
                   <div className="flex basis-full items-center justify-end gap-2 sm:ms-auto sm:basis-auto">
-                    <Link
-                      data-tour="manage"
-                      to={`/e/${slug}/admin`}
-                      aria-label="Manage Event"
-                      title="Manage Event"
-                      className="flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 px-3 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500"
-                    >
-                      <SettingsIcon className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Manage Event</span>
-                    </Link>
                     {/* Below `sm` this was a bare `↕`, and the + Session menu
                       now carries Arrange with its words, so the phone drops
                       the button wherever that menu is offered. `canWrite` is
                       the menu's own condition for the row. */}
-                    {canArrange && (
-                      <button
-                        type="button"
-                        data-tour="arrange"
-                        onClick={() => setArrange((a) => !a)}
-                        aria-pressed={arrange}
-                        aria-label={arrange ? 'Done arranging' : 'Arrange sessions'}
-                        title={arrange ? 'Done arranging' : 'Arrange sessions'}
-                        className={`${canWrite ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
-                          arrange
-                            ? 'border-stone-900 bg-stone-900 dark:bg-stone-100 dark:text-stone-900 text-white'
-                            : 'border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500'
-                        }`}
-                      >
-                        <span aria-hidden="true">{arrange ? '✓' : '↕'}</span>
-                        <span className="hidden sm:inline">
-                          {arrange ? 'Done arranging' : 'Arrange Sessions'}
-                        </span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      data-tour="arrange"
+                      onClick={() => setArrange((a) => !a)}
+                      aria-pressed={arrange}
+                      aria-label={arrange ? 'Done arranging' : 'Arrange sessions'}
+                      title={arrange ? 'Done arranging' : 'Arrange sessions'}
+                      className={`${canWrite ? 'hidden sm:flex' : 'flex'} items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
+                        arrange
+                          ? 'border-stone-900 bg-stone-900 dark:bg-stone-100 dark:text-stone-900 text-white'
+                          : 'border-stone-300 dark:border-stone-600 bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:border-stone-400 dark:hover:border-stone-500'
+                      }`}
+                    >
+                      <span aria-hidden="true">{arrange ? '✓' : '↕'}</span>
+                      <span className="hidden sm:inline">
+                        {arrange ? 'Done arranging' : 'Arrange Sessions'}
+                      </span>
+                    </button>
                   </div>
                 )}
               </div>
@@ -1050,62 +1076,51 @@ export function SchedulePage() {
       </header>
 
       {fullPage && selected ? (
-        <main className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto px-3 py-6 sm:px-4">
-          {/* This page drops the header's rows, so until now the only way out
-              of it was backwards. Reading somebody else's session is one of
-              the likelier moments to want one of your own — or to want to
-              pitch the thing it made you think of — and the merged control is
-              small enough to ride along at the end of the way back rather
-              than earning a row of its own. */}
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <Link
-              to={sheetUrl}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
-            >
-              <span aria-hidden="true">←</span>
+        /* The scroller is the full width and the column is inside it: with the
+           width on <main> itself the scrollbar sat at the column's edge, in
+           the middle of a wide window. */
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">
+            {/* The way back, and nothing beside it. The + Session control rode
+              along here for a while; this page is for reading one session,
+              and adding another is one press away on the schedule this link
+              returns to. */}
+            <BackLink to={sheetUrl} className="mb-4">
               Back to the schedule
-            </Link>
-            <NewSessionMenu
-              canAdd={canWrite}
-              pitchHref={event.pitchesEnabled ? `/e/${slug}/proposals` : null}
-              pitchCount={openPitchCount}
-              draftCount={draftCount}
-              onDrafts={() => setShowDrafts(true)}
-              onAdd={() => setEditing({})}
-            />
-          </div>
-          {/* `collapseAt={null}`: the panel collapses long discussions to keep
+            </BackLink>
+            {/* `collapseAt={null}`: the panel collapses long discussions to keep
               the composer reachable, and this page is where you come to read
               the rest, so collapsing here would defeat the trip. */}
-          <SessionDetail
-            session={selected}
-            slug={slug}
-            rooms={bundle.rooms}
-            tags={bundle.tags}
-            formats={bundle.formats}
-            people={bundle.people}
-            contributions={data.contributions[selected.id]}
-            displayName={bundle.displayName}
-            timezone={timezone}
-            canEdit={canEdit(selected)}
-            canDelete={canDelete(selected)}
-            canContribute={mayContribute}
-            upgradeUnlocksContributions={upgradeUnlocksContributions}
-            canModerate={mayModerate}
-            canRemoveContribution={mayRemoveContribution}
-            archived={event.archived}
-            starred={starredIds.has(selected.id)}
-            userLabel={event.userRoleLabel}
-            isAdmin={role === 'admin'}
-            layout="page"
-            collapseAt={null}
-            onToggleStar={canStar ? () => void toggleStar(selected) : undefined}
-            onEdit={() => setEditing({ session: selected })}
-            onDelete={() => void deleteSession(selected)}
-            onAdd={addContribution}
-            onRemoveContribution={(id) => void removeContribution(id)}
-            onToggleHidden={(c) => void toggleHidden(c)}
-          />
+            <SessionDetail
+              session={selected}
+              slug={slug}
+              rooms={bundle.rooms}
+              tags={bundle.tags}
+              formats={bundle.formats}
+              people={bundle.people}
+              contributions={data.contributions[selected.id]}
+              displayName={bundle.displayName}
+              timezone={timezone}
+              canEdit={canEdit(selected)}
+              canDelete={canDelete(selected)}
+              canContribute={mayContribute}
+              upgradeUnlocksContributions={upgradeUnlocksContributions}
+              canModerate={mayModerate}
+              canRemoveContribution={mayRemoveContribution}
+              archived={event.archived}
+              starred={starredIds.has(selected.id)}
+              userLabel={event.userRoleLabel}
+              isAdmin={role === 'admin'}
+              layout="page"
+              collapseAt={null}
+              onToggleStar={canStar ? () => void toggleStar(selected) : undefined}
+              onEdit={() => setEditing({ session: selected })}
+              onDelete={() => void deleteSession(selected)}
+              onAdd={addContribution}
+              onRemoveContribution={(id) => void removeContribution(id)}
+              onToggleHidden={(c) => void toggleHidden(c)}
+            />
+          </div>
         </main>
       ) : (
         <main
@@ -1186,6 +1201,7 @@ export function SchedulePage() {
                 onGoToDay={goToDay}
                 onOpen={openSession}
                 onMove={moveSession}
+                add={gridAdd}
               />
             </div>
           ) : (
@@ -1294,6 +1310,7 @@ export function SchedulePage() {
         <Suspense fallback={null}>
           <SessionModal
             session={editing.session}
+            at={editing.at}
             rooms={bundle.rooms}
             sessions={bundle.sessions}
             tags={bundle.tags}

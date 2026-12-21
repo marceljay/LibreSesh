@@ -15,7 +15,8 @@ const read = (...p: string[]) => readFileSync(join(__dirname, '..', 'web', 'src'
 describe('the comment box posts as who you are in this event', () => {
   it('names the event display name, never the instance seed', () => {
     const detail = read('components', 'SessionDetail.tsx');
-    expect(detail).toContain("Post as {displayName || 'you'}");
+    // The button is an arrow now, and the name is what it is called.
+    expect(detail).toContain("aria-label={`Post as ${displayName || 'you'}`}");
     expect(detail).not.toContain('me?.displayName');
     expect(detail).not.toContain('me.displayName');
   });

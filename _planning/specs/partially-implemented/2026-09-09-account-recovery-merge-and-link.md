@@ -2,10 +2,20 @@
 title: Account recovery: merging two identities and linking the device that is left
 kind: spec
 status: active
+implemented: partial
+implemented_set_by: agent
+implemented_set: 2026-12-18
 written: 2026-09-09
 updated: 2026-09-09
 decisions: []
-linear: [P-LIB-22]
+linear:
+  - id: P-LIB-22
+    open:
+      - LIB-104 Todo
+      - LIB-122 Todo
+      - LIB-123 Todo
+      - LIB-185 Backlog
+linear_checked: 2026-12-18
 ---
 # Account recovery: merging two identities and linking the device that is left
 
@@ -23,7 +33,7 @@ land in any order, but each names what the others leave out.
 
 | Piece | Question it answers | Where |
 | --- | --- | --- |
-| D3 · Security hardening | Can a stranger guess their way in, or flood the identity table? | `D3-security-hardening.md` |
+| D3 · Security hardening | Can a stranger guess their way in, or flood the identity table? | `2026-09-10-D3-security-hardening.md` |
 | Account notices | Does the person find out when a device joins their account or their profile moves? | STATUS backlog, top |
 | D4 · Per-device sign-in | Can the person, or an organiser, see each device and sign one out on its own? | STATUS, decided 2026-09-09 |
 | **This spec** | When the device is gone and a second account already exists, can the two be made one again? | — |
