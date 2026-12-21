@@ -118,6 +118,8 @@ export function formatRoutes(ctx: Ctx): Router {
       // saying what kind of thing they are, which is the state every session
       // in the app was in before formats existed.
       ctx.db.prepare('UPDATE sessions SET format_id = NULL WHERE format_id = ?').run(format.id);
+      // A pitch too, or placing it later would hand the session a deleted format.
+      ctx.db.prepare('UPDATE proposals SET format_id = NULL WHERE format_id = ?').run(format.id);
       ctx.db
         .prepare('UPDATE session_formats SET deleted_at = ? WHERE id = ?')
         .run(new Date().toISOString(), format.id);

@@ -1,6 +1,9 @@
 import { Modal } from './Modal';
 import { useState } from 'react';
-import type { PersonDto, ProposalDto, Role, TagDto } from '@shared/types';
+import type { FormatDto, PersonDto, ProposalDto, Role, TagDto } from '@shared/types';
+import { DURATION_CHOICES, durationLabel } from '@shared/sessionLimits';
+import { fmtMin } from '../lib/format';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import type { ProposalWrite } from '../lib/api';
 import { SpeakerCombobox, type SpeakerChoice } from './SpeakerCombobox';
 import {
@@ -9,7 +12,9 @@ import {
   DangerButton,
   Field,
   FormError,
+  FormGrid,
   FormStack,
+  hintClass,
   PrimaryButton,
   SecondaryButton,
   TextArea,
@@ -24,6 +29,13 @@ export interface ProposalModalProps {
   /** `session.credit_others` for this role — see SessionModal. */
   canCreditOthers: boolean;
   tags: TagDto[];
+  /** Every format the event defines; the row is absent when there are none. */
+  formats: FormatDto[];
+  /** The event's days and hours, which bound what a pitch may ask for. */
+  days: string[];
+  dayLabels: Record<string, string>;
+  dayStartMin: number;
+  dayEndMin: number;
   saving: boolean;
   /** The event publishes to Nostr: say so above the form and offer the opt-out. */
   nostrEnabled?: boolean;
@@ -32,14 +44,24 @@ export interface ProposalModalProps {
   onDelete?: () => void;
 }
 
-/** Pitch a session with no room or time yet — mirrors SessionModal's
- *  select-or-new speaker pattern (SPEC §8). */
+/** How far apart the preferred starts on offer are. Coarser than the grid: it
+ *  is a wish the organiser reads, and the placing form takes the exact time. */
+const START_STEP = 30;
+
+/** Pitch a session with no room or slot yet — mirrors SessionModal's
+ *  select-or-new speaker pattern (SPEC §8). What a pitch says about format,
+ *  length and time is a wish; the organiser placing it sets the real slot. */
 export function ProposalModal({
   proposal,
   people,
   role,
   canCreditOthers,
   tags,
+  formats,
+  days,
+  dayLabels,
+  dayStartMin,
+  dayEndMin,
   saving,
   nostrEnabled = false,
   onCancel,
@@ -59,6 +81,25 @@ export function ProposalModal({
     return !isAdmin && mine ? [mine.id] : [];
   });
   const [tagIds, setTagIds] = useState<number[]>(proposal?.tagIds ?? []);
+  const [formatId, setFormatId] = useState<number | null>(proposal?.formatId ?? null);
+  const [durationMin, setDurationMin] = useState<number | null>(proposal?.durationMin ?? null);
+  // A day the event no longer runs on is dropped rather than sent back: the
+  // server would refuse it, and the pitcher could not see what was wrong.
+  const [preferredDay, setPreferredDay] = useState<string | null>(
+    proposal?.preferredDay != null && days.includes(proposal.preferredDay)
+      ? proposal.preferredDay
+      : null,
+  );
+  const [preferredStartMin, setPreferredStartMin] = useState<number | null>(
+    proposal?.preferredStartMin ?? null,
+  );
+  // The lists, each with the saved value in it even when it is off the list —
+  // a length set through the API, a start outside hours that have since moved.
+  const durations = withCurrent(DURATION_CHOICES, durationMin);
+  const starts = withCurrent(
+    range(Math.ceil(dayStartMin / START_STEP) * START_STEP, dayEndMin, START_STEP),
+    preferredStartMin,
+  );
   const [publishToNostr, setPublishToNostr] = useState(!(proposal?.nostrOptOut ?? false));
   const [error, setError] = useState<string | null>(null);
 
@@ -76,6 +117,10 @@ export function ProposalModal({
           ? { speakerId: speaker[0] }
           : { speakerName: speaker[0] }),
       tagIds,
+      formatId,
+      durationMin,
+      preferredDay,
+      preferredStartMin,
       ...(nostrEnabled ? { nostrOptOut: !publishToNostr } : {}),
     });
   };
@@ -83,7 +128,7 @@ export function ProposalModal({
   return (
     <Modal
       title={proposal ? 'Edit pitch' : 'Pitch a session'}
-      description="Pitches have no room or time. An organiser places the popular ones on the grid."
+      description="A pitch has no room or slot yet. Say what you would like, and an organiser places the popular ones on the grid."
       onClose={onCancel}
       onSubmit={save}
       footer={
@@ -112,6 +157,35 @@ export function ProposalModal({
               title="A pitch placed on the grid keeps this choice"
             />
           </div>
+        )}
+        {/* An event starts with no formats, and a missing row cannot be told
+            apart from a form that has no such field. The organiser, who can
+            add them, is told where; an attendee cannot, and is spared it —
+            the same rule as the session form. */}
+        {formats.length === 0 && isAdmin && (
+          <Field label="Format">
+            <p className={hintClass}>
+              This event defines none yet. Add them under Manage Event → Programme and they appear
+              here, at the top of this form.
+            </p>
+          </Field>
+        )}
+        {/* First, as in the session form, because it is what the thing is. */}
+        {formats.length > 0 && (
+          <Field label="Format">
+            <div className="flex flex-wrap gap-1.5">
+              {formats.map((f) => (
+                <Chip
+                  key={f.id}
+                  dot={f.color}
+                  active={formatId === f.id}
+                  onClick={() => setFormatId(formatId === f.id ? null : f.id)}
+                >
+                  {f.name}
+                </Chip>
+              ))}
+            </div>
+          </Field>
         )}
         <Field label="Title">
           <ControlShell>
@@ -164,7 +238,93 @@ export function ProposalModal({
             ))}
           </div>
         </Field>
+
+        {/* Wishes, each optional. Nothing here is checked against the grid —
+            a pitch books nothing — so no slot is ever shown as taken. */}
+        <FormGrid>
+          <Field label="Preferred day">
+            <Select
+              value={preferredDay ?? ANY}
+              onValueChange={(v) => v != null && setPreferredDay(v === ANY ? null : v)}
+            >
+              <SelectTrigger aria-label="Preferred day">
+                <SelectValue>
+                  {(v: string | null) => (v == null || v === ANY ? 'Any day' : (dayLabels[v] ?? v))}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY}>Any day</SelectItem>
+                {days.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {dayLabels[d] ?? d}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Preferred start">
+            <Select
+              value={preferredStartMin === null ? ANY : String(preferredStartMin)}
+              onValueChange={(v) => v != null && setPreferredStartMin(v === ANY ? null : Number(v))}
+            >
+              <SelectTrigger aria-label="Preferred start">
+                <SelectValue>
+                  {(v: string | null) => (v == null || v === ANY ? 'Any time' : fmtMin(Number(v)))}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY}>Any time</SelectItem>
+                {starts.map((m) => (
+                  <SelectItem key={m} value={String(m)}>
+                    {fmtMin(m)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label="Length">
+            <Select
+              value={durationMin === null ? ANY : String(durationMin)}
+              onValueChange={(v) => v != null && setDurationMin(v === ANY ? null : Number(v))}
+            >
+              <SelectTrigger aria-label="Preferred length">
+                <SelectValue>
+                  {(v: string | null) =>
+                    v == null || v === ANY ? 'No preference' : durationLabel(Number(v))
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ANY}>No preference</SelectItem>
+                {durations.map((d) => (
+                  <SelectItem key={d} value={String(d)}>
+                    {durationLabel(d)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </FormGrid>
+        <p className="-mt-2 text-xs text-stone-500 dark:text-stone-400">
+          Length, day and start are optional wishes. The organiser who places the pitch sets its
+          slot.
+        </p>
       </FormStack>
     </Modal>
   );
 }
+
+/** The "no preference" row of each picker: a select needs a value for it. */
+const ANY = 'any';
+
+const range = (from: number, to: number, step: number): number[] => {
+  const out: number[] = [];
+  for (let m = from; m < to; m += step) out.push(m);
+  return out;
+};
+
+/** `choices` with `current` slotted in where it sorts, when it is not there. */
+const withCurrent = (choices: readonly number[], current: number | null): number[] =>
+  current === null || choices.includes(current)
+    ? [...choices]
+    : [...choices, current].sort((a, b) => a - b);

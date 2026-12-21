@@ -196,6 +196,10 @@ erDiagram
     TEXT updated_at
     TEXT deleted_at "nullable"
     INTEGER nostr_optout "default 0"
+    INTEGER format_id FK "nullable"
+    INTEGER duration_min "nullable"
+    TEXT preferred_day "nullable"
+    INTEGER preferred_start_min "nullable"
   }
   roles {
     INTEGER identity_id PK, FK
@@ -312,6 +316,7 @@ erDiagram
   tags ||--o{ proposal_tags : tag_id
   identities ||--o{ proposals : created_by
   events ||--o{ proposals : event_id
+  session_formats |o--o{ proposals : format_id
   sessions |o--o{ proposals : placed_session_id
   people |o--o{ proposals : speaker_id
   events ||--o{ roles : event_id
@@ -445,7 +450,7 @@ erDiagram
 
 ### `proposals`
 
-- **References:** `created_by` → [`identities`](#identities).`id`, `event_id` → [`events`](#events).`id`, `placed_session_id` → [`sessions`](#sessions).`id`, `speaker_id` → [`people`](#people).`id`
+- **References:** `created_by` → [`identities`](#identities).`id`, `event_id` → [`events`](#events).`id`, `format_id` → [`session_formats`](#session_formats).`id`, `placed_session_id` → [`sessions`](#sessions).`id`, `speaker_id` → [`people`](#people).`id`
 - **Referenced by:** [`proposal_interest`](#proposal_interest).`proposal_id`, [`proposal_tags`](#proposal_tags).`proposal_id`
 - **Primary key:** `id`
 
@@ -464,7 +469,7 @@ erDiagram
 ### `session_formats`
 
 - **References:** `event_id` → [`events`](#events).`id`
-- **Referenced by:** [`sessions`](#sessions).`format_id`
+- **Referenced by:** [`proposals`](#proposals).`format_id`, [`sessions`](#sessions).`format_id`
 - **Primary key:** `id`
 - **Unique:** `event_id` + `name`
 

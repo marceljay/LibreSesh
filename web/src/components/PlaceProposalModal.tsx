@@ -57,10 +57,25 @@ export function PlaceProposalModal({
   onPlace,
 }: PlaceProposalModalProps) {
   const [roomId, setRoomId] = useState<number>(rooms[0]?.id ?? 0);
-  const [day, setDay] = useState(defaultDay);
-  const [start, setStart] = useState(fmtMin(Math.max(dayStartMin, 14 * 60)));
-  const [durMin, setDurMin] = useState(30);
-  const [customDur, setCustomDur] = useState(false);
+  // The pitch's wishes are where the form starts, never where it must end: a
+  // preferred slot was not checked against the grid when it was asked for, so
+  // it may well be taken, and the clash message below says so.
+  const [day, setDay] = useState(
+    proposal.preferredDay !== null && days.includes(proposal.preferredDay)
+      ? proposal.preferredDay
+      : defaultDay,
+  );
+  const [start, setStart] = useState(
+    fmtMin(
+      proposal.preferredStartMin !== null
+        ? Math.min(Math.max(proposal.preferredStartMin, dayStartMin), dayEndMin)
+        : Math.max(dayStartMin, 14 * 60),
+    ),
+  );
+  const [durMin, setDurMin] = useState(proposal.durationMin ?? 30);
+  const [customDur, setCustomDur] = useState(
+    () => !(DURATION_CHOICES as readonly number[]).includes(proposal.durationMin ?? 30),
+  );
   const [error, setError] = useState<string | null>(null);
 
   // Placing a pitch is refused on an overlap whoever does it — the route runs
@@ -90,7 +105,7 @@ export function PlaceProposalModal({
   return (
     <Modal
       title="Place on the grid"
-      description={`“${proposal.title}” becomes a session. Its tags and speaker carry over.`}
+      description={`“${proposal.title}” becomes a session. Its tags, speaker and format carry over.`}
       onClose={onCancel}
       onSubmit={place}
       footer={

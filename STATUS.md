@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -737,11 +737,6 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
     (migration 016), so this is no longer a free line — decide whether a
     format shows as a colour dot rather than a name, and what happens on a
     block that would carry both. Worth looking at a real grid first.
-  - **A placed pitch has no format.** `POST /proposals/:id/place` builds the
-    session without one (`routes/proposals.ts`), which is defensible — a pitch
-    never said what kind of thing it was — but it means the one path that
-    creates a session outside the form always creates a formatless one. Either
-    the pitch form gains the picker, or placing one asks.
 
   Two smaller notes from building it. The import document now has `format` at
   the top meaning "this is a LibreSesh document" **and** `format` on a session
