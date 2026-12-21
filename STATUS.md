@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -719,7 +719,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
 
 ## Medium Priority
 
-- **The format exists; three places still do not use it.** [LIB-107, LIB-108, LIB-109] Landed 2026-09-02
+- **The format exists; two places still do not use it.** [LIB-107, LIB-108] Landed 2026-09-02
   (migrations 014 and 015, `session_formats`): defined per event in Manage
   Event, picked at the top of the session form, shown on the session sheet,
   carried by clones, the export and the importer. It carries no length —
