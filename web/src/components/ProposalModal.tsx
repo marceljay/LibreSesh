@@ -14,6 +14,7 @@ import {
   FormError,
   FormGrid,
   FormStack,
+  hintClass,
   PrimaryButton,
   SecondaryButton,
   TextArea,
@@ -156,6 +157,18 @@ export function ProposalModal({
               title="A pitch placed on the grid keeps this choice"
             />
           </div>
+        )}
+        {/* An event starts with no formats, and a missing row cannot be told
+            apart from a form that has no such field. The organiser, who can
+            add them, is told where; an attendee cannot, and is spared it —
+            the same rule as the session form. */}
+        {formats.length === 0 && isAdmin && (
+          <Field label="Format">
+            <p className={hintClass}>
+              This event defines none yet. Add them under Manage Event → Programme and they appear
+              here, at the top of this form.
+            </p>
+          </Field>
         )}
         {/* First, as in the session form, because it is what the thing is. */}
         {formats.length > 0 && (
