@@ -142,7 +142,7 @@ export function HostPage() {
     <div className="mx-auto max-w-2xl px-4 py-10">
       <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Host tools</h1>
-      <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+      <p className="mb-5 text-sm text-muted-foreground">
         For whoever hosts this instance. An invite link lets one person create <strong>one</strong>{' '}
         event — by hand or by import — and then stops working. Send a link instead of the instance
         password: the password also opens the download of the whole database, and a link does not.
@@ -229,7 +229,7 @@ export function HostPage() {
           <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">
             Copy this link now — it is shown once
           </p>
-          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-1 text-xs text-muted-foreground">
             Only a fingerprint of it is stored, so it cannot be shown again. If it is lost, withdraw
             it below and make another. Anyone who has the link can use it, so send it privately.
           </p>
@@ -244,20 +244,20 @@ export function HostPage() {
 
       {invites !== null && (
         <div className="mt-6">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Invite links
           </h2>
           {invites.length === 0 ? (
-            <p className="text-sm text-stone-500 dark:text-stone-400">None yet.</p>
+            <p className="text-sm text-muted-foreground">None yet.</p>
           ) : (
             <ul className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white dark:divide-stone-700 dark:border-stone-700 dark:bg-stone-900">
               {invites.map((invite) => (
                 <li key={invite.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
-                      {invite.note ?? <span className="text-stone-400">No note</span>}
+                      {invite.note ?? <span className="text-muted-foreground">No note</span>}
                     </p>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                    <p className="text-xs text-muted-foreground">
                       {STATE_LABEL[invite.state]}
                       {invite.state === 'open' && ` · valid until ${day(invite.expiresAt)}`}
                       {invite.state === 'used' && invite.usedAt && ` on ${day(invite.usedAt)}`}
@@ -286,10 +286,10 @@ export function HostPage() {
       )}
       {invites !== null && events.length > 0 && (
         <div className="mt-8">
-          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Locked-out organisers
           </h2>
-          <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mb-3 text-xs text-muted-foreground">
             For an organiser who has forgotten the organiser password and is no longer signed in
             anywhere. Resetting generates a new organiser password for you to send them; they sign
             in with it and choose their own in Manage Event → Settings.
@@ -299,7 +299,7 @@ export function HostPage() {
               <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">
                 New organiser password for {newPassword.name} — shown once
               </p>
-              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              <p className="mt-1 text-xs text-muted-foreground">
                 It is stored hashed and cannot be shown again. Send it privately: whoever has it can
                 run the event.
               </p>
@@ -316,7 +316,7 @@ export function HostPage() {
               <li key={event.slug} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{event.name}</p>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-muted-foreground">
                     /e/{event.slug}
                     {event.archived && ' · archived'}
                   </p>

@@ -491,7 +491,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
         </Link>
         <Link
           to="/events"
-          className="text-xs font-medium text-stone-500 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-stone-100"
+          className="text-xs font-medium text-muted-foreground hover:text-stone-900 hover:underline dark:hover:text-stone-100"
         >
           All events
         </Link>
@@ -533,7 +533,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
             <p className="mb-1 mt-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
               Demo event
             </p>
-            <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+            <p className="mb-4 text-sm text-muted-foreground">
               Pick a name, then a role to look around. Nothing here is private.
             </p>
             {/* Above the roles, and not behind `!invite`. The buttons are
@@ -552,9 +552,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
                   disabled={busy || nameMissing}
                 >
                   <span className="text-sm font-semibold">{r.label}</span>
-                  <span className="text-xs font-normal text-stone-500 dark:text-stone-400">
-                    {r.blurb}
-                  </span>
+                  <span className="text-xs font-normal text-muted-foreground">{r.blurb}</span>
                 </SecondaryButton>
               ))}
             </div>
@@ -578,11 +576,11 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
           <InlineForm onSubmit={() => void submit()}>
             {invite ? (
               <>
-                <div className="mb-1 mt-3 flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+                <div className="mb-1 mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                   <span>Invited as</span>
                   <RoleBadge role={invite.role ?? 'user'} />
                 </div>
-                <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+                <p className="mb-4 text-sm text-muted-foreground">
                   The code you scanned carries this event's password. Pick the name you'll appear
                   under and you're in.
                 </p>
@@ -631,7 +629,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
                     step is what says it, and a line that only repeats what the
                     screen already did is a line to read for nothing. */}
                 {!nameAsked && (
-                  <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+                  <p className="mb-5 text-sm text-muted-foreground">
                     This schedule needs the event password.
                   </p>
                 )}
@@ -773,7 +771,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
               <button
                 type="button"
                 onClick={() => openLink('device')}
-                className="inline-flex items-center gap-1.5 text-xs text-stone-500 underline hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline hover:text-stone-700 dark:hover:text-stone-200"
               >
                 <DevicesIcon className="h-3.5 w-3.5" />
                 I’m already here on another device

@@ -181,13 +181,13 @@ export function AdminPermissions({
         <table className="w-full min-w-[28rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-stone-200 dark:border-stone-700">
-              <th className="py-2 pe-3 text-start text-xs font-semibold text-stone-500 dark:text-stone-400">
+              <th className="py-2 pe-3 text-start text-xs font-semibold text-muted-foreground">
                 Capability
               </th>
               {ROLES.map((role) => (
                 <th
                   key={role}
-                  className="w-20 py-2 text-center text-xs font-semibold capitalize text-stone-500 dark:text-stone-400"
+                  className="w-20 py-2 text-center text-xs font-semibold capitalize text-muted-foreground"
                 >
                   {heading(role)}
                 </th>

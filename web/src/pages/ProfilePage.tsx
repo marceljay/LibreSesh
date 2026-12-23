@@ -293,7 +293,7 @@ export function ProfilePage() {
         {isAdmin && from === undefined && (
           <Link
             to={`/e/${slug}/admin?tab=people`}
-            className="text-xs text-stone-500 dark:text-stone-400 underline"
+            className="text-xs text-muted-foreground underline"
           >
             Manage → People
           </Link>
@@ -349,7 +349,7 @@ export function ProfilePage() {
                   is credited to, and under it the username the room actually
                   calls them. The profile's row id used to sit here; it is in
                   the address bar and nowhere else does anyone need it. */}
-              <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {person.username === null ? 'Nobody holds this profile yet' : `@${person.username}`}
               </p>
               {/* What this person is here, for organisers only — the same
@@ -591,7 +591,7 @@ export function ProfilePage() {
                         type="button"
                         onClick={() => setDraftLinks((ls) => ls.filter((_, idx) => idx !== i))}
                         aria-label={`Remove link ${i + 1}`}
-                        className="shrink-0 rounded-lg px-2 text-stone-400 dark:text-stone-500 hover:text-red-600 dark:hover:text-red-400"
+                        className="shrink-0 rounded-lg px-2 text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                       >
                         ✕
                       </button>
@@ -633,7 +633,7 @@ export function ProfilePage() {
 
         <h2 className="mb-2 mt-6 text-sm font-semibold">Sessions</h2>
         {sessions.length === 0 ? (
-          <p className="text-sm text-stone-400 dark:text-stone-500">
+          <p className="text-sm text-muted-foreground">
             {person.isMine
               ? 'You are not hosting anything yet.'
               : `${person.name} is not hosting anything yet.`}
@@ -650,7 +650,7 @@ export function ProfilePage() {
                     to={`/e/${slug}/s/${session.id}`}
                     className="block rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2 shadow-xs hover:shadow-sm"
                   >
-                    <div className="text-xs text-stone-500 dark:text-stone-400">
+                    <div className="text-xs text-muted-foreground">
                       {label.top} {label.sub} · {fmtMin(startMin)}–{fmtMin(endMin)} ·{' '}
                       {room?.name ?? 'unknown room'}
                     </div>
@@ -754,13 +754,13 @@ function ProfileField({
       ) : filled ? (
         <>
           {children}
-          {hint && <p className="mt-1 text-xs text-stone-400 dark:text-stone-500">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
         </>
       ) : (
         /* The empty state is the field, not a gap where one would be: what is
            missing, named, with the button that fills it on the same line. */
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-stone-400 dark:text-stone-500">{emptyText}</p>
+          <p className="text-sm text-muted-foreground">{emptyText}</p>
           {canEdit && (
             <SecondaryButton className="py-1" onClick={onEdit}>
               {addLabel}
@@ -820,7 +820,7 @@ function FieldForm({
       }}
     >
       {children}
-      {hint && <p className="mt-1 text-xs text-stone-400 dark:text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       {error && <FormError className="mt-2">{error}</FormError>}
       <div className="mt-2 flex gap-2">
         <PrimaryButton type="submit" className="py-1.5" disabled={busy}>
@@ -896,7 +896,7 @@ function SpeakerAccess({
   return (
     <div className="mt-4 border-t border-stone-100 pt-3 dark:border-stone-800">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
           <SpeakerIcon className="h-3.5 w-3.5" />
           Speaker access
         </span>
@@ -934,7 +934,7 @@ function SpeakerAccess({
       {phrase ? (
         <SpeakerHandout slug={slug} personName={person.name} phrase={phrase} />
       ) : (
-        <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           {state === 'none'
             ? `No phrase exists for ${person.name}. Generate one and they can type it at the login page to become this profile, with the speaker role.`
             : state === 'pending'
@@ -984,7 +984,7 @@ function SpeakerHandout({
       <div className="mt-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-center font-mono text-sm font-semibold dark:border-stone-700 dark:bg-stone-800">
         {phrase}
       </div>
-      <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+      <p className="mt-1.5 text-xs text-muted-foreground">
         Shown once — give it to {personName}. Typing it under “I have a speaker code” at the event
         login page signs them in as this profile with the speaker role, from any device, until you
         revoke it.
@@ -997,7 +997,7 @@ function SpeakerHandout({
           className="shrink-0 border border-stone-200 dark:border-stone-700"
         />
         <div className="min-w-[12rem] flex-1">
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-muted-foreground">
             Or send the link. Opening it signs that device in as {personName} with nothing to type;
             it works on as many devices as they open it on. Whoever holds it is them, so send it to
             them and nobody else.

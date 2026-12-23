@@ -157,10 +157,10 @@ export function AdminBreaks({
                 className="flex items-center gap-3 rounded-lg bg-stone-50 px-3 py-2 dark:bg-stone-800"
               >
                 <p className="min-w-0 flex-1 truncate text-sm font-medium">{item.label}</p>
-                <span className="shrink-0 text-xs tabular-nums text-stone-500 dark:text-stone-400">
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                   {fmtMin(item.startMin)}–{fmtMin(item.endMin)}
                 </span>
-                <span className="shrink-0 text-xs text-stone-500 dark:text-stone-400">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {item.date === null ? 'every day' : dayName(item.date)}
                 </span>
                 <SecondaryButton className="shrink-0 px-3 py-1.5" onClick={() => setEditing(item)}>
@@ -170,7 +170,7 @@ export function AdminBreaks({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-stone-400 dark:text-stone-500">
+          <p className="text-sm text-muted-foreground">
             No breaks. Add “Lunch, 12:00–14:00, every day” and it appears on every day of the
             schedule.
           </p>

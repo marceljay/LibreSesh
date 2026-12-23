@@ -131,9 +131,7 @@ export function MentionTextArea({
                 >
                   <span className="font-medium text-stone-900 dark:text-stone-100">@{name}</span>
                   {person && person.name !== name && (
-                    <span className="truncate text-xs text-stone-500 dark:text-stone-400">
-                      {person.name}
-                    </span>
+                    <span className="truncate text-xs text-muted-foreground">{person.name}</span>
                   )}
                 </button>
               </li>

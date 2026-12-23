@@ -85,7 +85,7 @@ function Card({ slot }: { slot: Slot }) {
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{slot.title}</div>
-          <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+          <div className="mt-0.5 truncate text-xs text-muted-foreground">
             {slot.when} · {slot.where}
             {slot.who && ` · ${slot.who}`}
           </div>
@@ -97,7 +97,7 @@ function Card({ slot }: { slot: Slot }) {
         )}
         <span
           className={`shrink-0 text-base leading-none ${
-            slot.live ? 'text-amber-500 dark:text-amber-400' : 'text-stone-300 dark:text-stone-600'
+            slot.live ? 'text-amber-500 dark:text-amber-400' : 'text-muted-foreground'
           }`}
         >
           {slot.live ? '★' : '☆'}
@@ -151,10 +151,10 @@ function WindowFrame({ children }: { children: React.ReactNode }) {
           <span className="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-stone-600" />
           <span className="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-stone-600" />
         </span>
-        <span className="min-w-0 flex-1 truncate rounded-md bg-white px-2.5 py-1 text-center text-xs text-stone-500 dark:bg-stone-900 dark:text-stone-400">
+        <span className="min-w-0 flex-1 truncate rounded-md bg-white px-2.5 py-1 text-center text-xs text-muted-foreground dark:bg-stone-900">
           example.libresesh.org/e/longconf-2026
         </span>
-        <span className="shrink-0 rounded-full border border-stone-300 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-stone-500 dark:border-stone-600 dark:text-stone-400">
+        <span className="shrink-0 rounded-full border border-stone-300 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground dark:border-stone-600">
           Example
         </span>
       </div>
@@ -176,7 +176,7 @@ export function BoardPreview() {
           {/* The chrome of a real day: the event, and how far through it you are. */}
           <div className="mb-4 flex items-center gap-2 border-b border-stone-200 pb-3 text-xs dark:border-stone-700">
             <span className="font-semibold">LongConf 2026</span>
-            <span className="text-stone-500 dark:text-stone-400">· schedule is live</span>
+            <span className="text-muted-foreground">· schedule is live</span>
             <span className="ms-auto rounded-sm bg-highlight px-1.5 py-0.5 font-bold text-stone-900">
               Now 14:12
             </span>
@@ -184,9 +184,7 @@ export function BoardPreview() {
 
           {GROUPS.map((group) => (
             <div key={group.time} className="mb-4 last:mb-0">
-              <div className="mb-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400">
-                {group.time}
-              </div>
+              <div className="mb-1.5 text-xs font-semibold text-muted-foreground">{group.time}</div>
               <div className="space-y-2">
                 {group.slots.map((slot) => (
                   <Card key={slot.title} slot={slot} />
@@ -197,7 +195,7 @@ export function BoardPreview() {
         </div>
       </WindowFrame>
 
-      <figcaption className="text-xs leading-5 text-stone-500 dark:text-stone-400">
+      <figcaption className="text-xs leading-5 text-muted-foreground">
         A live board, pictured — open slots marked for anyone to claim.
       </figcaption>
     </figure>

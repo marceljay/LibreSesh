@@ -51,7 +51,7 @@ export function DeviceLinkModal({ onClose }: { onClose: () => void }) {
           <div className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-5 text-center font-mono text-lg font-semibold tracking-wide dark:border-stone-700 dark:bg-stone-800">
             {code.phrase}
           </div>
-          <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-2 text-xs text-muted-foreground">
             Works once and expires in 10 minutes. Anyone who types it becomes you, so don’t post it
             anywhere public.
           </p>
