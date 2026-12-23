@@ -1,5 +1,14 @@
 import { pluralForm, type PluralForms } from '../lib/plural';
-import { useEffect, useId, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type {
   ContributionDto,
@@ -142,6 +151,33 @@ export function SessionDetail({
   // expanded for the next session opened.
   useEffect(() => setExpandedKinds({}), [session.id]);
 
+  // A contribution just posted is appended at the end of its kind's list,
+  // which on the full page can be several screens below the composer. Without
+  // this the toast says it was added and the entry itself is nowhere in sight.
+  // `awaited` holds what was sent and the ids that existed before it, so the
+  // new row is recognised whether it arrives before or after `onAdd` resolves.
+  const awaited = useRef<{ kind: ContributionKind; body: string; known: Set<number> } | null>(null);
+  const [justPosted, setJustPosted] = useState<number | null>(null);
+  useEffect(() => {
+    const sent = awaited.current;
+    if (!sent || !contributions) return;
+    const added = contributions.find(
+      (c) => !sent.known.has(c.id) && c.kind === sent.kind && c.body === sent.body,
+    );
+    if (!added) return;
+    awaited.current = null;
+    setJustPosted(added.id);
+  }, [contributions]);
+  useEffect(() => {
+    if (justPosted === null) return;
+    const timer = setTimeout(() => setJustPosted(null), 2000);
+    return () => clearTimeout(timer);
+  }, [justPosted]);
+  // Stable, so React calls it once when the row gains it, not on every render.
+  const showPosted = useCallback((el: HTMLLIElement | null) => {
+    el?.scrollIntoView({ block: 'center' });
+  }, []);
+
   const page = layout === 'page';
   const discussionId = useId();
   // One level under "Discussion", which is an h2 on the page and an h3 in
@@ -187,10 +223,18 @@ export function SessionDetail({
   const submit = async () => {
     if (!body.trim() || posting) return;
     setPosting(true);
+    awaited.current = {
+      kind,
+      body: body.trim(),
+      known: new Set((contributions ?? []).map((c) => c.id)),
+    };
     try {
       await onAdd(kind, body.trim(), kind === 'link' ? url.trim() : undefined);
       setBody('');
       setUrl('');
+    } catch (err) {
+      awaited.current = null;
+      throw err;
     } finally {
       setPosting(false);
     }
@@ -473,9 +517,10 @@ export function SessionDetail({
                 {shown.map((c) => (
                   <li
                     key={c.id}
-                    className={`group rounded-lg px-3 py-2 text-sm ${
+                    ref={c.id === justPosted ? showPosted : undefined}
+                    className={`group rounded-lg px-3 py-2 text-sm transition-shadow ${
                       c.hidden ? 'bg-red-50 dark:bg-red-950/40' : 'bg-stone-50 dark:bg-stone-800'
-                    }`}
+                    } ${c.id === justPosted ? 'ring-2 ring-stone-900 dark:ring-stone-100' : ''}`}
                   >
                     {c.kind === 'link' && c.url ? (
                       <a
