@@ -133,7 +133,7 @@ export function ListView({
           row.kind === 'break' ? (
             <div
               key={`break-${row.item.id}`}
-              className="mb-4 rounded-xl border border-dashed border-stone-200 bg-stone-100/70 px-3 py-2 text-xs font-semibold text-stone-500 dark:border-stone-700 dark:bg-stone-800/50 dark:text-stone-400"
+              className="mb-4 rounded-xl border border-dashed border-stone-200 bg-stone-100/70 px-3 py-2 text-xs font-semibold text-muted-foreground dark:border-stone-700 dark:bg-stone-800/50"
             >
               {row.item.label}
               <span className="ms-1.5 font-normal">
@@ -142,7 +142,7 @@ export function ListView({
             </div>
           ) : (
             <div key={row.group.start} className="mb-4">
-              <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
+              <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                 {fmtMin(row.group.start)}
                 {/* The day, on the first time of the list rather than in a
                     heading of its own: this row is already here, so saying it
@@ -151,9 +151,7 @@ export function ListView({
                     named the day — a screenshot of a list said nothing either.
                     The grid says it the same way, beside its first hour. */}
                 {rowIndex === firstGroupIndex && (
-                  <span className="font-normal text-stone-400 dark:text-stone-500">
-                    {dayFullLabel(day)}
-                  </span>
+                  <span className="font-normal text-muted-foreground">{dayFullLabel(day)}</span>
                 )}
               </div>
               <div className="space-y-2">
@@ -195,7 +193,7 @@ export function ListView({
                       <div className="flex items-start gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-semibold">{session.title}</div>
-                          <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+                          <div className="mt-0.5 truncate text-xs text-muted-foreground">
                             {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? '—'}
                             {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
                           </div>
@@ -241,7 +239,7 @@ export function ListView({
                         down here, two stars saying two halves of one fact. */}
                         <span className="ms-auto flex items-center gap-2 text-xs">
                           {count > 0 && (
-                            <span className="text-stone-400 dark:text-stone-500">
+                            <span className="text-muted-foreground">
                               {plural(count, { one: 'contribution', other: 'contributions' })}
                             </span>
                           )}

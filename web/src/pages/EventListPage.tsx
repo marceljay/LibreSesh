@@ -27,12 +27,12 @@ function EventCard({ event }: { event: EventSummary }) {
     >
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold">{event.name}</div>
-        <div className="text-xs text-stone-500 dark:text-stone-400">
+        <div className="text-xs text-muted-foreground">
           {fmtRange(event.startDate, event.endDate)}
           {event.archived && ' · archived'}
         </div>
       </div>
-      <span className="text-xs font-medium text-stone-400 dark:text-stone-500">Enter →</span>
+      <span className="text-xs font-medium text-muted-foreground">Enter →</span>
     </Link>
   );
 }
@@ -49,9 +49,8 @@ function EventCards({ events }: { events: EventSummary[] }) {
   );
 }
 
-const headingClass =
-  'mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400';
-const noteClass = 'mb-3 max-w-[70ch] text-xs leading-5 text-stone-500 dark:text-stone-400';
+const headingClass = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground';
+const noteClass = 'mb-3 max-w-[70ch] text-xs leading-5 text-muted-foreground';
 
 export function EventListPage() {
   const [events, setEvents] = useState<EventSummary[] | null>(null);
@@ -205,7 +204,7 @@ export function EventListPage() {
           on the landing page, where it defined a password almost every visitor
           will never meet — a question they had not asked. It belongs where the
           two buttons are, which is also where whoever deployed this box goes. */}
-      <p className="mt-6 max-w-[70ch] text-xs leading-5 text-stone-400 dark:text-stone-500">
+      <p className="mt-6 max-w-[70ch] text-xs leading-5 text-muted-foreground">
         {/* The demo events are the exception, and they are now named on this
             page — so the flat claim above them had to stop being flat. */}
         {demo.length > 0 ? 'Apart from the demo events, every' : 'Every'} event is

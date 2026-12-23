@@ -145,7 +145,7 @@ function RoomRow({
 
         <div className="min-w-32 flex-1">
           <p className="truncate text-sm font-medium">{room.name}</p>
-          <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+          <p className="truncate text-xs text-muted-foreground">
             {room.openBooking && (
               <span className="font-medium text-stone-600 dark:text-stone-300">
                 Attendees may book this room ·{' '}
@@ -297,9 +297,7 @@ export function AdminRooms({
             onDelete={onDelete}
           />
         ))}
-        {rooms.length === 0 && (
-          <li className="text-sm text-stone-400 dark:text-stone-500">No rooms yet.</li>
-        )}
+        {rooms.length === 0 && <li className="text-sm text-muted-foreground">No rooms yet.</li>}
       </ul>
 
       {/* One line on a desktop, wrapping on a phone. `items-end` is doing the

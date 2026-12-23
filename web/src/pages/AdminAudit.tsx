@@ -115,7 +115,7 @@ function Who({ slug, entry }: { slug: string; entry: AuditEntryDto }) {
       {entry.actorUid !== null && (
         <span
           title="Identity — the same at every event on this instance"
-          className="font-mono text-xs text-stone-400 dark:text-stone-500"
+          className="font-mono text-xs text-muted-foreground"
         >
           ({uid(entry.actorUid)})
         </span>
@@ -129,7 +129,7 @@ function When({ at }: { at: string }) {
     <time
       dateTime={at}
       title={new Date(at).toLocaleString()}
-      className="ms-auto shrink-0 text-xs text-stone-400 dark:text-stone-500"
+      className="ms-auto shrink-0 text-xs text-muted-foreground"
     >
       {relativeTime(at)}
     </time>
@@ -145,9 +145,7 @@ function What({ slug, entry }: { slug: string; entry: AuditEntryDto }) {
   const label = entry.entityLabel ? `“${entry.entityLabel}”` : null;
   const id =
     entry.entityId !== null ? (
-      <span className="font-mono text-xs text-stone-400 dark:text-stone-500">
-        ({rowId(entry.entityId)})
-      </span>
+      <span className="font-mono text-xs text-muted-foreground">({rowId(entry.entityId)})</span>
     ) : null;
   if (!href) {
     return (
@@ -181,7 +179,7 @@ function What({ slug, entry }: { slug: string; entry: AuditEntryDto }) {
 function Changes({ entity, entry }: { entity: string; entry: AuditEntryDto }) {
   if (entry.changes.length === 0) return null;
   return (
-    <ul className="mt-1 basis-full space-y-0.5 border-s border-stone-200 ps-3 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
+    <ul className="mt-1 basis-full space-y-0.5 border-s border-stone-200 ps-3 text-xs text-muted-foreground dark:border-stone-700">
       {entry.changes.map((change) => {
         const text = describeChange(entity, change);
         return (
@@ -231,7 +229,7 @@ function Entry({ slug, entry }: { slug: string; entry: AuditItemDto }) {
       <li className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-b border-stone-100 py-2 text-sm last:border-0 dark:border-stone-800">
         <Who slug={slug} entry={entry} />
         <span className={tone}>{action}</span>
-        <span className="text-stone-500 dark:text-stone-400">{pluralForm(1, forms)}</span>
+        <span className="text-muted-foreground">{pluralForm(1, forms)}</span>
         <What slug={slug} entry={entry} />
         <When at={entry.at} />
         <Changes entity={entry.entity} entry={entry} />
@@ -246,7 +244,7 @@ function Entry({ slug, entry }: { slug: string; entry: AuditItemDto }) {
         <span className={tone}>{action}</span>
         {/* The count, and the title they share — a repeat is the same session
             on several days, so one name covers the batch. */}
-        <span className="text-stone-500 dark:text-stone-400">{plural(members.length, forms)}</span>
+        <span className="text-muted-foreground">{plural(members.length, forms)}</span>
         {entry.entityLabel && (
           <span className="min-w-0 truncate font-medium">“{entry.entityLabel}”</span>
         )}
@@ -254,7 +252,7 @@ function Entry({ slug, entry }: { slug: string; entry: AuditItemDto }) {
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="rounded-sm text-xs font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+          className="rounded-sm text-xs font-medium text-muted-foreground underline hover:text-stone-800 dark:hover:text-stone-200"
         >
           {open ? 'Hide' : `Show all ${members.length}`}
         </button>
@@ -265,7 +263,7 @@ function Entry({ slug, entry }: { slug: string; entry: AuditItemDto }) {
           {members.map((member) => (
             <li
               key={member.id}
-              className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-stone-500 dark:text-stone-400"
+              className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground"
             >
               <span>{pluralForm(1, forms)}</span>
               <What slug={slug} entry={member} />
@@ -368,7 +366,7 @@ export function AdminAudit({ slug, auditKeep }: { slug: string; auditKeep: numbe
             ))}
           </ul>
           {shown.length === 0 && (
-            <p className="py-2 text-sm text-stone-500 dark:text-stone-400">
+            <p className="py-2 text-sm text-muted-foreground">
               Nothing loaded so far matches. Load older entries to search further back.
             </p>
           )}
@@ -378,7 +376,7 @@ export function AdminAudit({ slug, auditKeep }: { slug: string; auditKeep: numbe
                 {busy ? 'Loading…' : 'Load older entries'}
               </SecondaryButton>
             )}
-            <p className="text-xs text-stone-400 dark:text-stone-500">
+            <p className="text-xs text-muted-foreground">
               {plural(entries.length, LINES)} loaded
               {needle !== '' && `, ${shown.length} matching`}
               {cursor === null ? ' — that is the whole log.' : '. The filter searches these only.'}

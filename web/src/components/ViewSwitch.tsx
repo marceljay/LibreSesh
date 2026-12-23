@@ -116,7 +116,7 @@ export function ViewSwitch({
                 className={item}
               >
                 <span className="text-xs font-semibold">{a === 'room' ? 'Rooms' : 'Tracks'}</span>
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="text-[11px] text-muted-foreground">
                   {a === 'room'
                     ? 'A column per room, side by side.'
                     : 'A column per track; each block says which room it is in.'}

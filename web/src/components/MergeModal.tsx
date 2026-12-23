@@ -110,9 +110,7 @@ export function MergeModal({
         onClose={onClose}
         footer={<SecondaryButton onClick={onClose}>Close</SecondaryButton>}
       >
-        <p className="text-sm text-stone-400 dark:text-stone-500">
-          There is nobody else here to merge.
-        </p>
+        <p className="text-sm text-muted-foreground">There is nobody else here to merge.</p>
       </Modal>
     );
   }
@@ -164,14 +162,14 @@ export function MergeModal({
           {survivor.username !== null && (
             <>
               {' '}
-              <span className="text-stone-500 dark:text-stone-400">
+              <span className="text-muted-foreground">
                 @{survivor.username}
                 {survivor.holderUid != null && ` · ${survivor.holderUid.toUpperCase()}`}
               </span>
             </>
           )}
           {survivor.username === null && (
-            <span className="text-stone-500 dark:text-stone-400"> (nobody holds it yet)</span>
+            <span className="text-muted-foreground"> (nobody holds it yet)</span>
           )}
           . You will see what it does before anything happens.
         </>
@@ -190,7 +188,7 @@ export function MergeModal({
     >
       {suggestions.length > 0 && !searching && (
         <>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Likely the same person
           </h3>
           <ul role="radiogroup" aria-label="Likely duplicates" className="mb-4">
@@ -200,7 +198,7 @@ export function MergeModal({
       )}
 
       <div className="relative mb-2">
-        <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
+        <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         {/* eslint-disable-next-line no-restricted-syntax -- compact search box; folds into a ControlShell adornment in a later phase */}
         <input
           type="search"
@@ -212,7 +210,7 @@ export function MergeModal({
         />
       </div>
 
-      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+      <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {searching ? 'Matches' : 'Everyone else'}
       </h3>
       <ul
@@ -222,9 +220,7 @@ export function MergeModal({
       >
         {matches.map((person) => row(person))}
         {matches.length === 0 && (
-          <li className="px-2 py-2 text-sm text-stone-400 dark:text-stone-500">
-            Nobody matches that.
-          </li>
+          <li className="px-2 py-2 text-sm text-muted-foreground">Nobody matches that.</li>
         )}
       </ul>
     </Modal>
@@ -245,25 +241,23 @@ function PersonCard({
   const sessions = person.sessionCount ?? 0;
   return (
     <div className="rounded-xl border border-stone-200 p-3 dark:border-stone-700">
-      <p className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {caption}
       </p>
       <p className="mt-1 truncate text-sm font-semibold">{person.name}</p>
-      <p className="text-xs text-stone-500 dark:text-stone-400">
+      <p className="text-xs text-muted-foreground">
         {person.username === null ? 'No username — nobody holds this' : `@${person.username}`}
       </p>
       {person.holderUid != null && (
-        <p className="font-mono text-xs text-stone-400 dark:text-stone-500">
-          {uid(person.holderUid)}
-        </p>
+        <p className="font-mono text-xs text-muted-foreground">{uid(person.holderUid)}</p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <PersonStatusBadge person={person} userLabel={userLabel} />
-        <span className="text-xs text-stone-500 dark:text-stone-400">
+        <span className="text-xs text-muted-foreground">
           {plural(sessions, { one: 'session', other: 'sessions', zero: 'no sessions' })}
         </span>
         {person.lastSeenAt != null && (
-          <span className="text-xs text-stone-400 dark:text-stone-500">
+          <span className="text-xs text-muted-foreground">
             seen {relativeTime(person.lastSeenAt)}
           </span>
         )}

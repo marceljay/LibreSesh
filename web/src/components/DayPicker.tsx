@@ -118,7 +118,7 @@ export function DayPicker({
                     It survives as the thing that tells you where you are in a
                     fortnight — which is all the rail was ever for. */}
                 {weeks.length > 1 && (
-                  <div className="flex items-baseline gap-2 px-2.5 pb-1 pt-2 text-[11px] font-semibold text-stone-500 dark:text-stone-400">
+                  <div className="flex items-baseline gap-2 px-2.5 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground">
                     <span>Week {i + 1}</span>
                     <span className="font-normal">
                       {dayRangeLabel(week[0] as string, week[week.length - 1] as string)}
@@ -145,7 +145,7 @@ export function DayPicker({
                     >
                       <span className="w-16 shrink-0 font-medium">{each.top}</span>
                       <span
-                        className={`grow ${d === day ? 'opacity-70' : 'text-stone-500 dark:text-stone-400'}`}
+                        className={`grow ${d === day ? 'opacity-70' : 'text-muted-foreground'}`}
                       >
                         {each.sub}
                       </span>
@@ -155,7 +155,7 @@ export function DayPicker({
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-highlight" />
                       )}
                       <span
-                        className={`w-5 shrink-0 text-end ${d === day ? 'opacity-70' : 'text-stone-400 dark:text-stone-500'}`}
+                        className={`w-5 shrink-0 text-end ${d === day ? 'opacity-70' : 'text-muted-foreground'}`}
                       >
                         {count}
                       </span>

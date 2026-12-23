@@ -37,7 +37,7 @@ export function FieldInfo({
         type="button"
         aria-label={label}
         aria-expanded={open}
-        className="-m-1 rounded-full p-1 text-stone-500 hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500 dark:text-stone-400 dark:hover:text-stone-100"
+        className="-m-1 rounded-full p-1 text-muted-foreground hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500 dark:hover:text-stone-100"
         {...getReferenceProps({ onClick: () => setOpen((v) => !v) })}
       >
         <InfoIcon className="h-3.5 w-3.5" />

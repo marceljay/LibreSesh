@@ -158,17 +158,13 @@ export function SpeakerCombobox({
             className="flex shrink-0 items-center gap-1 rounded-full bg-stone-100 py-1 ps-2.5 pe-1 text-xs font-medium dark:bg-stone-800"
           >
             {nameOf(choice)}
-            {typeof choice === 'string' && (
-              <span className="text-stone-400 dark:text-stone-500">· new</span>
-            )}
-            {personOf(choice)?.isMine && (
-              <span className="text-stone-400 dark:text-stone-500">· you</span>
-            )}
+            {typeof choice === 'string' && <span className="text-muted-foreground">· new</span>}
+            {personOf(choice)?.isMine && <span className="text-muted-foreground">· you</span>}
             <button
               type="button"
               aria-label={`Remove ${nameOf(choice)}`}
               onClick={() => onChange(value.filter((_, j) => j !== i))}
-              className="grid h-4 w-4 place-items-center rounded-full text-stone-400 hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-stone-700 dark:hover:text-stone-200"
+              className="grid h-4 w-4 place-items-center rounded-full text-muted-foreground hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-stone-700 dark:hover:text-stone-200"
             >
               <span aria-hidden="true">×</span>
             </button>
@@ -222,14 +218,12 @@ export function SpeakerCombobox({
               >
                 <span className="truncate">{person.name}</span>
                 {person.username !== null && person.username !== person.name && (
-                  <span className="shrink-0 font-normal text-stone-400 dark:text-stone-500">
+                  <span className="shrink-0 font-normal text-muted-foreground">
                     @{person.username}
                   </span>
                 )}
                 {person.isMine && (
-                  <span className="shrink-0 font-normal text-stone-400 dark:text-stone-500">
-                    · you
-                  </span>
+                  <span className="shrink-0 font-normal text-muted-foreground">· you</span>
                 )}
               </button>
             </li>
