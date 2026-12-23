@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { EventInviteDto, EventInviteState } from '@shared/types';
+import type { EventInviteDto, EventInviteState, EventSummary } from '@shared/types';
 import { api } from '../lib/api';
 import { errorText } from '../lib/errorText';
 import { inviteHash } from '../lib/useEventInvite';
@@ -70,7 +70,32 @@ export function HostPage() {
     }
   };
 
-  const unlock = () => guarded(async () => setInvites(await api.listEventInvites(instanceKey)));
+  /** Every event on the instance, for the password reset below. */
+  const [events, setEvents] = useState<EventSummary[]>([]);
+  /** A password just generated for a locked-out event. Shown once, like the
+   *  link: it is hashed on the way in and cannot be read back. */
+  const [newPassword, setNewPassword] = useState<{ name: string; password: string } | null>(null);
+
+  const unlock = () =>
+    guarded(async () => {
+      // Invites first: it is the call that proves the password.
+      setInvites(await api.listEventInvites(instanceKey));
+      setEvents(await api.listEvents());
+    });
+
+  const resetPassword = async (event: EventSummary) => {
+    const yes = await confirm({
+      title: `Reset the organiser password of ${event.name}?`,
+      body: 'The current organiser password stops working straight away and a new one is generated for you to pass on. Organisers who are already signed in stay signed in, the other two passwords do not change, and the event’s log records that the host did this.',
+      confirmLabel: 'Reset password',
+      danger: true,
+    });
+    if (!yes) return;
+    await guarded(async () => {
+      const made = await api.resetOrganiserPassword(instanceKey, event.slug);
+      setNewPassword({ name: made.name, password: made.adminPassword });
+    });
+  };
 
   const create = () =>
     guarded(async () => {
@@ -104,21 +129,19 @@ export function HostPage() {
     });
   };
 
-  const copy = async (url: string) => {
+  const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(url);
-      toast.show('Link copied');
+      await navigator.clipboard.writeText(text);
+      toast.show('Copied');
     } catch {
-      toast.show('Could not copy — select the link and copy it by hand');
+      toast.show('Could not copy — select the text and copy it by hand');
     }
   };
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <BackLink to="/events">Back to all events</BackLink>
-      <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">
-        Invite someone to create an event
-      </h1>
+      <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Host tools</h1>
       <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
         For whoever hosts this instance. An invite link lets one person create <strong>one</strong>{' '}
         event — by hand or by import — and then stops working. Send a link instead of the instance
@@ -259,6 +282,51 @@ export function HostPage() {
               ))}
             </ul>
           )}
+        </div>
+      )}
+      {invites !== null && events.length > 0 && (
+        <div className="mt-8">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+            Locked-out organisers
+          </h2>
+          <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
+            For an organiser who has forgotten the organiser password and is no longer signed in
+            anywhere. Resetting generates a new organiser password for you to send them; they sign
+            in with it and choose their own in Manage Event → Settings.
+          </p>
+          {newPassword && (
+            <div className="mb-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-stone-700 dark:bg-stone-900">
+              <p className="text-xs font-semibold text-stone-700 dark:text-stone-200">
+                New organiser password for {newPassword.name} — shown once
+              </p>
+              <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                It is stored hashed and cannot be shown again. Send it privately: whoever has it can
+                run the event.
+              </p>
+              <p className="mt-3 select-all break-all rounded-lg bg-stone-50 p-3 font-mono text-sm dark:bg-stone-950">
+                {newPassword.password}
+              </p>
+              <SecondaryButton className="mt-3" onClick={() => void copy(newPassword.password)}>
+                Copy password
+              </SecondaryButton>
+            </div>
+          )}
+          <ul className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white dark:divide-stone-700 dark:border-stone-700 dark:bg-stone-900">
+            {events.map((event) => (
+              <li key={event.slug} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{event.name}</p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    /e/{event.slug}
+                    {event.archived && ' · archived'}
+                  </p>
+                </div>
+                <DangerButton onClick={() => void resetPassword(event)} disabled={busy}>
+                  Reset organiser password
+                </DangerButton>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

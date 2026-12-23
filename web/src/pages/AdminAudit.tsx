@@ -46,6 +46,7 @@ const ACTIONS: Record<string, string> = {
   backup: 'backed up',
   auth_demo: 'entered (demo)',
   auth_failed: 'failed a password attempt on',
+  admin_password_reset: 'reset, as the instance host, the organiser password of',
   link_mint: 'created a device phrase for',
   link_redeem: 'linked a device to',
   link_failed: 'failed a device phrase for',

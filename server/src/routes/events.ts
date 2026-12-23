@@ -1,15 +1,22 @@
 import { Router } from 'express';
 import type { EventRow } from '../db.js';
-import { getEventBySlug, hashPassword, setRole } from '../auth.js';
+import {
+  getEventBySlug,
+  hashPassword,
+  requireInstanceKey,
+  roleForPassword,
+  setRole,
+} from '../auth.js';
 import { audit, initialFields } from '../audit.js';
 import { isDemoEvent } from '../config.js';
+import { isAnonymous } from '../identity.js';
 import type { Ctx } from '../context.js';
-import { conflict } from '../errors.js';
+import { conflict, notFound } from '../errors.js';
 import { CREATION_FIELDS, settingsReading, toEventSummary } from '../mappers.js';
-import { limit } from '../ratelimit.js';
+import { clearEventLimits, limit } from '../ratelimit.js';
 import { createEventSchema, parse } from '../validation.js';
 import { assertInviteAllows, consumeInvite, requireEventCreation } from '../eventInvites.js';
-import { resolveEventPasswords } from '../eventPasswords.js';
+import { newEventPassword, resolveEventPasswords } from '../eventPasswords.js';
 
 export function eventRoutes(ctx: Ctx): Router {
   const router = Router();
@@ -92,6 +99,57 @@ export function eventRoutes(ctx: Ctx): Router {
     // unrecoverable afterwards, so the creator has to see them now or never.
     res.status(201).json({ ...toEventSummary(row), generatedPasswords: generated });
   });
+
+  /**
+   * The host's way back in for an organiser who is locked out (D9).
+   *
+   * An event's organiser role is held by a cookie and earned by a password,
+   * and the passwords are stored hashed. Somebody who created an event from
+   * an invite, typed an organiser password, forgot it and then lost the
+   * browser has no way in — and neither did the host, short of editing the
+   * database by hand. This replaces the organiser password with a generated
+   * one and returns it once.
+   *
+   * Generated rather than supplied, so the host is never choosing a password
+   * for somebody else's event, and it cannot collide with the two other
+   * roles' — a match would silently grant the higher role. It does not sign
+   * anybody out and grants the caller nothing by itself; they pass the
+   * password on, and the organiser changes it in Settings.
+   *
+   * It widens what the instance password is: with this route its holder can
+   * become organiser of any event. That was already true of anyone able to
+   * take the backup or reach the database file, which is the same person, and
+   * SECURITY.md says so. The row it leaves is in the event's own log, where
+   * its organisers will see that the host did this and when.
+   */
+  router.post(
+    '/events/:slug/organiser-password',
+    requireInstanceKey(ctx),
+    limit(ctx.limiter, 'write'),
+    (req, res) => {
+      const event = getEventBySlug(ctx.db, String(req.params.slug));
+      if (!event) throw notFound('No such event');
+
+      let adminPassword = newEventPassword();
+      while (roleForPassword(event, adminPassword) !== undefined) {
+        adminPassword = newEventPassword();
+      }
+      ctx.db
+        .prepare('UPDATE events SET admin_pw_hash = ? WHERE id = ?')
+        .run(hashPassword(adminPassword), event.id);
+      // The counts were protecting a password that no longer exists.
+      clearEventLimits(ctx, event.id);
+      audit(ctx.db, {
+        identityId: isAnonymous(req.identity) ? null : req.identity.id,
+        eventId: event.id,
+        action: 'admin_password_reset',
+        entity: 'event',
+        entityId: event.id,
+      });
+      // Hashed on the way in, like every event password: now or never.
+      res.json({ slug: event.slug, name: event.name, adminPassword });
+    },
+  );
 
   return router;
 }

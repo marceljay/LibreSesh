@@ -10,3 +10,11 @@
   `POST`, `GET` and `DELETE /api/event-invites`, and `X-Event-Invite` in
   place of `X-Instance-Key` on `POST /api/events` and `/api/events/import`.
   Migration `032_event_invites.sql`.
+- **The host can reset a locked-out event's organiser password.** An
+  organiser who forgot the organiser password and is no longer signed in
+  anywhere had no way back in. On `/host`, under Locked-out organisers, the
+  host picks the event and gets a newly generated organiser password to pass
+  on; the old one stops working at once. Organisers already signed in stay
+  signed in, the viewer and attendee passwords do not change, and the event's
+  log shows that the host did it. API: `POST
+  /api/events/:slug/organiser-password` with `X-Instance-Key`.

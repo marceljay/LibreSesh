@@ -161,6 +161,15 @@ export const api = {
     request<{ invite: EventInviteDto; token: string }>('POST', '/event-invites', body, {
       'X-Instance-Key': instanceKey,
     }),
+  /** For an organiser who is locked out. The new password is in this
+   *  response and nowhere else; the old one stops working at once. */
+  resetOrganiserPassword: (instanceKey: string, slug: string) =>
+    request<{ slug: string; name: string; adminPassword: string }>(
+      'POST',
+      `/events/${encodeURIComponent(slug)}/organiser-password`,
+      undefined,
+      { 'X-Instance-Key': instanceKey },
+    ),
   revokeEventInvite: (instanceKey: string, id: number) =>
     request<EventInviteDto>('DELETE', `/event-invites/${id}`, undefined, {
       'X-Instance-Key': instanceKey,

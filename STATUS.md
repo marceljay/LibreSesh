@@ -48,7 +48,10 @@ button is off. Back on `/host` the row reads *Used* and names the event;
 **Withdraw** on an unused row makes its link refuse. Walked by
 `tests/eventInvites.test.ts` and once in Chromium against the built app; what
 needs eyes is the wording on `/host` and the notice, in both themes and on a
-phone. Open question for you: `/host` is linked only from the foot of
+phone. Also on `/host`, under *Locked-out organisers*: **Reset organiser
+password** on an event shows a new four-word password once, the old one
+stops working, and the event's log gains a "reset, as the instance host"
+line (`tests/organiserPasswordReset.test.ts`). Open question for you: `/host` is linked only from the foot of
 `/new` — say if it should be somewhere more visible, or nowhere.
 
 **R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree

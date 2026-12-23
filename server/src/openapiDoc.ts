@@ -121,6 +121,8 @@ export const SUMMARIES: Record<string, string> = {
   'GET /api/events': 'Every event on this instance: names and dates, no schedule',
   'POST /api/events': 'Create an event',
   'POST /api/events/import': 'Build a whole event from one document',
+  'POST /api/events/{slug}/organiser-password':
+    'Replace an event’s organiser password with a generated one. Instance password',
   'GET /api/event-invites': 'Every event invite and its state. Instance password',
   'POST /api/event-invites': 'Mint a single-use link that creates one event',
   'DELETE /api/event-invites/{id}': 'Withdraw an unused event invite',

@@ -368,6 +368,7 @@ resolving, so a client written against the old name keeps working. Read
 | `POST /api/event-invites` | Mint a single-use invite that creates one event. `X-Instance-Key` |
 | `GET /api/event-invites` | Every invite and whether it is open, used, revoked or expired. `X-Instance-Key` |
 | `DELETE /api/event-invites/:id` | Withdraw an unused invite. `X-Instance-Key` |
+| `POST /api/events/:slug/organiser-password` | Replace a locked-out event's organiser password with a generated one, returned once. `X-Instance-Key` |
 | `GET /api/event-invites/current` | Whether the invite in `X-Event-Invite` is still open |
 | `POST /api/backup` | Encrypted whole-database download. `X-Instance-Key` |
 | `GET /api/me`, `PATCH /api/me` | This cookie's identity, and its display name |

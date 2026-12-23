@@ -3743,6 +3743,45 @@
         ]
       }
     },
+    "/api/events/{slug}/organiser-password": {
+      "post": {
+        "operationId": "postEventsOrganiserPassword",
+        "summary": "Replace an event’s organiser password with a generated one. Instance password",
+        "tags": [
+          "Events"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Replace an event’s organiser password with a generated one. Instance password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
     "/api/events/import": {
       "post": {
         "operationId": "postEventsImport",
