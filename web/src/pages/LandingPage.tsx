@@ -101,8 +101,9 @@ export function LandingPage() {
           </h1>
 
           <p className="max-w-[42ch] text-base leading-7 text-stone-600 dark:text-stone-300">
-            One link, one board. Anyone in the room can claim an empty slot, and the schedule
-            updates for everyone at once. No accounts, no app, open source.
+            Attendees add sessions to the shared schedule or pitch ideas. You can tailor the event with rooms and tracks to your gusto.
+            People can get in without needing to sign up. 
+            Open source and privacy preserving. And the best: it's free without ads.
           </p>
 
           <div className="flex flex-wrap gap-3">
