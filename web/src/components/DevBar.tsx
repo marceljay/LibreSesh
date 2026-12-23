@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DevInfo } from '../../devInfo';
+import { DevReadability } from './DevReadability';
 
 /**
  * A strip along the bottom of every page while `npm run dev` serves it: which
@@ -88,9 +89,15 @@ export function DevBar() {
     <div
       role="status"
       aria-label="Dev server"
+      data-dev-bar=""
       className="fixed inset-x-0 bottom-0 z-[70] flex items-center gap-x-3 overflow-x-auto whitespace-nowrap border-t border-amber-300 bg-amber-50/95 px-2 py-0.5 font-mono text-[11px] leading-tight text-amber-950 backdrop-blur-sm dark:border-amber-700 dark:bg-amber-950/90 dark:text-amber-100"
     >
       <span className="font-semibold">dev</span>
+      <Sep />
+      {/* First, ahead of the git facts: the bar scrolls sideways when it is
+          wider than the window, and controls must not be the part that is
+          off screen. */}
+      <DevReadability />
       <Sep />
       {/* Git's own terms, spelled out so "main" cannot be read as the branch:
           a repository has one "main working tree" (the checkout that owns
