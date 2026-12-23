@@ -15,9 +15,9 @@ export interface LogoProps {
    *  the braces and the calendar, for a phone header where the horizontal
    *  space belongs to the event name. */
   variant?: 'stacked' | 'oneline' | 'mark';
-  /** Draw the mark in, once per browser session; `stacked` only. For the
-   *  pages a visit starts on. Every later showing, and every other variant,
-   *  is the finished mark. */
+  /** Draw the mark in each time the page is shown, and again every minute
+   *  while it stays open; `stacked` only. For the pages a visit starts on.
+   *  Every other variant is the finished mark. */
   animate?: boolean;
   /** Size it by height — the SVGs carry their own aspect ratio. */
   className?: string;
@@ -31,18 +31,8 @@ const VARIANTS = {
 
 const STACKED_ANIMATED = [logoStackedAnimated, logoStackedAnimatedReversed] as const;
 
-const DRAWN_KEY = 'libresesh:logo-drawn';
-
-/** Whether the draw-in has yet to play in this session. Storage can be
- *  unavailable (private mode, a blocked third-party frame); then the logo
- *  stays still instead of drawing itself on every page. */
-function drawPending(): boolean {
-  try {
-    return sessionStorage.getItem(DRAWN_KEY) === null;
-  } catch {
-    return false;
-  }
-}
+/** How long the finished mark rests before it draws itself again. */
+const REPLAY_MS = 60_000;
 
 /** The brand mark. Each variant ships as two files rather than one tinted with
  *  `currentColor`, because the artwork is two colours, not one: dark mode
@@ -57,28 +47,31 @@ function drawPending(): boolean {
  *  from a wrapper element instead.
  *
  *  The draw-in is a CSS animation inside the SVG file, so it starts when the
- *  image loads and needs nothing from this component but the choice of file.
- *  The file itself shows the finished mark under reduced motion. */
+ *  image loads. To play it again the `src` gets a new fragment: the browser
+ *  loads the file afresh from its cache and keeps the old picture up until
+ *  the new one is ready, where a remounted `<img>` would be empty for a frame.
+ *  The file itself shows the finished mark under reduced motion, so there the
+ *  replay is skipped rather than reloading an image that does not move. */
 export function Logo({ variant = 'stacked', className = '', animate = false }: LogoProps) {
-  // Decided once per mount: a re-render must not swap the file under a
-  // running animation. The flag is written in an effect so the initialiser
-  // stays pure and StrictMode's second call reads the same answer.
-  const [draw] = useState(() => animate && variant === 'stacked' && drawPending());
+  const draws = animate && variant === 'stacked';
+  const [round, setRound] = useState(0);
   useEffect(() => {
-    if (!draw) return;
-    try {
-      sessionStorage.setItem(DRAWN_KEY, '1');
-    } catch {
-      // Nothing to record it in; drawPending() already answers false there.
-    }
-  }, [draw]);
+    if (!draws) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      // A hidden tab would spend the animation unseen.
+      if (!document.hidden) setRound((n) => n + 1);
+    }, REPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [draws]);
 
-  const [light, dark] = draw ? STACKED_ANIMATED : VARIANTS[variant];
+  const [light, dark] = draws ? STACKED_ANIMATED : VARIANTS[variant];
+  const replay = draws && round > 0 ? `#${round}` : '';
 
   return (
     <>
-      <img src={light} alt="LibreSesh" className={`${className} dark:hidden`} />
-      <img src={dark} alt="LibreSesh" className={`hidden ${className} dark:block`} />
+      <img src={light + replay} alt="LibreSesh" className={`${className} dark:hidden`} />
+      <img src={dark + replay} alt="LibreSesh" className={`hidden ${className} dark:block`} />
     </>
   );
 }
