@@ -169,7 +169,7 @@ export function ProfileMenu({
             {publicId !== '' && (
               <p
                 title="Your identity on this instance. Quote it to an organiser if two people here share a name."
-                className="font-mono text-xs text-stone-400 dark:text-stone-500"
+                className="font-mono text-xs text-muted-foreground"
               >
                 ({uid(publicId)})
               </p>
@@ -252,7 +252,7 @@ export function ProfileMenu({
           {/* Deliberately not a menuitem: picking a theme is a setting you
               adjust and look at, so the menu stays open while you do. */}
           <div className="px-3 py-2">
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
               Theme
             </p>
             <ThemeToggle fullWidth />

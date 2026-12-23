@@ -264,7 +264,7 @@ export function SessionDetail({
         className={`grid h-9 w-9 place-items-center rounded-full text-lg leading-none ${
           starred
             ? 'text-amber-500 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40'
-            : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300'
+            : 'text-muted-foreground hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-800 dark:hover:text-stone-300'
         }`}
       >
         <span aria-hidden="true">{starred ? '★' : '☆'}</span>
@@ -342,7 +342,7 @@ export function SessionDetail({
         ));
 
   const createdLine = (
-    <p className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+    <p className="flex items-center gap-1 text-xs text-muted-foreground">
       <ClockIcon className="h-3.5 w-3.5 shrink-0" />
       <span>
         Created by{' '}
@@ -366,7 +366,7 @@ export function SessionDetail({
           <h2 className="text-lg font-semibold leading-snug tracking-tight">{session.title}</h2>
           {formatLabel}
         </div>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-1 text-sm text-muted-foreground">
           {dayText} · {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? 'unknown room'} ·{' '}
           {speakers}
         </p>
@@ -417,7 +417,7 @@ export function SessionDetail({
   // what people said about it.
   const discussionCount =
     contributions !== undefined && contributions.length > 0 ? (
-      <span className="ms-2 text-sm font-normal tabular-nums text-stone-400 dark:text-stone-500">
+      <span className="ms-2 text-sm font-normal tabular-nums text-muted-foreground">
         {contributions.length}
       </span>
     ) : null;
@@ -476,7 +476,7 @@ export function SessionDetail({
 
   const contributionLists =
     contributions === undefined ? (
-      <p className="mb-3 text-sm text-stone-400 dark:text-stone-500">Loading contributions…</p>
+      <p className="mb-3 text-sm text-muted-foreground">Loading contributions…</p>
     ) : (
       <>
         {KINDS.map((k) => {
@@ -493,7 +493,7 @@ export function SessionDetail({
           const shown = hiddenCount > 0 ? items.slice(hiddenCount) : items;
           return (
             <div key={k} className="mb-3">
-              <KindHeading className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+              <KindHeading className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {KIND_LABEL[k]}
                 <span className="ms-1.5 font-normal tabular-nums">{items.length}</span>
               </KindHeading>
@@ -506,7 +506,7 @@ export function SessionDetail({
                       [k]: expanded ? undefined : true,
                     }))
                   }
-                  className="mb-1.5 text-xs font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+                  className="mb-1.5 text-xs font-medium text-muted-foreground underline hover:text-stone-800 dark:hover:text-stone-200"
                 >
                   {expanded
                     ? 'Show fewer'
@@ -536,7 +536,7 @@ export function SessionDetail({
                         <MentionText slug={slug} people={people} text={c.body} />
                       </span>
                     )}
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-stone-400 dark:text-stone-500">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                       <span className="truncate">
                         <PersonLink slug={slug} person={personByUsername(people, c.createdByName)}>
                           {c.createdByName}
@@ -579,19 +579,17 @@ export function SessionDetail({
           );
         })}
         {contributions.length === 0 && (
-          <p className="mb-3 text-sm text-stone-400 dark:text-stone-500">
-            No notes, links or questions yet.
-          </p>
+          <p className="mb-3 text-sm text-muted-foreground">No notes, links or questions yet.</p>
         )}
       </>
     );
 
   const composer = archived ? (
-    <p className="rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs text-stone-500 dark:text-stone-400">
+    <p className="rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs text-muted-foreground">
       This event is archived — it is read-only now.
     </p>
   ) : !canContribute ? (
-    <p className="rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs text-stone-500 dark:text-stone-400">
+    <p className="rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs text-muted-foreground">
       {upgradeUnlocksContributions
         ? `Enter the ${userLabel} password (tap your name, top right) to add notes, links and questions.`
         : 'Notes, links and questions are closed for your role in this event.'}
@@ -654,7 +652,7 @@ export function SessionDetail({
         </ControlShell>
       )}
       {people.some((p) => p.username !== null) && (
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-muted-foreground">
           Type <span className="font-medium">@</span> to mention someone.
         </p>
       )}
@@ -693,8 +691,7 @@ export function SessionDetail({
   // The composer comes before the lists: with no rail to hold it, under the
   // lists would be under a hundred notes.
   const fact = 'min-w-0 px-0 py-3 sm:px-4 sm:py-0 sm:first:ps-0 sm:last:pe-0';
-  const factLabel =
-    'text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500';
+  const factLabel = 'text-[11px] font-semibold uppercase tracking-wide text-muted-foreground';
   const factValue = 'mt-0.5 text-sm font-medium text-stone-900 dark:text-stone-100';
   const card =
     'rounded-2xl border border-stone-200 bg-white p-5 sm:p-8 dark:border-stone-700 dark:bg-stone-900';

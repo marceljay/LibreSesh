@@ -111,7 +111,7 @@ export function RoleControl({
                 >
                   {roleWord(option, userLabel)}
                 </span>
-                <span className="min-w-0 flex-1 text-xs text-stone-500 dark:text-stone-400">
+                <span className="min-w-0 flex-1 text-xs text-muted-foreground">
                   {ROLE_HELP[option]}
                 </span>
                 {/* A tick, not a highlight alone: which one they hold now is

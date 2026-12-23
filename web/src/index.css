@@ -54,7 +54,10 @@
   --secondary: var(--color-stone-100);
   --secondary-foreground: var(--color-stone-900);
   --muted: var(--color-stone-100);
-  --muted-foreground: var(--color-stone-500);
+  /* stone-600, not shadcn's stone-500: 500 is 4.39:1 on the page background,
+     under the 4.5:1 that body text needs; 600 is 7.0:1 on the page and
+     7.6:1 on a card. Dark keeps stone-400, which already passes. */
+  --muted-foreground: var(--color-stone-600);
   --accent: var(--color-stone-100);
   --accent-foreground: var(--color-stone-900);
   --destructive: var(--color-red-600);

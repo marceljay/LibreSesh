@@ -218,7 +218,7 @@ function PersonActions({
         aria-label={`Actions for ${person.name}`}
         title={`Actions for ${person.name}`}
         {...getReferenceProps({ onClick: () => setOpen((o) => !o) })}
-        className="flex h-7 w-7 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+        className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-100"
       >
         <MoreIcon className="h-4 w-4" />
       </button>
@@ -236,9 +236,7 @@ function PersonActions({
                 tab the way the name beside it does. */}
             <PersonLink slug={slug} person={person} role="menuitem" className={itemClass}>
               <span className="font-semibold text-stone-700 dark:text-stone-200">Edit profile</span>
-              <span className="text-stone-500 dark:text-stone-400">
-                Their name, bio, links and role.
-              </span>
+              <span className="text-muted-foreground">Their name, bio, links and role.</span>
             </PersonLink>
 
             <button
@@ -248,7 +246,7 @@ function PersonActions({
               className={itemClass}
             >
               <span className="font-semibold text-stone-700 dark:text-stone-200">Merge…</span>
-              <span className="text-stone-500 dark:text-stone-400">
+              <span className="text-muted-foreground">
                 Fold a duplicate of {person.name} into this profile.
               </span>
             </button>
@@ -269,7 +267,7 @@ function PersonActions({
               <span className="font-semibold text-stone-700 dark:text-stone-200">
                 {archived ? 'Take out of the archive' : 'Archive'}
               </span>
-              <span className="text-stone-500 dark:text-stone-400">
+              <span className="text-muted-foreground">
                 {archived
                   ? 'Back into the People list and the speaker picker.'
                   : 'Out of this list and the speaker picker — including “All”. Keeps their sessions, their role and their way in, and entering again brings them back by itself.'}
@@ -343,7 +341,7 @@ function PeopleColumnsMenu({ columns }: { columns: PeopleColumnsControl }) {
                   <span className="block font-semibold text-stone-700 dark:text-stone-200">
                     {label}
                   </span>
-                  <span className="block text-stone-500 dark:text-stone-400">{hint}</span>
+                  <span className="block text-muted-foreground">{hint}</span>
                 </span>
               </label>
             ))}
@@ -352,7 +350,7 @@ function PeopleColumnsMenu({ columns }: { columns: PeopleColumnsControl }) {
               <button
                 type="button"
                 onClick={columns.reset}
-                className="text-stone-500 hover:underline disabled:opacity-40 disabled:hover:no-underline dark:text-stone-400"
+                className="text-muted-foreground hover:underline disabled:opacity-40 disabled:hover:no-underline"
                 disabled={columns.isDefault}
               >
                 Back to what this screen started with
@@ -516,14 +514,14 @@ export function AdminPeople({
                   <span className="min-w-0 flex-1">
                     <span className="font-medium">@{claim.username}</span>
                     {claim.requesterUid != null && (
-                      <span className="ms-1.5 font-mono text-xs text-stone-400 dark:text-stone-500">
+                      <span className="ms-1.5 font-mono text-xs text-muted-foreground">
                         {claim.requesterUid.toUpperCase()}
                       </span>
                     )}
-                    <span className="text-stone-500 dark:text-stone-400"> says they are </span>
+                    <span className="text-muted-foreground"> says they are </span>
                     <span className="font-medium">{claim.personName}</span>
                     {theirs && (
-                      <span className="block text-xs text-stone-400 dark:text-stone-500">
+                      <span className="block text-xs text-muted-foreground">
                         Their profile “{theirs.name}” is folded in and removed.
                       </span>
                     )}
@@ -572,7 +570,7 @@ export function AdminPeople({
             ))}
           </div>
           <div className="relative ms-auto w-32 sm:w-48">
-            <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
+            <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             {/* eslint-disable-next-line no-restricted-syntax -- compact search box; folds into a ControlShell adornment in a later phase */}
             <input
               type="search"
@@ -607,7 +605,7 @@ export function AdminPeople({
                   viewer" had no answer but reading the whole list. The header
                   was `aria-hidden` while it was decoration; now that it is the
                   control, it is not. */}
-            <div className="flex items-center gap-2 border-b border-stone-200 pb-1 text-[0.65rem] font-semibold uppercase tracking-wide text-stone-400 dark:border-stone-700 dark:text-stone-500">
+            <div className="flex items-center gap-2 border-b border-stone-200 pb-1 text-[0.65rem] font-semibold uppercase tracking-wide text-muted-foreground dark:border-stone-700">
               {(
                 [
                   ['name', 'Name'],
@@ -686,7 +684,7 @@ export function AdminPeople({
                             username is a link. */}
                       {person.username === null ? (
                         <span
-                          className="text-stone-500 dark:text-stone-400"
+                          className="text-muted-foreground"
                           title="Nobody holds this profile, so it has no username"
                         >
                           —
@@ -696,7 +694,7 @@ export function AdminPeople({
                           slug={slug}
                           person={person}
                           title="Their username in this event — what they post under"
-                          className="text-stone-500 hover:underline dark:text-stone-400"
+                          className="text-muted-foreground hover:underline"
                         >
                           @{person.username}
                         </PersonLink>
@@ -706,7 +704,7 @@ export function AdminPeople({
 
                   {peopleColumns.showing('uid') && (
                     <span
-                      className={`${PEOPLE_COL.uid.className} truncate font-mono text-xs text-stone-400 dark:text-stone-500`}
+                      className={`${PEOPLE_COL.uid.className} truncate font-mono text-xs text-muted-foreground`}
                       title="The identity holding this profile — the code the audit log names, and the same one at every event on this instance"
                     >
                       {person.holderUid == null ? '—' : person.holderUid.toUpperCase()}
@@ -733,7 +731,7 @@ export function AdminPeople({
 
                   {peopleColumns.showing('seen') && (
                     <span
-                      className={`${PEOPLE_COL.seen.className} truncate text-xs text-stone-400 dark:text-stone-500`}
+                      className={`${PEOPLE_COL.seen.className} truncate text-xs text-muted-foreground`}
                       title={
                         person.lastSeenAt == null
                           ? 'Nobody holds this profile, so it has never been used'
@@ -760,7 +758,7 @@ export function AdminPeople({
                 </li>
               ))}
               {shownPeople.length === 0 && (
-                <li className="py-2 text-sm text-stone-400 dark:text-stone-500">
+                <li className="py-2 text-sm text-muted-foreground">
                   {bundle.people.length === 0 ? 'Nobody here yet.' : 'Nobody matches that.'}
                 </li>
               )}

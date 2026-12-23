@@ -16,7 +16,7 @@ export function PersonLink({
   slug,
   person,
   children,
-  className = 'font-medium text-stone-500 hover:underline dark:text-stone-400',
+  className = 'font-medium text-muted-foreground hover:underline',
 }: {
   slug: string;
   person: PersonDto | undefined;

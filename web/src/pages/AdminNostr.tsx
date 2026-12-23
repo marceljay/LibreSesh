@@ -347,7 +347,7 @@ export function AdminNostr({ slug }: { slug: string }) {
               <div className="overflow-x-auto">
                 <table data-dense="relays" className="w-full text-xs">
                   <thead>
-                    <tr className="text-start text-stone-500 dark:text-stone-400">
+                    <tr className="text-start text-muted-foreground">
                       <th className="py-1 pe-3 font-medium">Relay</th>
                       <th className="py-1 pe-3 font-medium">Pending</th>
                       <th className="py-1 font-medium">Last error</th>

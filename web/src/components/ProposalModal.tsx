@@ -220,7 +220,7 @@ export function ProposalModal({
         <Field label="Tags">
           <div className="flex flex-wrap gap-1.5">
             {tags.length === 0 && (
-              <span className="text-xs text-stone-400 dark:text-stone-500">No tags yet.</span>
+              <span className="text-xs text-muted-foreground">No tags yet.</span>
             )}
             {tags.map((t) => (
               <Chip
@@ -305,7 +305,7 @@ export function ProposalModal({
             </Select>
           </Field>
         </FormGrid>
-        <p className="-mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="-mt-2 text-xs text-muted-foreground">
           Length, day and start are optional wishes. The organiser who places the pitch sets its
           slot.
         </p>

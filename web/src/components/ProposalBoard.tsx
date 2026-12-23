@@ -260,7 +260,7 @@ export function ProposalBoard() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mb-4 text-sm text-muted-foreground">
           Sessions people want to run. Say you&rsquo;d come along, and organisers place the popular
           ones on the grid.
         </p>
@@ -397,7 +397,7 @@ function ProposalCard({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold leading-snug tracking-tight">{proposal.title}</h2>
-          <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {proposal.speaker ? `${proposal.speaker} · ` : ''}pitched by {proposal.createdByName}
           </p>
           {(format || wishes.length > 0) && (
@@ -409,7 +409,7 @@ function ProposalCard({
         </div>
         {!placed && !canVote && (
           <span
-            className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"
+            className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground"
             title="Registering interest is closed for your role in this event"
           >
             <span aria-hidden="true">△</span>
@@ -460,7 +460,7 @@ function ProposalCard({
       )}
 
       {placed ? (
-        <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-3 text-xs text-muted-foreground">
           On the grid ·{' '}
           <Link
             to={`/e/${slug}/s/${proposal.placedSessionId}`}

@@ -668,7 +668,7 @@ export function AdminPage() {
                       label="Let people pitch sessions"
                     />
                     {!pitchesEnabled && openPitches > 0 && (
-                      <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+                      <p className="mt-1.5 text-xs text-muted-foreground">
                         {plural(openPitches, { one: 'pitch is', other: 'pitches are' })} on the
                         board and will be hidden, not deleted.
                       </p>
@@ -707,10 +707,10 @@ export function AdminPage() {
 
                 <SettingAnchor id="passwords" flashed={flashed}>
                   <div className="mt-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Change passwords
                     </p>
-                    <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Leave blank to keep the current one.
                     </p>
                   </div>

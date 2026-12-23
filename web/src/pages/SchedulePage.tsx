@@ -753,7 +753,7 @@ export function SchedulePage() {
           sub={
             <div
               data-tour="live"
-              className="w-fit max-w-full truncate text-xs text-stone-500 dark:text-stone-400"
+              className="w-fit max-w-full truncate text-xs text-muted-foreground"
             >
               {plural(days.length, { one: 'day', other: 'days' })} ·{' '}
               {event.archived
@@ -810,7 +810,7 @@ export function SchedulePage() {
                             }`}
                           >
                             Week {i + 1}
-                            <span className="ms-1.5 text-stone-400 dark:text-stone-500">
+                            <span className="ms-1.5 text-muted-foreground">
                               {dayRangeLabel(first, last)}
                             </span>
                             {holdsToday && !week.includes(day) && (
@@ -882,7 +882,7 @@ export function SchedulePage() {
                               className={
                                 day === d
                                   ? 'text-stone-300 dark:text-stone-600'
-                                  : 'text-stone-400 dark:text-stone-500'
+                                  : 'text-muted-foreground'
                               }
                             >
                               {label.sub}
@@ -1247,7 +1247,7 @@ export function SchedulePage() {
 
           {otherDayMatches.length > 0 && (
             <section className="px-4 pb-24 pt-2 sm:px-0">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {visibleSessions.length === 0
                   ? `${plural(otherDayMatches.length, { one: 'match', other: 'matches' })} on other days`
                   : `${otherDayMatches.length} more on other days`}
@@ -1263,7 +1263,7 @@ export function SchedulePage() {
                         className="block w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3 text-start shadow-xs hover:shadow-sm"
                       >
                         <div className="truncate text-sm font-semibold">{session.title}</div>
-                        <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
                           {label.top} {label.sub} · {fmtMin(startMin)}–{fmtMin(endMin)}
                           {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
                         </div>

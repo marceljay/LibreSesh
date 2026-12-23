@@ -343,7 +343,7 @@ export const TextArea = forwardRef<
  *  reason `ControlShell` exists. */
 export function ControlAdornment({ children }: { children: ReactNode }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+    <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
       {children}
     </span>
   );
@@ -378,7 +378,7 @@ export const PasswordInput = forwardRef<
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setShown((s) => !s)}
           disabled={props.disabled}
-          className="-me-1 flex h-6 w-6 items-center justify-center rounded-md text-stone-500 hover:bg-stone-200 hover:text-stone-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+          className="-me-1 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-stone-200 hover:text-stone-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-stone-800 dark:hover:text-stone-200"
         >
           {shown ? <UnhideIcon /> : <HideIcon />}
         </button>
@@ -554,7 +554,7 @@ export function NumberField({
             autoFocus={autoFocus}
           />
         </ControlShell>
-        {suffix && <span className="text-xs text-stone-500 dark:text-stone-400">{suffix}</span>}
+        {suffix && <span className="text-xs text-muted-foreground">{suffix}</span>}
       </div>
     </Field>
   );
@@ -648,7 +648,7 @@ export function FormatLabel({ color, children }: { color: string; children: Reac
   return (
     <span
       style={isHex(color) ? { borderColor: color } : undefined}
-      className="inline-flex items-center border-s-2 border-stone-400 ps-1.5 text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400"
+      className="inline-flex items-center border-s-2 border-stone-400 ps-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
     >
       {children}
     </span>
@@ -921,7 +921,7 @@ export function HelpButton({
       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold leading-none ${
         open
           ? 'border-stone-500 bg-stone-500 text-white dark:border-stone-400 dark:bg-stone-400 dark:text-stone-900'
-          : 'border-stone-300 text-stone-500 hover:border-stone-500 hover:text-stone-700 dark:border-stone-600 dark:text-stone-400 dark:hover:border-stone-400 dark:hover:text-stone-200'
+          : 'border-stone-300 text-muted-foreground hover:border-stone-500 hover:text-stone-700 dark:border-stone-600 dark:hover:border-stone-400 dark:hover:text-stone-200'
       }`}
     >
       ?
@@ -964,7 +964,7 @@ export function IconButton({
     <button
       type="button"
       {...rest}
-      className={`flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-sm text-stone-500 hover:border-stone-300 hover:bg-stone-100 disabled:opacity-30 disabled:hover:border-transparent disabled:hover:bg-transparent dark:text-stone-400 dark:hover:border-stone-600 dark:hover:bg-stone-800 ${className}`}
+      className={`flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-sm text-muted-foreground hover:border-stone-300 hover:bg-stone-100 disabled:opacity-30 disabled:hover:border-transparent disabled:hover:bg-transparent dark:hover:border-stone-600 dark:hover:bg-stone-800 ${className}`}
     >
       {children}
     </button>
@@ -1019,9 +1019,7 @@ export function Section({
       <div className={`flex flex-wrap items-start gap-3 ${children ? 'mb-3' : ''}`}>
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">{title}</h2>
-          {description && (
-            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{description}</p>
-          )}
+          {description && <p className="mt-1 text-xs text-muted-foreground">{description}</p>}
         </div>
         {actions}
       </div>
@@ -1102,7 +1100,7 @@ export function FieldGroup({
   return (
     <section className={className}>
       {title && (
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
         </h3>
       )}
@@ -1282,14 +1280,12 @@ export function BackLink({
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return (
-    <div className="py-16 text-center text-sm text-stone-500 dark:text-stone-400">{children}</div>
-  );
+  return <div className="py-16 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div className="py-20 text-center text-sm text-stone-500 dark:text-stone-400" role="status">
+    <div className="py-20 text-center text-sm text-muted-foreground" role="status">
       {label}
     </div>
   );

@@ -99,9 +99,7 @@ export function NewSessionMenu({
         >
           <PitchIcon className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Pitch a session</span>
-          {pitchCount > 0 && (
-            <span className="text-stone-400 dark:text-stone-500">{pitchCount}</span>
-          )}
+          {pitchCount > 0 && <span className="text-muted-foreground">{pitchCount}</span>}
         </Link>
       );
     }
@@ -138,7 +136,7 @@ export function NewSessionMenu({
         className={`${outline} ${className}`}
       >
         <span>Drafts</span>
-        <span className="text-stone-400 dark:text-stone-500">{draftCount}</span>
+        <span className="text-muted-foreground">{draftCount}</span>
       </button>
     );
   }
@@ -201,7 +199,7 @@ export function NewSessionMenu({
                 className={item}
               >
                 <span className="text-xs font-semibold">Add a session</span>
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="text-[11px] text-muted-foreground">
                   In a room, at a time, on the grid.
                 </span>
               </button>
@@ -217,12 +215,10 @@ export function NewSessionMenu({
                   <PitchIcon className="h-3.5 w-3.5" />
                   Pitch a session
                   {pitchCount > 0 && (
-                    <span className="font-normal text-stone-400 dark:text-stone-500">
-                      {pitchCount}
-                    </span>
+                    <span className="font-normal text-muted-foreground">{pitchCount}</span>
                   )}
                 </span>
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="text-[11px] text-muted-foreground">
                   Just an idea — no room, no time. Organisers place the popular ones.
                 </span>
               </Link>
@@ -243,11 +239,9 @@ export function NewSessionMenu({
                   >
                     <span className="flex items-center gap-1.5 text-xs font-semibold">
                       View drafts
-                      <span className="font-normal text-stone-400 dark:text-stone-500">
-                        {draftCount}
-                      </span>
+                      <span className="font-normal text-muted-foreground">{draftCount}</span>
                     </span>
-                    <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                    <span className="text-[11px] text-muted-foreground">
                       Kept off the schedule until someone publishes them.
                     </span>
                   </button>
@@ -266,7 +260,7 @@ export function NewSessionMenu({
                       <span aria-hidden="true">{arranging ? '✓' : '↕'}</span>
                       {arranging ? 'Done arranging' : 'Arrange sessions'}
                     </span>
-                    <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                    <span className="text-[11px] text-muted-foreground">
                       {arranging
                         ? 'Drag mode is on. Turn it off when the grid is how you want it.'
                         : 'Drag a block to another time or room, or its bottom edge to change its length.'}

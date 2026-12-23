@@ -38,7 +38,7 @@ function ShareWarning({ role, userLabel }: { role: Role; userLabel?: string }) {
   const attendee = userLabel ?? 'attendee';
   if (role === 'viewer') {
     return (
-      <p className="text-xs text-stone-500 dark:text-stone-400">
+      <p className="text-xs text-muted-foreground">
         This one is the read-only password, so a code that travels further than you meant costs
         least — but it is still the schedule, and the schedule is not public.
       </p>
@@ -177,17 +177,17 @@ export function AdminInvite({ slug, userRoleLabel }: { slug: string; userRoleLab
                 className="shrink-0 border border-stone-200 dark:border-stone-700"
               />
               <div className="min-w-[14rem] flex-1 space-y-2">
-                <p className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   <span>Scanning enters as</span>
                   <RoleBadge role={verified.role} userLabel={userRoleLabel} />
                 </p>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
+                <p className="text-xs text-muted-foreground">
                   The password rides in the part of the URL after <code>#</code>, which browsers
                   never send to the server. Whoever scans it is asked for a name and let in; the
                   address bar is then rewritten to a plain <code>/e/{slug}</code>, so the link they
                   can copy and forward does not carry the password.
                 </p>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
+                <p className="text-xs text-muted-foreground">
                   The code itself does, though. Anyone who photographs it holds that password until
                   you change it — treat it exactly like printing the password on the poster.
                 </p>

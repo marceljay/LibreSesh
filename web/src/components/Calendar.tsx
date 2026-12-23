@@ -849,7 +849,7 @@ export function Calendar({
             {/* Same padding and border box as a card, so the label sits on the
                 same line as the room names rather than floating. */}
             <div className="border border-transparent py-2 text-end text-xs leading-4">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 {axis}
               </span>
             </div>
@@ -875,7 +875,7 @@ export function Calendar({
             {Array.from({ length: hourCount }, (_, i) => (
               <div
                 key={i}
-                className="absolute -translate-y-1/2 pe-1 text-end text-xs text-stone-400 dark:text-stone-500"
+                className="absolute -translate-y-1/2 pe-1 text-end text-xs text-muted-foreground"
                 style={{ top: i * 60 * PX_PER_MIN, width: GUTTER_W - 4 }}
               >
                 {fmtMin(dayStartMin + i * 60)}
@@ -924,7 +924,7 @@ export function Calendar({
               the name of the day. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute whitespace-nowrap ps-2 text-xs font-semibold text-stone-500 dark:text-stone-400"
+            className="pointer-events-none absolute whitespace-nowrap ps-2 text-xs font-semibold text-muted-foreground"
             style={{ ...dayLabelStyle, insetInlineStart: GUTTER_W }}
           >
             {dayFullLabel(day)}
@@ -970,7 +970,7 @@ export function Calendar({
                 left: GUTTER_W,
               }}
             >
-              <span className="absolute start-2 top-0.5 text-xs font-semibold text-stone-500 dark:text-stone-400">
+              <span className="absolute start-2 top-0.5 text-xs font-semibold text-muted-foreground">
                 {item.label}
                 <span className="ms-1.5 font-normal">
                   {fmtMin(item.startMin)}–{fmtMin(item.endMin)}
@@ -982,7 +982,7 @@ export function Calendar({
                   is repeated in the opposite corner. Only when the band is
                   tall enough that the two labels do not meet. */}
               {columns.length > 2 && (item.endMin - item.startMin) * PX_PER_MIN >= 44 && (
-                <span className="absolute bottom-0.5 end-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
+                <span className="absolute bottom-0.5 end-2 text-xs font-semibold text-muted-foreground">
                   {item.label}
                   <span className="ms-1.5 font-normal">
                     {fmtMin(item.startMin)}–{fmtMin(item.endMin)}
@@ -1192,13 +1192,13 @@ export function Calendar({
                 <div className="mt-0.5 truncate text-xs font-semibold leading-tight">
                   {session.title}
                 </div>
-                <div className="truncate text-xs text-stone-500 dark:text-stone-400">
+                <div className="truncate text-xs text-muted-foreground">
                   {fmtMin(effectiveStart)}–{fmtMin(effectiveStart + effectiveDur)}
                   {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
                 </div>
                 {/* Where the session is, once the columns stopped saying so. */}
                 {subtitleOf && (
-                  <div className="truncate text-xs text-stone-500 dark:text-stone-400">
+                  <div className="truncate text-xs text-muted-foreground">
                     {subtitleOf(session)}
                   </div>
                 )}
@@ -1208,9 +1208,7 @@ export function Calendar({
                     something on an event that has both, and an event that does
                     not leaves this off and keeps the block quiet. */}
                 {showOfficialBadge && session.type === 'official' && (
-                  <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
-                    Official
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">Official</span>
                 )}
                 {/* Out of the flow, so a star cannot push the title down a
                     line and leave two identical blocks reading differently.
