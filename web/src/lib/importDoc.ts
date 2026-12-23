@@ -191,6 +191,7 @@ const SETTINGS_KEYS = [
   'auditKeep',
   'showOfficialBadge',
   'pitchesEnabled',
+  'pitchDiscussionsEnabled',
   'design',
   'designOverridable',
 ] as const;

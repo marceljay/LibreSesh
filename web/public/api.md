@@ -388,6 +388,9 @@ resolving, so a client written against the old name keeps working. Read
 | `POST /proposals`, `PATCH`/`DELETE /proposals/:id` | The pitch board |
 | `PUT`/`DELETE /proposals/:id/interest` | Register interest (private) |
 | `POST /proposals/:id/place` | Give a pitch a room and a time |
+| `GET /proposals/:id/comments` | The discussion under a pitch, oldest first. `403` while the event has discussions off |
+| `POST /proposals/:id/comments` | Add to it. `{body}` → `201`; `409` once the pitch is placed |
+| `DELETE /proposal-comments/:id`, `PATCH /proposal-comments/:id/hidden` | Delete your own; organisers moderate |
 | `POST /sessions/:id/contributions` | Notes, links, questions. `{kind, body, url}` → `201` |
 | `DELETE /contributions/:id`, `PATCH /contributions/:id/hidden` | Delete your own; organisers moderate |
 | `POST /rooms`, `PATCH`/`DELETE /rooms/:id` | Rooms. Organisers |

@@ -245,6 +245,7 @@ export const eventImportSchema = z
         auditKeep: auditKeepSchema.optional(),
         showOfficialBadge: z.boolean().optional(),
         pitchesEnabled: z.boolean().optional(),
+        pitchDiscussionsEnabled: z.boolean().optional(),
         // Lenient where Settings is strict: a document from a version with a
         // design this one lacks still imports, in the standard design.
         design: z.string().max(40).optional(),
@@ -455,8 +456,9 @@ export function importEvent(
             (slug, name, timezone, start_date, end_date, day_start_min, day_end_min,
              viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, user_role_label,
              default_view, week_rail_from, audit_keep, show_official_badge,
-             pitches_enabled, design, design_overridable, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             pitches_enabled, pitch_discussions_enabled, design, design_overridable,
+             created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           doc.event.slug,
@@ -477,6 +479,7 @@ export function importEvent(
           doc.event.auditKeep ?? 1000,
           doc.event.showOfficialBadge ? 1 : 0,
           (doc.event.pitchesEnabled ?? true) ? 1 : 0,
+          (doc.event.pitchDiscussionsEnabled ?? true) ? 1 : 0,
           parseDesign(doc.event.design),
           (doc.event.designOverridable ?? true) ? 1 : 0,
           now,

@@ -1,9 +1,17 @@
 import { errorText } from '../lib/errorText';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { can } from '@shared/capabilities';
-import { canManageProposal, canPitch, canVote, type Viewer } from '../lib/sessionPerms';
-import type { BundleDto, ProposalDto } from '@shared/types';
+import {
+  canDiscussPitch,
+  canManageProposal,
+  canModerateContributions,
+  canPitch,
+  canRemovePitchComment,
+  canVote,
+  type Viewer,
+} from '../lib/sessionPerms';
+import type { BundleDto, ProposalCommentDto, ProposalDto } from '@shared/types';
 import { durationLabel } from '@shared/sessionLimits';
 import { dateRange } from '@shared/time';
 import { ApiError, api, type PlaceWrite, type ProposalWrite } from '../lib/api';
@@ -13,6 +21,7 @@ import { useMe } from '../lib/useMe';
 import { useEventDesign } from '../lib/useDesign';
 import { EventBar } from './EventBar';
 import { PlaceProposalModal } from './PlaceProposalModal';
+import { ProposalDiscussion } from './ProposalDiscussion';
 import { ProposalModal } from './ProposalModal';
 import {
   BackLink,
@@ -104,6 +113,21 @@ export function ProposalBoard() {
     [],
   );
 
+  /** A thread changed length. By id, against the pitch as it is now: the card
+   *  that reports it may be holding a copy from before an edit. */
+  const setCommentCount = useCallback(
+    (id: number, commentCount: number) =>
+      setBundle((prev) =>
+        prev
+          ? {
+              ...prev,
+              proposals: prev.proposals.map((p) => (p.id === id ? { ...p, commentCount } : p)),
+            }
+          : prev,
+      ),
+    [],
+  );
+
   const toggleInterest = useCallback(
     async (proposal: ProposalDto) => {
       if (busyInterest !== null) return;
@@ -154,7 +178,7 @@ export function ProposalBoard() {
     async (proposal: ProposalDto) => {
       const ok = await confirm({
         title: `Withdraw “${proposal.title}”?`,
-        body: 'The pitch and the interest people registered in it go together, and the bin does not hold pitches. This cannot be undone.',
+        body: 'The pitch goes together with the interest people registered in it and its discussion, and the bin does not hold pitches. This cannot be undone.',
         confirmLabel: 'Withdraw',
       });
       if (!ok) return;
@@ -289,6 +313,22 @@ export function ProposalBoard() {
                 onEdit={() => setEditing({ proposal })}
                 onWithdraw={() => void withdrawProposal(proposal)}
                 onPlace={() => setPlacing(proposal)}
+                discussion={
+                  event.pitchDiscussionsEnabled ? (
+                    <ProposalDiscussion
+                      slug={slug}
+                      proposal={proposal}
+                      people={bundle.people}
+                      displayName={bundle.displayName}
+                      canWrite={canDiscussPitch(proposal, viewer, event.archived)}
+                      canModerate={canModerateContributions(viewer, event.archived)}
+                      canRemove={(c: ProposalCommentDto) =>
+                        canRemovePitchComment(c, viewer, event.archived)
+                      }
+                      onCountChange={(n) => setCommentCount(proposal.id, n)}
+                    />
+                  ) : null
+                }
               />
             ))}
           </ul>
@@ -354,6 +394,8 @@ interface ProposalCardProps {
   onEdit: () => void;
   onWithdraw: () => void;
   onPlace: () => void;
+  /** The pitch's thread, or null while the event has discussions off. */
+  discussion: ReactNode;
 }
 
 function ProposalCard({
@@ -370,6 +412,7 @@ function ProposalCard({
   onEdit,
   onWithdraw,
   onPlace,
+  discussion,
 }: ProposalCardProps) {
   const placed = proposal.placedSessionId !== null;
   const format = formats.find((f) => f.id === proposal.formatId);
@@ -498,6 +541,8 @@ function ProposalCard({
           </div>
         )
       )}
+
+      {discussion}
     </li>
   );
 }

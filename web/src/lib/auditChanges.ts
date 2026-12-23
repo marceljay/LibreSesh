@@ -39,6 +39,7 @@ const SETTING_LABELS: Record<string, string> = {
   auditKeep: 'Audit entries to keep',
   showOfficialBadge: 'Mark the official programme',
   pitchesEnabled: 'Pitch board',
+  pitchDiscussionsEnabled: 'Discussions on pitches',
   design: 'Design',
   designOverridable: 'People can pick their own design',
   archived: 'Archived',
@@ -77,6 +78,7 @@ function settingValue(field: string, value: AuditValue): string {
       return value === true ? 'yes' : value === false ? 'no' : String(value);
     case 'showOfficialBadge':
     case 'pitchesEnabled':
+    case 'pitchDiscussionsEnabled':
     case 'designOverridable':
       return onOff(value);
     default:

@@ -50,7 +50,8 @@ an attendee-booked session outlined in the Unconf Room, and a now-line crossing
   and take the result into your calendar app as a file or a subscription.
 - **Sessions from attendees.** Draw a session straight onto the grid in a
   room that is open for booking, or pitch one without a room or time. Others
-  register interest, and organisers place the popular pitches.
+  register interest, and organisers place the popular pitches. Each pitch
+  carries a discussion, which an organiser can turn off.
 - **Notes, links and questions** on every session.
 - **Mentions and notifications.** Write `@ada` in a comment, a session
   description or a bio and it links to Ada and tells her. The bell also
@@ -103,6 +104,7 @@ moderate cannot be created by accident.
 | Create sessions in rooms that allow booking | | ✓ | ✓ | ✓ |
 | Edit and delete your own sessions | | ✓ | ✓ | ✓ |
 | Pitch a session to the proposal board | | ✓ | ✓ | ✓ |
+| Take part in the discussion under a pitch | | ✓ | ✓ | ✓ |
 | Hide anyone's contribution | | | | ✓ |
 
 The rest is structural and the same for every event:

@@ -101,6 +101,7 @@ Unknown top-level keys are refused rather than ignored, so `"session"` for
 | `auditKeep` | | Audit entries kept: `0` for everything, else 100–1,000,000. Default `1000` |
 | `showOfficialBadge` | | Whether the grid and list badge official sessions. Default `false` |
 | `pitchesEnabled` | | Whether the event runs a pitch board. Default `true` |
+| `pitchDiscussionsEnabled` | | Whether each pitch carries a discussion. Default `true` |
 | `viewerPassword`, `userPassword`, `adminPassword` | | Leave any out and a four-word phrase is generated for it and returned once. All three must differ |
 
 The importer does **not** become an organiser by virtue of importing. Roles are

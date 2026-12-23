@@ -2084,6 +2084,93 @@
         }
       }
     },
+    "/api/e/{slug}/proposal-comments/{id}": {
+      "delete": {
+        "operationId": "deleteEventProposalCommentsById",
+        "summary": "Delete a comment on a pitch",
+        "tags": [
+          "ProposalComments"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. No content — there is nothing to parse."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/e/{slug}/proposal-comments/{id}/hidden": {
+      "patch": {
+        "operationId": "patchEventProposalCommentsByIdHidden",
+        "summary": "Hide or unhide one. Organisers",
+        "tags": [
+          "ProposalComments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hidden"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hide or unhide one. Organisers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/e/{slug}/proposals": {
       "post": {
         "operationId": "postEventProposals",
@@ -2199,6 +2286,98 @@
         "responses": {
           "200": {
             "description": "Edit a pitch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/e/{slug}/proposals/{id}/comments": {
+      "get": {
+        "operationId": "getEventProposalsByIdComments",
+        "summary": "The discussion under a pitch",
+        "tags": [
+          "ProposalComments"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The discussion under a pitch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postEventProposalsByIdComments",
+        "summary": "Add a comment to a pitch’s discussion",
+        "tags": [
+          "ProposalComments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalComment"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Add a comment to a pitch’s discussion",
             "content": {
               "application/json": {
                 "schema": {
@@ -4309,7 +4488,8 @@
               "session_changed",
               "starred_changed",
               "pitch_scheduled",
-              "pitch_posted"
+              "pitch_posted",
+              "pitch_comment"
             ]
           },
           "muted": {
@@ -4578,6 +4758,20 @@
           "roomId",
           "startsAt",
           "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProposalComment": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "body"
         ],
         "additionalProperties": false
       },
@@ -5213,6 +5407,9 @@
             "type": "boolean"
           },
           "pitchesEnabled": {
+            "type": "boolean"
+          },
+          "pitchDiscussionsEnabled": {
             "type": "boolean"
           },
           "design": {

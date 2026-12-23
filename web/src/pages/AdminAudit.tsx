@@ -76,6 +76,7 @@ const ENTITIES: Record<string, { one: string; other: string }> = {
   track: { one: 'track', other: 'tracks' },
   person: { one: 'person', other: 'people' },
   proposal: { one: 'pitch', other: 'pitches' },
+  proposal_comment: { one: 'comment on a pitch', other: 'comments on pitches' },
   event: { one: 'event', other: 'events' },
   identity: { one: 'identity', other: 'identities' },
   permissions: { one: 'permissions', other: 'permissions' },

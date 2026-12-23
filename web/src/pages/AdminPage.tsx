@@ -140,6 +140,7 @@ export function AdminPage() {
   const [defaultView, setDefaultView] = useState<ViewMode>('list');
   const [showOfficialBadge, setShowOfficialBadge] = useState(false);
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
+  const [pitchDiscussionsEnabled, setPitchDiscussionsEnabled] = useState(true);
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [designOverridable, setDesignOverridable] = useState(true);
   const [userRoleLabel, setUserRoleLabel] = useState('');
@@ -184,6 +185,7 @@ export function AdminPage() {
     setDefaultView(saved.defaultView);
     setShowOfficialBadge(saved.showOfficialBadge);
     setPitchesEnabled(saved.pitchesEnabled);
+    setPitchDiscussionsEnabled(saved.pitchDiscussionsEnabled);
     setDesign(saved.design);
     setDesignOverridable(saved.designOverridable);
     setUserRoleLabel(saved.userRoleLabel);
@@ -214,6 +216,7 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
         design,
         designOverridable,
         userRoleLabel,
@@ -402,6 +405,7 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
         design,
         designOverridable,
         ...(userRoleLabel.trim() ? { userRoleLabel: userRoleLabel.trim() } : {}),
@@ -715,6 +719,20 @@ export function AdminPage() {
                         board and will be hidden, not deleted.
                       </p>
                     )}
+                  </Field>
+                </SettingAnchor>
+                <SettingAnchor id="pitch-discussions" flashed={flashed}>
+                  <Field
+                    label="Discussions on pitches"
+                    hint="On by default. Each pitch carries a thread where people ask about it and the pitcher answers, until it is placed on the grid. Who may write in it is a line in Permissions. Turning it off hides the threads, it never deletes them — the comments come back if you turn it on again."
+                  >
+                    <Toggle
+                      checked={pitchDiscussionsEnabled}
+                      onChange={setPitchDiscussionsEnabled}
+                      disabled={!pitchesEnabled}
+                      title={pitchesEnabled ? undefined : 'The pitch board is off'}
+                      label="Let people discuss a pitch"
+                    />
                   </Field>
                 </SettingAnchor>
                 <SettingAnchor id="audit-keep" flashed={flashed}>

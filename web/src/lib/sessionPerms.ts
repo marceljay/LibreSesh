@@ -1,6 +1,7 @@
 import type {
   ContributionDto,
   PersonDto,
+  ProposalCommentDto,
   ProposalDto,
   Role,
   RoomDto,
@@ -117,6 +118,25 @@ export const canManageProposal = (
   p.placedSessionId === null &&
   (v.role === 'admin' ||
     (can(v.permissions, v.role, 'proposal.create') && p.createdBy === v.identityId));
+
+/** Writing in a pitch's discussion. Closed once the pitch is on the grid: the
+ *  session has notes and questions of its own. */
+export const canDiscussPitch = (
+  p: Pick<ProposalDto, 'placedSessionId'>,
+  v: Viewer,
+  archived: boolean,
+): boolean =>
+  !archived && p.placedSessionId === null && can(v.permissions, v.role, 'proposal.comment');
+
+/** Taking a comment back: its author, given the capability, or an organiser. */
+export const canRemovePitchComment = (
+  c: Pick<ProposalCommentDto, 'createdBy'>,
+  v: Viewer,
+  archived: boolean,
+): boolean =>
+  !archived &&
+  (v.role === 'admin' ||
+    (can(v.permissions, v.role, 'proposal.comment') && c.createdBy === v.identityId));
 
 export const canVote = (v: Viewer): boolean => can(v.permissions, v.role, 'proposal.vote');
 

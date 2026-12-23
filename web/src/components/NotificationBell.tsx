@@ -15,6 +15,11 @@ const KIND_LABELS: { kind: NotificationKind; label: string; hint: string }[] = [
   { kind: 'session_changed', label: 'Your sessions', hint: 'A session you speak at moves' },
   { kind: 'starred_changed', label: 'Starred sessions', hint: 'A session you starred moves' },
   { kind: 'pitch_scheduled', label: 'Your pitches', hint: 'A pitch of yours gets a slot' },
+  {
+    kind: 'pitch_comment',
+    label: 'Comments on your pitches',
+    hint: 'Someone writes under a pitch of yours',
+  },
   { kind: 'pitch_posted', label: 'New pitches', hint: 'Someone pitches a session' },
 ];
 
