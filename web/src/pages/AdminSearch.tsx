@@ -60,7 +60,7 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
 
   return (
     <div ref={refs.setReference} className="relative w-full sm:ms-auto sm:w-56">
-      <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
+      <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
       {/* eslint-disable-next-line no-restricted-syntax -- combobox with its own listbox, like the schedule's search box; not a plain text field */}
       <input
         ref={input}
@@ -90,7 +90,7 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
           className={`${popoverPanelClass} w-[20rem] p-1`}
         >
           {hits.length === 0 ? (
-            <p className="px-3 py-3 text-xs text-stone-500 dark:text-stone-400">
+            <p className="px-3 py-3 text-xs text-muted-foreground">
               No setting matches “{query.trim()}”.
             </p>
           ) : (
@@ -113,7 +113,7 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
                     {/* Which tab it is on, so picking it is not a surprise —
                         and so the next search for the same thing can skip the
                         box entirely. */}
-                    <span className="shrink-0 text-[11px] text-stone-500 dark:text-stone-400">
+                    <span className="shrink-0 text-[11px] text-muted-foreground">
                       {tabLabel(setting.tab)}
                     </span>
                   </button>

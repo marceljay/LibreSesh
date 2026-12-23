@@ -355,14 +355,14 @@ export function AdminProgramme({
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">
                     {track.name}
                     {track.description && (
-                      <span className="font-normal text-stone-500 dark:text-stone-400">
+                      <span className="font-normal text-muted-foreground">
                         {' · '}
                         {track.description}
                       </span>
                     )}
                   </p>
                   {track.startMin !== null && (
-                    <span className="shrink-0 tabular-nums text-xs text-stone-500 dark:text-stone-400">
+                    <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                       {windowLabel({
                         startMin: track.startMin,
                         endMin: track.endMin ?? 1440,
@@ -370,7 +370,7 @@ export function AdminProgramme({
                       {track.windows.length > 0 && ` +${plural(track.windows.length, DAYS)}`}
                     </span>
                   )}
-                  <span className="shrink-0 text-xs text-stone-500 dark:text-stone-400">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {plural(bundle.sessions.filter((x) => x.trackId === track.id).length, SESSIONS)}
                   </span>
                   <SecondaryButton
@@ -384,7 +384,7 @@ export function AdminProgramme({
             </ul>
           )}
           {bundle.tracks.length === 0 && (
-            <p className="text-sm text-stone-400 dark:text-stone-500">
+            <p className="text-sm text-muted-foreground">
               No tracks. Add one and the schedule gains a Room / Track switch.
             </p>
           )}
@@ -448,7 +448,7 @@ export function AdminProgramme({
             </li>
           ))}
           {bundle.tags.length === 0 && (
-            <li className="text-sm text-stone-400 dark:text-stone-500">No tags yet.</li>
+            <li className="text-sm text-muted-foreground">No tags yet.</li>
           )}
         </ul>
         <InlineCreate
@@ -493,7 +493,7 @@ export function AdminProgramme({
             </li>
           ))}
           {bundle.formats.length === 0 && (
-            <li className="text-sm text-stone-400 dark:text-stone-500">No formats yet.</li>
+            <li className="text-sm text-muted-foreground">No formats yet.</li>
           )}
         </ul>
 
@@ -503,7 +503,7 @@ export function AdminProgramme({
                 Each drops off the list once it exists. */}
         {suggestedFormats.length > 0 && (
           <div className="mb-4">
-            <p className="mb-2 text-xs text-stone-500 dark:text-stone-400">
+            <p className="mb-2 text-xs text-muted-foreground">
               {bundle.formats.length === 0
                 ? 'Common ones, if any of them fit. Click to add.'
                 : 'More to add:'}

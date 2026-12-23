@@ -41,7 +41,7 @@ export function SpeakerLinkPrompt({
           is already here as <span className="font-semibold">{displayName}</span>{' '}
           <RoleBadge role={role} userLabel={userRoleLabel} />.
         </p>
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-muted-foreground">
           Switching signs this device out of {displayName}. Nothing is lost — their sessions, stars
           and notes stay with that identity — but to be them again here you would link this device
           back from one of their others, or re-enter with the password.

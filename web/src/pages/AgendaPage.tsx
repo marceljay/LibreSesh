@@ -135,7 +135,7 @@ export function AgendaPage() {
       <main className="mx-auto max-w-3xl px-4 py-6">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="text-base font-semibold tracking-tight">My agenda</h1>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-muted-foreground">
             {mine.length === 0
               ? 'Nothing starred yet'
               : `${plural(mine.length, SESSIONS)} across ${plural(byDay.length, DAYS)}`}
@@ -189,7 +189,7 @@ export function AgendaPage() {
               const label = dayLabel(date, today);
               return (
                 <section key={date}>
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {label.top} {label.sub}
                   </h2>
                   <ul className="space-y-1.5">
@@ -212,7 +212,7 @@ export function AgendaPage() {
                             className="min-w-0 flex-1 rounded-s-xl px-3 py-2 text-start hover:bg-stone-50 dark:hover:bg-stone-800/60"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                              <span className="text-xs font-semibold text-muted-foreground">
                                 {fmtMin(startMin)}–{fmtMin(endMin)}
                               </span>
                               {live && (
@@ -229,7 +229,7 @@ export function AgendaPage() {
                             <div className="mt-0.5 truncate text-sm font-semibold">
                               {session.title}
                             </div>
-                            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+                            <div className="mt-0.5 truncate text-xs text-muted-foreground">
                               {room && (
                                 <span className="inline-flex items-center gap-1">
                                   <span

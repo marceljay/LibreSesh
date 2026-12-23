@@ -69,7 +69,8 @@ describe('the grid names the day it is showing', () => {
       calendar.indexOf('insetInlineStart: GUTTER_W'),
     );
     expect(label).toContain('font-semibold');
-    expect(label).toContain('text-stone-500');
+    // The muted token, which is stone-600 in light and stone-400 in dark.
+    expect(label).toContain('text-muted-foreground');
   });
 
   it('is a sibling of the gutter, not a child of it', () => {

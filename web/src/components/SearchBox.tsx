@@ -77,7 +77,7 @@ export function SessionResultRow({
       <div className="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
         <Highlight text={session.title} terms={terms} />
       </div>
-      <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+      <div className="mt-0.5 truncate text-xs text-muted-foreground">
         <span className="font-medium text-stone-600 dark:text-stone-300">
           {label.top} {label.sub}
         </span>
@@ -104,7 +104,7 @@ export function SessionResultRow({
         )}
       </div>
       {context && (
-        <div className="mt-0.5 line-clamp-2 text-xs text-stone-500 dark:text-stone-400">
+        <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
           <Highlight text={snippet(context, terms)} terms={terms} />
         </div>
       )}
@@ -241,7 +241,7 @@ export function SearchBox({
       ref={refs.setReference}
       className={`relative ${fill ? 'min-w-[6rem] flex-1 sm:flex-none' : 'shrink-0'} ${className}`}
     >
-      <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
+      <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
       {/* eslint-disable-next-line no-restricted-syntax -- bespoke search combobox with its own listbox; not a plain text field */}
       <input
         ref={input}
@@ -281,7 +281,7 @@ export function SearchBox({
             setQuery('');
             input.current?.focus();
           }}
-          className="absolute end-2 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+          className="absolute end-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-stone-700 dark:hover:text-stone-200"
         >
           ×
         </button>
@@ -296,7 +296,7 @@ export function SearchBox({
           className={`${popoverPanelClass} w-[28rem] p-1`}
         >
           {hits.length === 0 ? (
-            <p className="px-3 py-3 text-xs text-stone-500 dark:text-stone-400">
+            <p className="px-3 py-3 text-xs text-muted-foreground">
               Nothing matches “{query.trim()}”.
             </p>
           ) : (
@@ -333,7 +333,7 @@ export function SearchBox({
                         other: 'See all results on one page',
                       })}
                 </span>
-                <span className="flex items-center gap-1.5 text-stone-400 dark:text-stone-500">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
                   <kbd className="rounded-sm border border-stone-300 px-1 font-sans text-[10px] dark:border-stone-600">
                     ↵
                   </kbd>

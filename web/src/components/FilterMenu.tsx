@@ -106,7 +106,7 @@ export function FilterMenu({
             className={`${popoverPanelClass} w-[22rem] p-3`}
           >
             <div className="relative">
-              <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
+              <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               {/* eslint-disable-next-line no-restricted-syntax -- compact filter box with a leading icon; folds into a ControlShell adornment in a later phase */}
               <input
                 value={filters.q}
@@ -116,7 +116,7 @@ export function FilterMenu({
                 className={`w-full rounded-lg border border-stone-500 bg-stone-50 py-1.5 ps-8 pe-3 text-xs outline-hidden dark:border-stone-500 dark:bg-stone-950 ${bareFieldFocusRing}`}
               />
             </div>
-            <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Narrows the schedule below. Filters live in the URL, so this view can be shared as a
               link.
             </p>
@@ -133,7 +133,7 @@ export function FilterMenu({
 
             {rooms.length > 0 && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Rooms
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ export function FilterMenu({
 
             {(tracks.length > 0 || hasUntracked) && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Tracks
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -185,7 +185,7 @@ export function FilterMenu({
 
             {tags.length > 0 && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Tags
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -223,9 +223,9 @@ export function FilterMenu({
                     <SearchIcon className="h-3.5 w-3.5" />
                     Search everywhere
                   </span>
-                  <ArrowRightIcon className="h-3.5 w-3.5 text-stone-400 dark:text-stone-500" />
+                  <ArrowRightIcon className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
-                <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   These filters over every day of the event, on one page.
                 </p>
               </div>
@@ -236,7 +236,7 @@ export function FilterMenu({
                 type="button"
                 onClick={filters.clear}
                 disabled={count === 0}
-                className="text-xs font-medium text-stone-500 underline hover:text-stone-800 disabled:cursor-default disabled:no-underline disabled:opacity-40 dark:text-stone-400 dark:hover:text-stone-200"
+                className="text-xs font-medium text-muted-foreground underline hover:text-stone-800 disabled:cursor-default disabled:no-underline disabled:opacity-40 dark:hover:text-stone-200"
               >
                 Clear all
               </button>
@@ -282,7 +282,7 @@ export function ActiveFilters({
     >
       {dot && <span className="h-2 w-2 rounded-full" style={{ background: dot }} />}
       {label}
-      <span aria-hidden="true" className="text-stone-400 dark:text-stone-500">
+      <span aria-hidden="true" className="text-muted-foreground">
         ×
       </span>
     </button>
@@ -314,7 +314,7 @@ export function ActiveFilters({
       <button
         type="button"
         onClick={filters.clear}
-        className="shrink-0 rounded-full px-2 py-1 text-xs font-medium text-stone-500 underline hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
+        className="shrink-0 rounded-full px-2 py-1 text-xs font-medium text-muted-foreground underline hover:text-stone-800 dark:hover:text-stone-200"
       >
         Clear all
       </button>

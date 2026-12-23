@@ -115,7 +115,7 @@ export function NotificationBell({
         {...getReferenceProps({ onClick: () => (open ? setOpen(false) : openPanel()) })}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         title="Notifications"
-        className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-500 hover:border-stone-400 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-400 dark:hover:border-stone-500"
+        className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-white text-muted-foreground hover:border-stone-400 dark:border-stone-600 dark:bg-stone-900 dark:hover:border-stone-500"
       >
         <BellIcon />
         {unread > 0 && (
@@ -145,13 +145,13 @@ export function NotificationBell({
             className={`${popoverPanelClass} flex w-80 flex-col`}
           >
             <div className="flex items-center justify-between border-b border-stone-200 px-3 py-2 dark:border-stone-700">
-              <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {settings ? 'What to tell me about' : 'Notifications'}
               </span>
               <button
                 type="button"
                 onClick={() => setSettings((v) => !v)}
-                className="text-xs font-medium text-stone-500 hover:underline dark:text-stone-400"
+                className="text-xs font-medium text-muted-foreground hover:underline"
               >
                 {settings ? 'Back' : 'Settings'}
               </button>
@@ -167,19 +167,19 @@ export function NotificationBell({
                     label={
                       <span className="flex flex-col">
                         <span className="font-medium">{k.label}</span>
-                        <span className="text-[11px] font-normal text-stone-500 dark:text-stone-400">
+                        <span className="text-[11px] font-normal text-muted-foreground">
                           {k.hint}
                         </span>
                       </span>
                     }
                   />
                 ))}
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="text-[11px] text-muted-foreground">
                   These are yours, in this event only. Nothing is sent by email.
                 </p>
               </div>
             ) : (inbox?.items.length ?? 0) === 0 ? (
-              <p className="px-3 py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+              <p className="px-3 py-6 text-center text-xs text-muted-foreground">
                 Nothing yet. When someone writes <span className="font-medium">@you</span>, or a
                 session you are in moves, it lands here.
               </p>
@@ -207,7 +207,7 @@ export function NotificationBell({
                           {n.body}
                         </span>
                       )}
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <span className="text-[11px] text-muted-foreground">
                         {relativeTime(n.createdAt)}
                       </span>
                     </button>

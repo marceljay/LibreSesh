@@ -93,7 +93,7 @@ export function Rail({
           side === 'back'
             ? 'start-0 justify-start bg-linear-to-r ps-0.5'
             : 'end-0 justify-end bg-linear-to-l pe-0.5'
-        } ${fade} to-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 ${
+        } ${fade} to-transparent text-muted-foreground hover:text-stone-900 dark:hover:text-stone-100 ${
           more[side] ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
