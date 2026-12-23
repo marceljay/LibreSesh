@@ -106,7 +106,9 @@ export function EventBar({
           className="hidden h-6 w-px shrink-0 bg-stone-300 dark:bg-stone-700 sm:block"
         />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold tracking-tight">{event.name}</div>
+          <div className="truncate font-display text-sm font-semibold tracking-tight">
+            {event.name}
+          </div>
           {sub ?? (
             <BackLink to={`/e/${slug}`} onClick={guardLink(`/e/${slug}`)} size="sm">
               Back to the schedule

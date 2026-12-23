@@ -5219,7 +5219,7 @@
             "type": "string",
             "enum": [
               "standard",
-              "alternative"
+              "friendly"
             ]
           },
           "designOverridable": {

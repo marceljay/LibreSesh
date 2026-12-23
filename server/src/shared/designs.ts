@@ -11,9 +11,9 @@
  */
 export const DESIGNS = [
   { id: 'standard', label: 'Standard' },
-  // Placeholder for a second design that is not defined yet. For now it
-  // differs only in its text font.
-  { id: 'alternative', label: 'Alternative' },
+  // Rounded and a little comic: chunky display headings, a soft green-grey
+  // page, rounder corners. Meant for a community event more than a trade one.
+  { id: 'friendly', label: 'Friendly' },
 ] as const;
 
 export type Design = (typeof DESIGNS)[number]['id'];

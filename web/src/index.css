@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+/* The `friendly` design's two fonts (see Designs, below). These are only
+   `@font-face` rules: a browser fetches a font file when a page uses it. */
+@import '@fontsource-variable/lexend/wght.css';
+@import '@fontsource-variable/grandstander/wght.css';
 
 /* Class-based dark mode (was `darkMode: 'class'`). Without this, `dark:`
    variants follow the OS instead of the `.dark` class the app toggles on
@@ -15,26 +19,73 @@
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
+  /* The face for titles: the event's name, a page's or a session's heading.
+     The same as the text face unless a design says otherwise (Designs,
+     below). `font-display` puts it on an element that is not a heading. */
+  --font-display: var(--font-sans);
 }
 
 /* Designs (server/src/shared/designs.ts lists them, src/lib/useDesign.ts
    applies them). An organiser picks one per event. The standard design is
-   everything else in this file; each other design is one block here, keyed
-   on the `data-design` attribute the app sets on <html> inside that event,
-   that overrides tokens. Unlayered, so it
-   wins over `@theme`. A design leaves the type scale (`--text-*`) alone:
-   the readability work owns those sizes.
+   everything else in this file; each other design is the rules below that
+   are keyed on the `data-design` attribute the app sets on <html> inside
+   that event. Unlayered, so they win over `@theme` and the utilities.
 
-   `alternative` is a placeholder that changes only the text font. It uses
-   fonts already on the device, so it downloads nothing and does not settle
-   which web font the standard design ships. The stack is picked for small
-   interface text: each face was drawn for screens and has lining numerals,
-   which a schedule full of times needs (Georgia's old-style numerals are why
-   it comes last). Charter on Apple devices, Cambria on Windows, Noto Serif
-   on Android. */
-:root[data-design='alternative'] {
+   A design overrides tokens first, and adds element rules only for what no
+   token reaches. It leaves the type scale (`--text-*`) alone: the
+   readability work owns those sizes. */
+
+/* `friendly`: rounded, a little comic. Chunky display headings, a soft
+   green-grey page and deep green-black ink in place of the neutral stone,
+   and rounder corners. After the landing page mockup in
+   `_planning/design/`.
+
+   The app is drawn almost entirely in Tailwind's stone scale, so the scale
+   itself is retinted here and every surface, border and text colour follows,
+   in light and in dark, with no class changed. The steps keep stone's
+   lightness order. `500` is darker than stone's own on purpose: it is the
+   muted text colour and reads 4.7:1 on the page (`100`) and 5.4:1 on a card,
+   where stone-500 is 4.39:1 on the page.
+
+   Two fonts, imported at the top of this file, served from this origin and
+   fetched by the browser only when a page in this design uses them: Lexend for text, which was drawn for
+   reading ease, and Grandstander for headings. The standard design's font is
+   untouched, so this does not settle which web font it ships. */
+:root[data-design='friendly'] {
   --font-sans:
-    Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', Georgia, ui-serif, serif;
+    'Lexend Variable', ui-rounded, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Grandstander Variable', 'Lexend Variable', ui-rounded, system-ui, sans-serif;
+
+  --color-stone-50: #f6f8f3;
+  --color-stone-100: #eef0eb;
+  --color-stone-200: #dfe4da;
+  --color-stone-300: #c3cbbf;
+  --color-stone-400: #98a497;
+  --color-stone-500: #5f6e62;
+  --color-stone-600: #48564b;
+  --color-stone-700: #35423a;
+  --color-stone-800: #222d27;
+  --color-stone-900: #17201c;
+  --color-stone-950: #0d1411;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+/* Titles take the display face, heavier and a little tighter, because
+   Grandstander is wide. The token alone cannot do this: a heading is
+   `font-sans` like everything else, so the rule names the headings, less the
+   small uppercase ones that label a group, plus whatever carries
+   `font-display`. */
+:root[data-design='friendly'] :is(h1, h2, h3):not(.uppercase),
+:root[data-design='friendly'] .font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 /* Custom Vite layout: the app lives one level up from this CSS file. Explicit

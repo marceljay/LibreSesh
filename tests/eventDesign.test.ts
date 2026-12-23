@@ -27,14 +27,14 @@ describe('an event says which design it is shown in', () => {
     const admin = await actorWithRole(harness, 'testconf', 'admin-pw');
     const saved = await admin
       .patch('/api/e/testconf/settings')
-      .send({ design: 'alternative', designOverridable: false })
+      .send({ design: 'friendly', designOverridable: false })
       .expect(200);
-    expect(saved.body.design).toBe('alternative');
+    expect(saved.body.design).toBe('friendly');
     expect(saved.body.designOverridable).toBe(false);
 
     const attendee = await actorWithRole(harness, 'testconf', 'user-pw');
     const res = await attendee.get('/api/e/testconf/bundle').expect(200);
-    expect(res.body.event.design).toBe('alternative');
+    expect(res.body.event.design).toBe('friendly');
     expect(res.body.event.designOverridable).toBe(false);
   });
 
@@ -45,7 +45,7 @@ describe('an event says which design it is shown in', () => {
 
   it('is not an attendee’s to set', async () => {
     const attendee = await actorWithRole(harness, 'testconf', 'user-pw');
-    await attendee.patch('/api/e/testconf/settings').send({ design: 'alternative' }).expect(403);
+    await attendee.patch('/api/e/testconf/settings').send({ design: 'friendly' }).expect(403);
   });
 
   it('reads a stored design that no longer exists as standard', async () => {
@@ -59,12 +59,12 @@ describe('an event says which design it is shown in', () => {
     const admin = await actorWithRole(harness, 'testconf', 'admin-pw');
     await admin
       .patch('/api/e/testconf/settings')
-      .send({ design: 'alternative', designOverridable: false })
+      .send({ design: 'friendly', designOverridable: false })
       .expect(200);
     const log = await admin.get('/api/e/testconf/audit').expect(200);
     expect(log.body.entries[0].changes).toEqual(
       expect.arrayContaining([
-        { field: 'design', from: 'standard', to: 'alternative' },
+        { field: 'design', from: 'standard', to: 'friendly' },
         { field: 'designOverridable', from: true, to: false },
       ]),
     );
@@ -72,9 +72,9 @@ describe('an event says which design it is shown in', () => {
 
   it('travels in an export', async () => {
     const admin = await actorWithRole(harness, 'testconf', 'admin-pw');
-    await admin.patch('/api/e/testconf/settings').send({ design: 'alternative' }).expect(200);
+    await admin.patch('/api/e/testconf/settings').send({ design: 'friendly' }).expect(200);
     const res = await admin.get('/api/e/testconf/export.json').expect(200);
-    expect(res.body.event.design).toBe('alternative');
+    expect(res.body.event.design).toBe('friendly');
     expect(res.body.event.designOverridable).toBe(true);
   });
 });
