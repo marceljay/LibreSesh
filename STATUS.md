@@ -38,6 +38,16 @@ that is where these break.
 
 ### Look at these (browser)
 
+**R42 · Muted grey text passes 4.5:1.** [LIB-249] On
+`fix/muted-text-contrast` (worktree `.claude/worktrees/readability`), not
+merged. Secondary text in the light theme is stone-600 through one token
+(was stone-500 at 4.39:1 and stone-400 at 2.37:1). Dark theme unchanged; no
+size or layout change. *Both themes:* the list view, a session, the event
+list and Manage; check that nothing meant to be faint (placeholders,
+timestamps, the empty star) is now too heavy. An earlier attempt that also
+raised the text sizes (pull request #158) was closed as uneven; see the spec,
+`_planning/specs/partially-implemented/2026-12-23-readability.md`.
+
 **R41 · Event invite links (D9).** On `feat/event-invites` (worktree
 `.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
 Open `/host`, enter the instance password, make a link, and open it in a
@@ -451,6 +461,22 @@ reused number would repoint a filename and every link to it. Rule recorded in
   switch, off by default, since the enable warning is the only thing standing
   between an organiser and a public stream address today.
 
+- **D11 · Readability: the text font and five component choices.** [LIB-250]
+  Filed 2026-12-23 from the readability handover. None of these is built.
+  1. Text font of the standard design: Atkinson Hyperlegible Next, Inter
+     loaded properly, or the system font on purpose. Today the stylesheet
+     names Inter and loads nothing. The closed branch `feat/readability` has
+     a dev bar switch that tries each on the real pages.
+  2. Theme switch (three buttons of 27 × 24px): three 44px buttons, or one
+     that cycles.
+  3. Role buttons on a demo entry page, disabled at 2.1:1 until a name is
+     typed: keep them enabled and point at the name field instead?
+  4. Filled star, amber at 2.13:1 in light: near-black filled shape?
+  5. "Live events" on the event list means "not a demo, not archived" today.
+     Sort by date into On now / Coming up / Ended instead?
+  6. The entry page shows the address name when it has no event name. Is
+     hiding the real name before sign-in deliberate?
+
 ## Blockers
 
 _None. What is outstanding is your review and decisions above._
@@ -735,6 +761,19 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   grow without limit — slowly (they are all rare actions), but forever.
 
 ## Medium Priority
+
+- **Readability: redo the text sizes with one scale.** [LIB-251] What is
+  left of `_planning/specs/partially-implemented/2026-12-23-readability.md`.
+  Raise small text to 14px and 16px everywhere, with no per-component hold,
+  and fix each layout it breaks in the same change (People table, room,
+  break and track rows, event bar, schedule header). Any exception is by
+  available width; the calendar grid on a phone is the expected one, and
+  whether 14px fits the grid at all is not verified. Add a check that
+  neighbouring areas share a size to `_planning/tools/readability-shots.ts`
+  first. Also open: the headings and 44px links on the entry pages (built on
+  the closed branch `feat/readability`, commit `71613ba`), the counts in the
+  People filter chips (2.78:1), and the Permissions tab scrolling sideways
+  at 390px. Not measured: a real device, 200% zoom, a screen reader.
 
 - **The format exists; two places still do not use it.** [LIB-107, LIB-108] Landed 2026-09-02
   (migrations 014 and 015, `session_formats`): defined per event in Manage
