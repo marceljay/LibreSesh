@@ -69,7 +69,7 @@ export function LandingPage() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {/* The logo artwork carries the wordmark and the tagline, so the page's
             real heading is the one below it, not this. */}
-        <Logo className="h-11 w-auto sm:h-14" />
+        <Logo animate className="h-11 w-auto sm:h-14" />
         <div className="ms-auto">
           <ThemeToggle />
         </div>

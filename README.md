@@ -25,7 +25,7 @@ day tabs, the List and Grid switch, search, Filter and the Now button, and the
 grid below with four room columns, session blocks carrying their tag colours,
 an attendee-booked session outlined in the Unconf Room, and a now-line crossing
 10:20 with the sessions it passes through marked
-"now"](assets/app-screenshot-0.8.1.png)
+"now"](assets/app-screenshot.png)
 
 ## Contents
 

@@ -91,7 +91,7 @@ export function EventBar({
           aria-label="LibreSesh home"
         >
           {/* Below `sm` the wordmark's width belongs to the event name, so
-              the phone header gets the near-square mark instead. The swap
+              the phone header gets the mark alone instead. The swap
               lives on wrappers because Logo spends its own display classes
               on the theme. */}
           <span className="flex items-center sm:hidden">
