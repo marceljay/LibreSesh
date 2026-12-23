@@ -1,12 +1,13 @@
 import { errorText } from '../lib/errorText';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { PersonDto, Role } from '@shared/types';
+import type { EventDto, PersonDto, Role } from '@shared/types';
 import { api } from '../lib/api';
 import { uid } from '../lib/format';
 import { AboutModal } from './About';
 import { DeviceLinkModal } from './DeviceLink';
 import { DevicesIcon, SettingsIcon } from './icons';
+import { DesignSwitch } from './DesignSwitch';
 import { ThemeToggle } from './ThemeToggle';
 import { RoleBadge, useToast } from './ui';
 
@@ -20,6 +21,8 @@ export interface ProfileMenuProps {
    *  not necessarily `Me.displayName`. */
   displayName: string;
   slug: string;
+  /** The event, for its design and whether a person may pick their own. */
+  event: EventDto;
   role: Role;
   userLabel: string;
   /** The event's roster, used to find the caller's own profile. */
@@ -61,6 +64,7 @@ export interface ProfileMenuProps {
 export function ProfileMenu({
   displayName,
   slug,
+  event,
   role,
   userLabel,
   people,
@@ -256,6 +260,16 @@ export function ProfileMenu({
               Theme
             </p>
             <ThemeToggle fullWidth />
+            {/* Only while the organiser lets people choose. Yours alone, and
+                kept in this browser: nobody else's view changes. */}
+            {event.designOverridable && (
+              <>
+                <p className="mb-1.5 mt-3 text-[11px] font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+                  Design
+                </p>
+                <DesignSwitch event={event} />
+              </>
+            )}
           </div>
           <div role="separator" className="my-1 border-t border-stone-200 dark:border-stone-700" />
           {/* The two halves of what used to be the header's "?": a tour you

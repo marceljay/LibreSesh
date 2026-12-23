@@ -5215,6 +5215,16 @@
           "pitchesEnabled": {
             "type": "boolean"
           },
+          "design": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "friendly"
+            ]
+          },
+          "designOverridable": {
+            "type": "boolean"
+          },
           "archived": {
             "type": "boolean"
           }

@@ -95,6 +95,8 @@ Unknown top-level keys are refused rather than ignored, so `"session"` for
 | `dayStartMin`, `dayEndMin` | | Minutes from midnight for the visible hours. Default `480`–`1320` (08:00–22:00) |
 | `userRoleLabel` | | What this event calls its middle role. Default `attendee` |
 | `defaultView` | | Which view the schedule opens in for a reader who has not picked one: `list` or `cal`. Default `list` |
+| `design` | | The design the event is shown in: `standard` or `friendly`. An unknown value is read as `standard`. Default `standard` |
+| `designOverridable` | | Whether a person may pick a different design for themselves. Default `true` |
 | `weekRailFrom` | | Days before the day tabs become a week rail, 1–90. Default `8` |
 | `auditKeep` | | Audit entries kept: `0` for everything, else 100–1,000,000. Default `1000` |
 | `showOfficialBadge` | | Whether the grid and list badge official sessions. Default `false` |

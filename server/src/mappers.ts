@@ -32,6 +32,7 @@ import type {
 } from './db.js';
 
 import { NameResolver } from './eventIdentity.js';
+import { parseDesign } from './shared/designs.js';
 import { naddrBySession } from './nostr/badge.js';
 
 export const toEventSummary = (e: EventRow): EventSummary => ({
@@ -54,6 +55,8 @@ export const toEventDto = (e: EventRow): EventDto => ({
   showOfficialBadge: e.show_official_badge === 1,
   defaultView: e.default_view === 'cal' ? 'cal' : 'list',
   pitchesEnabled: e.pitches_enabled === 1,
+  design: parseDesign(e.design),
+  designOverridable: e.design_overridable === 1,
   nostrEnabled: e.nostr_enabled === 1,
 });
 
@@ -77,6 +80,8 @@ export const SETTINGS_FIELDS = [
   'auditKeep',
   'showOfficialBadge',
   'pitchesEnabled',
+  'design',
+  'designOverridable',
   'archived',
 ] as const;
 
@@ -108,6 +113,8 @@ export const settingsReading = (e: EventRow): Record<SettingsField, AuditValue> 
   auditKeep: e.audit_keep,
   showOfficialBadge: e.show_official_badge === 1,
   pitchesEnabled: e.pitches_enabled === 1,
+  design: parseDesign(e.design),
+  designOverridable: e.design_overridable === 1,
   archived: e.archived === 1,
 });
 

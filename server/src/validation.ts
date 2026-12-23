@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
+import { DESIGN_IDS } from './shared/designs.js';
 import {
   MAX_DURATION_MINUTES,
   MIN_DURATION_MINUTES,
@@ -29,6 +30,8 @@ export const weekRailFromSchema = z.coerce.number().int().min(1).max(90);
 
 /** Where a schedule opens for a reader who has not picked a view. */
 export const defaultViewSchema = z.enum(['cal', 'list']);
+/** The design an event is shown in: one of the ids in `shared/designs.ts`. */
+export const designSchema = z.enum(DESIGN_IDS);
 /**
  * Audit entries kept per event. 0 means keep everything; anything else has a
  * floor, because a cap of five would make the log a rolling toy rather than a
@@ -546,6 +549,8 @@ export const settingsSchema = z
     auditKeep: auditKeepSchema.optional(),
     showOfficialBadge: z.boolean().optional(),
     pitchesEnabled: z.boolean().optional(),
+    design: designSchema.optional(),
+    designOverridable: z.boolean().optional(),
     archived: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })

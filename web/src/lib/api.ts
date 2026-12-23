@@ -1,3 +1,4 @@
+import type { Design } from '@shared/designs';
 import type {
   BreakDto,
   AuditPageDto,
@@ -623,5 +624,9 @@ export interface SettingsWrite {
   showOfficialBadge?: boolean;
   /** Whether this event runs a pitch board. Off hides it; nothing is deleted. */
   pitchesEnabled?: boolean;
+  /** The design everyone sees the event in. */
+  design?: Design;
+  /** Whether a person may pick another design for themselves. */
+  designOverridable?: boolean;
   archived?: boolean;
 }

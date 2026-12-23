@@ -10,6 +10,7 @@ import { ApiError, api, type PlaceWrite, type ProposalWrite } from '../lib/api';
 import { dayLabel, fmtMin, todayInZone } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
 import { useMe } from '../lib/useMe';
+import { useEventDesign } from '../lib/useDesign';
 import { EventBar } from './EventBar';
 import { PlaceProposalModal } from './PlaceProposalModal';
 import { ProposalModal } from './ProposalModal';
@@ -64,6 +65,9 @@ export function ProposalBoard() {
   }, [load]);
 
   const event = bundle?.event;
+  // This page loads the event itself rather than through `useEventData`,
+  // so it takes the event's design itself too.
+  useEventDesign(slug, event);
   const timezone = event?.timezone ?? 'UTC';
 
   const days = useMemo(() => (event ? dateRange(event.startDate, event.endDate) : []), [event]);

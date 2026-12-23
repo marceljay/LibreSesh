@@ -17,6 +17,7 @@ import type {
   Role,
 } from '@shared/types';
 import { ApiError, api } from './api';
+import { useEventDesign } from './useDesign';
 
 type Status = 'loading' | 'login page' | 'ready' | 'error';
 
@@ -432,6 +433,10 @@ export function useEventData(slug: string): EventData {
    * here would put a password the login page had already scrubbed back into the URL.
    * Nothing else uses the fragment.
    */
+  // The pages inside an event call this hook, so this is where the page
+  // takes the event's design, and gives it back on the way out.
+  useEventDesign(slug, state.bundle?.event);
+
   const canonicalSlug = state.bundle?.event.slug;
   useEffect(() => {
     if (!canonicalSlug || canonicalSlug === slug) return;
