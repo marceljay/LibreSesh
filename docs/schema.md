@@ -110,6 +110,8 @@ erDiagram
     TEXT nostr_relays "nullable"
     TEXT nostr_triggers "default '['placed','up_next','digest']'"
     TEXT telegram_template "default '{title}[, by {speakers}]'"
+    TEXT design "default 'standard'"
+    INTEGER design_overridable "default 1"
   }
   identities {
     INTEGER id PK

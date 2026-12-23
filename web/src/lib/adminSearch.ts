@@ -110,6 +110,20 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     anchor: 'default-view',
   },
   {
+    id: 'design',
+    label: 'Design',
+    tab: 'settings',
+    keywords: 'look template theme font style appearance',
+    anchor: 'design',
+  },
+  {
+    id: 'design-own-choice',
+    label: 'Own choice of design',
+    tab: 'settings',
+    keywords: 'override pick different look personal lock everyone same',
+    anchor: 'design-own-choice',
+  },
+  {
     id: 'official-badge',
     label: 'Mark the official programme',
     tab: 'settings',

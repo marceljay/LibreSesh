@@ -1,6 +1,7 @@
 /** API payload types shared by the server and the web client. */
 
 import type { PermissionMatrix } from './capabilities.js';
+import type { Design } from './designs.js';
 
 export type Role = 'viewer' | 'user' | 'speaker' | 'admin';
 export type SessionType = 'official' | 'open';
@@ -147,6 +148,11 @@ export interface EventDto extends EventSummary {
    * turning it back on brings it back untouched.
    */
   pitchesEnabled: boolean;
+  /** The design everyone sees this event in. Chosen by an organiser. */
+  design: Design;
+  /** Whether a person may pick another design for themselves, in their own
+   *  browser. Off, everyone sees `design`. */
+  designOverridable: boolean;
   /** The programme is published to Nostr: the forms say so and offer the opt-out. */
   nostrEnabled: boolean;
 }
@@ -510,6 +516,8 @@ export interface EventExport {
     auditKeep?: number;
     showOfficialBadge?: boolean;
     pitchesEnabled?: boolean;
+    design?: Design;
+    designOverridable?: boolean;
   };
   /**
    * Who may do what, as the effective matrix — every capability, with the

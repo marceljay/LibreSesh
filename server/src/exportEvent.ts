@@ -13,6 +13,7 @@ import type {
 import { NameResolver } from './eventIdentity.js';
 import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './mappers.js';
 import { getPermissions } from './permissions.js';
+import { parseDesign } from './shared/designs.js';
 import { trackWindowsFor } from './trackHours.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
 import type { EventExport } from './shared/types.js';
@@ -68,6 +69,8 @@ export function exportEvent(
             auditKeep: event.audit_keep,
             showOfficialBadge: event.show_official_badge === 1,
             pitchesEnabled: event.pitches_enabled === 1,
+            design: parseDesign(event.design),
+            designOverridable: event.design_overridable === 1,
           }
         : {}),
     },

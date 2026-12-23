@@ -1,3 +1,4 @@
+import type { Design } from '@shared/designs';
 import type { EventDto, ViewMode } from '@shared/types';
 import { fmtMin } from './format';
 
@@ -14,6 +15,8 @@ export interface SettingsDraft {
   defaultView: ViewMode;
   showOfficialBadge: boolean;
   pitchesEnabled: boolean;
+  design: Design;
+  designOverridable: boolean;
   userRoleLabel: string;
   viewerPassword: string;
   userPassword: string;
@@ -43,6 +46,8 @@ export function settingsChanged(draft: SettingsDraft, event: EventDto): boolean 
     draft.defaultView !== event.defaultView ||
     draft.showOfficialBadge !== event.showOfficialBadge ||
     draft.pitchesEnabled !== event.pitchesEnabled ||
+    draft.design !== event.design ||
+    draft.designOverridable !== event.designOverridable ||
     draft.userRoleLabel.trim() !== event.userRoleLabel ||
     draft.viewerPassword !== '' ||
     draft.userPassword !== '' ||

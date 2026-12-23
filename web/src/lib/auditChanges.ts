@@ -1,4 +1,5 @@
 import { CAPABILITIES } from '@shared/capabilities';
+import { designLabel, parseDesign } from '@shared/designs';
 import type { AuditChangeDto, AuditValue } from '@shared/types';
 import { fmtMin } from './format';
 
@@ -38,6 +39,8 @@ const SETTING_LABELS: Record<string, string> = {
   auditKeep: 'Audit entries to keep',
   showOfficialBadge: 'Mark the official programme',
   pitchesEnabled: 'Pitch board',
+  design: 'Design',
+  designOverridable: 'People can pick their own design',
   archived: 'Archived',
   viewerPassword: 'Viewer password',
   userPassword: 'Attendee password',
@@ -66,12 +69,15 @@ function settingValue(field: string, value: AuditValue): string {
       return typeof value === 'number' ? `${value} days` : String(value);
     case 'defaultView':
       return value === 'cal' ? 'Calendar' : value === 'list' ? 'List' : String(value);
+    case 'design':
+      return typeof value === 'string' ? designLabel(parseDesign(value)) : String(value);
     case 'auditKeep':
       return value === 0 ? 'everything' : Number(value).toLocaleString();
     case 'archived':
       return value === true ? 'yes' : value === false ? 'no' : String(value);
     case 'showOfficialBadge':
     case 'pitchesEnabled':
+    case 'designOverridable':
       return onOff(value);
     default:
       return typeof value === 'string' ? `“${value}”` : String(value);

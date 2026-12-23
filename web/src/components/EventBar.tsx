@@ -123,6 +123,7 @@ export function EventBar({
             onCalendar={setCalendar}
             displayName={bundle.displayName}
             slug={slug}
+            event={bundle.event}
             role={bundle.role}
             userLabel={event.userRoleLabel}
             people={bundle.people}

@@ -17,6 +17,26 @@
     sans-serif;
 }
 
+/* Designs (server/src/shared/designs.ts lists them, src/lib/useDesign.ts
+   applies them). An organiser picks one per event. The standard design is
+   everything else in this file; each other design is one block here, keyed
+   on the `data-design` attribute the app sets on <html> inside that event,
+   that overrides tokens. Unlayered, so it
+   wins over `@theme`. A design leaves the type scale (`--text-*`) alone:
+   the readability work owns those sizes.
+
+   `alternative` is a placeholder that changes only the text font. It uses
+   fonts already on the device, so it downloads nothing and does not settle
+   which web font the standard design ships. The stack is picked for small
+   interface text: each face was drawn for screens and has lining numerals,
+   which a schedule full of times needs (Georgia's old-style numerals are why
+   it comes last). Charter on Apple devices, Cambria on Windows, Noto Serif
+   on Android. */
+:root[data-design='alternative'] {
+  --font-sans:
+    Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', Georgia, ui-serif, serif;
+}
+
 /* Custom Vite layout: the app lives one level up from this CSS file. Explicit
    so index.html's classes are scanned alongside src/. */
 @source '..';
