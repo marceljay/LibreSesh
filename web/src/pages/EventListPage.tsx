@@ -107,7 +107,7 @@ export function EventListPage() {
         {/* The list is no longer the front door, so the logo has somewhere to
             go: `/` is what this is, for whoever landed here first. */}
         <Link to="/" className="flex shrink-0 items-center" aria-label="LibreSesh home">
-          <Logo className="h-11 w-auto sm:h-14" />
+          <Logo animate className="h-11 w-auto sm:h-14" />
         </Link>
         <div className="ms-auto flex items-center gap-2">
           <ThemeToggle />

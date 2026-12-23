@@ -1098,6 +1098,16 @@ w-48`, the other `w-full` — so they are exempted by name in
 
 ## Low Priority / Ideas
 
+- **The mark's plus on an open slot.** [LIB-252] Left out of the logo v3
+  change on purpose. The round 3 logo sheet has the plus reach for the edges
+  of an open slot on hover and focus (75% to full size, 160 ms), and on a
+  claim run its crossbar out before the slot fills in sage over 320 ms. The
+  plus is ink on light or off-white on ink, never red, never white on green,
+  and always has a label beside it. New UI in `Calendar.tsx`, which has no
+  plus today; where it applies is not decided. The X avatar and header, the
+  poster and the GitHub social preview still carry the old mark and are
+  outside the repository.
+
 - **Decision · Measure the header row instead of guessing at it.** [LIB-194]
   Deferred on 2026-09-10, with the reasoning worth keeping. CSS cannot ask
   whether hiding something would prevent a wrap — no such query exists, and
