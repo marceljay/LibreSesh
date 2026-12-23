@@ -245,9 +245,7 @@ export function NewEventPage() {
             </ControlShell>
           </Field>
 
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Event passwords
-          </p>
+          <h2 className="mt-1 text-lg font-semibold text-foreground">Event passwords</h2>
           <p className="-mt-2 text-xs text-muted-foreground">
             One password per role: whoever types it gets that role. {BLANK_GENERATES} All three must
             differ — they are what tell the roles apart.

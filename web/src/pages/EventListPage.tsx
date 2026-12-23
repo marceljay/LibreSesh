@@ -26,7 +26,9 @@ function EventCard({ event }: { event: EventSummary }) {
       className="flex items-center gap-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-4 shadow-xs hover:shadow-sm"
     >
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{event.name}</div>
+        {/* Two lines, then the ellipsis: a long event name cut to one line
+            on a phone lost the half that told two events apart. */}
+        <div className="line-clamp-2 text-lg font-semibold leading-snug">{event.name}</div>
         <div className="text-xs text-muted-foreground">
           {fmtRange(event.startDate, event.endDate)}
           {event.archived && ' · archived'}
@@ -49,7 +51,9 @@ function EventCards({ events }: { events: EventSummary[] }) {
   );
 }
 
-const headingClass = 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground';
+/* A heading, at heading size and in the page's own ink. It was 12px spaced
+   capitals in grey, which read as a caption under nothing. */
+const headingClass = 'mb-2 text-lg font-semibold text-foreground';
 const noteClass = 'mb-3 max-w-[70ch] text-xs leading-5 text-muted-foreground';
 
 export function EventListPage() {
@@ -112,13 +116,13 @@ export function EventListPage() {
           <ThemeToggle />
           <Link
             to="/import"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
+            className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
           >
             Import
           </Link>
           <Link
             to="/new"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
+            className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
           >
             New event
           </Link>
@@ -163,7 +167,7 @@ export function EventListPage() {
             Demo events
             {/* The same amber pill the login page and the About dialog use for
                 "this is a demo" — one visual word for one idea. */}
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold normal-case tracking-normal text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
               sample data
             </span>
           </h2>
@@ -181,7 +185,7 @@ export function EventListPage() {
             type="button"
             onClick={() => setShowArchived(!showArchived)}
             aria-expanded={showArchived}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-400 dark:hover:border-stone-400"
+            className="inline-flex min-h-11 items-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-400 dark:hover:border-stone-400"
           >
             {showArchived ? 'Hide archived' : `Archived (${archived.length})`}
           </button>

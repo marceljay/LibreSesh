@@ -491,7 +491,7 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
         </Link>
         <Link
           to="/events"
-          className="text-xs font-medium text-muted-foreground hover:text-stone-900 hover:underline dark:hover:text-stone-100"
+          className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground hover:text-stone-900 hover:underline dark:hover:text-stone-100"
         >
           All events
         </Link>
@@ -760,18 +760,18 @@ export function Login({ slug, eventName, me, onEntered, speakerLinkFailed = fals
                "speaker": the person holding a code was told they are a speaker
                and nothing else, and "already here on another device" is not a
                sentence they would recognise themselves in. */
-            <div className="flex flex-col items-start gap-1.5">
+            <div className="flex flex-col items-start">
               <button
                 type="button"
                 onClick={() => openLink('speaker')}
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold ${linkClass}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold ${linkClass}`}
               >
                 <SpeakerIcon className="h-3.5 w-3.5" />I have a speaker code
               </button>
               <button
                 type="button"
                 onClick={() => openLink('device')}
-                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline hover:text-stone-700 dark:hover:text-stone-200"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs text-muted-foreground underline hover:text-stone-700 dark:hover:text-stone-200"
               >
                 <DevicesIcon className="h-3.5 w-3.5" />
                 I’m already here on another device
