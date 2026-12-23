@@ -38,7 +38,35 @@ const ctaSecondaryClass =
   `${ctaShape} px-5 py-3 text-sm shadow-xs border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:shadow-md ` +
   'dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-500';
 
-type Feature = { title: string; text: string };
+type Feature = { title: string; text: string; icon: React.ReactNode };
+
+/**
+ * One glyph per feature, drawn to the convention in `components/icons.tsx`:
+ * a 16×16 box, a 1.6 stroke, `currentColor`. They live here and not there
+ * because nothing else uses them — that file is the app's controls, and
+ * these are illustrations for one page. Decorative: the card's title is the
+ * name, so the tile is hidden from assistive tech.
+ */
+function FeatureIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 items-center justify-center rounded-lg bg-highlight/40 text-stone-900 dark:bg-highlight/15 dark:text-highlight"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {children}
+      </svg>
+    </span>
+  );
+}
 
 /**
  * The feature lists below the hero. The same ground as README §Features, cut
@@ -49,26 +77,65 @@ type Feature = { title: string; text: string };
 const FOR_EVERYONE: Feature[] = [
   {
     title: 'A live schedule',
+    // A grid with a header row — the schedule.
+    icon: (
+      <FeatureIcon>
+        <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+        <path d="M2.5 6.5h11M6.5 6.5v7" />
+      </FeatureIcon>
+    ),
     text: 'Grid and list views, a line showing what is on now, search, and filters by room, track and tag.',
   },
   {
     title: 'Your own agenda',
+    // A star — the same mark a starred session carries.
+    icon: (
+      <FeatureIcon>
+        <path d="m8 2.2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.4l-3.6 1.9.7-4L2.2 6.5l4-.6z" />
+      </FeatureIcon>
+    ),
     text: 'Star sessions, get warned when two of them clash, and take the result into your calendar app.',
   },
   {
     title: 'Sessions from attendees',
+    // A plus in a dashed box — an open slot being claimed.
+    icon: (
+      <FeatureIcon>
+        <rect x="2.5" y="2.5" width="11" height="11" rx="2" strokeDasharray="2 2.4" />
+        <path d="M8 5.5v5M5.5 8h5" />
+      </FeatureIcon>
+    ),
     text: 'Draw a session straight onto the grid, or pitch an idea and let others register interest.',
   },
   {
     title: 'Notes, links and questions',
+    // A speech bubble.
+    icon: (
+      <FeatureIcon>
+        <path d="M2.5 4A1.5 1.5 0 0 1 4 2.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z" />
+      </FeatureIcon>
+    ),
     text: 'Every session has a place for them, so the conversation stays with the session.',
   },
   {
     title: 'Mentions and notifications',
+    // A bell.
+    icon: (
+      <FeatureIcon>
+        <path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3zM6.75 14.25h2.5" />
+      </FeatureIcon>
+    ),
     text: 'Hear when someone mentions you or a session you starred moves. Nothing is sent by email.',
   },
   {
     title: 'Series and formats',
+    // Two arrows in a loop — a session that repeats.
+    icon: (
+      <FeatureIcon>
+        <path d="M3 7V6a2 2 0 0 1 2-2h7.5M10.5 2l2 2-2 2" />
+        <path d="M13 9v1a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2" />
+      </FeatureIcon>
+    ),
     text: 'Repeat a session across several days, and say what it is: a talk, a workshop, a panel, a jam.',
   },
 ];
@@ -76,26 +143,63 @@ const FOR_EVERYONE: Feature[] = [
 const FOR_ORGANISERS: Feature[] = [
   {
     title: 'Your programme, your structure',
+    // Three columns of different lengths — rooms on the grid.
+    icon: (
+      <FeatureIcon>
+        <path d="M2.5 3.5h3v9h-3zM6.5 3.5h3v5.5h-3zM10.5 3.5h3v7.5h-3z" />
+      </FeatureIcon>
+    ),
     text: 'Define rooms, tracks, tags, formats and breaks, then drag and resize sessions on the grid.',
   },
   {
-    title: 'Rooms booked by role',
-    text: 'Decide for each room whether attendees or speakers may book it, and between which hours.',
+    title: 'Keynotes that hold the floor',
+    // A flag.
+    icon: (
+      <FeatureIcon>
+        <path d="M4 14V2.5M4 3h8.5l-2 2.75 2 2.75H4" />
+      </FeatureIcon>
+    ),
+    text: 'Mark a session as one everyone should be at, and attendees cannot book against it.',
   },
   {
     title: 'Roles and permissions',
+    // A key.
+    icon: (
+      <FeatureIcon>
+        <circle cx="5.5" cy="10.5" r="3" />
+        <path d="M7.7 8.3 13 3M11 5l1.5 1.5" />
+      </FeatureIcon>
+    ),
     text: 'Viewers, attendees, speakers, organisers. Which role may do what is set per event.',
   },
   {
     title: 'Moderation and undo',
+    // An arrow turning back — undo.
+    icon: (
+      <FeatureIcon>
+        <path d="M3 6.5h6.5a3.5 3.5 0 0 1 0 7H6M5.5 4 3 6.5 5.5 9" />
+      </FeatureIcon>
+    ),
     text: 'Hide any contribution, restore deleted sessions from the trash, and see every change by name in the audit log.',
   },
   {
     title: 'Backup and re-use',
+    // An arrow down onto a line — export.
+    icon: (
+      <FeatureIcon>
+        <path d="M8 2.5V10M5 7.5l3 3 3-3M3 13.5h10" />
+      </FeatureIcon>
+    ),
     text: 'Export an event as JSON and import it again to run the next edition.',
   },
   {
     title: 'Announcements',
+    // A megaphone.
+    icon: (
+      <FeatureIcon>
+        <path d="M2.5 6.5v3h2l5 3v-9l-5 3zM12 6.5a2.5 2.5 0 0 1 0 3" />
+      </FeatureIcon>
+    ),
     text: 'Post what is coming up into the event\u2019s Telegram group, or publish the programme to Nostr.',
   },
 ];
@@ -112,7 +216,8 @@ function FeatureGroup({ heading, features }: { heading: string; features: Featur
             key={feature.title}
             className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-900"
           >
-            <p className="font-semibold">{feature.title}</p>
+            {feature.icon}
+            <p className="mt-3 font-semibold">{feature.title}</p>
             <p className="mt-1 text-sm leading-6 text-stone-600 dark:text-stone-300">
               {feature.text}
             </p>
@@ -176,8 +281,7 @@ export function LandingPage() {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-14">
         <div className="flex flex-col gap-6">
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            {/* The one flash of brand colour on the page, on the two words that
-                are the claim. `--color-highlight` is the same yellow the board
+            {/* The brand colour, on the two words that are the claim. `--color-highlight` is the same yellow the board
                 marks the current session with. */}
             <span className="underline decoration-highlight decoration-4 underline-offset-4">
               Live schedule
@@ -244,6 +348,12 @@ export function LandingPage() {
 
         <FeatureGroup heading="For everyone at the event" features={FOR_EVERYONE} />
         <FeatureGroup heading="For organisers" features={FOR_ORGANISERS} />
+
+        {/* The cards are a selection. The whole list has a page, so that it
+            has an address someone can be sent. */}
+        <Link to="/features" className={`${linkClass} self-start text-sm font-semibold`}>
+          See the full feature list &rarr;
+        </Link>
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-700 dark:bg-stone-900">
           <div>

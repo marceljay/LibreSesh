@@ -42,8 +42,9 @@ describe('the root is a landing page, not the event list', () => {
 
 describe('the logo goes home, and the list keeps its own way back', () => {
   it('sends every logo to `/`, under one label', () => {
-    // Three of them: the event bar (one row, every page of an event), the
-    // list itself, and the login page (2026-09-07, the one page that had none).
+    // Four of them: the event bar (one row, every page of an event), the
+    // list itself, the login page (2026-09-07, the one page that had none)
+    // and the features page.
     // They used to mean "all events"; they mean "home" now, and the label has
     // to move with the target or it describes the old destination.
     const logos = tsxFiles(WEB_SRC).flatMap((file) => {
@@ -52,7 +53,7 @@ describe('the logo goes home, and the list keeps its own way back', () => {
         (match) => ({ file, to: /to="([^"]+)"/.exec(match[0])?.[1] }),
       );
     });
-    expect(logos).toHaveLength(3);
+    expect(logos).toHaveLength(4);
     expect(logos.every((logo) => logo.to === '/')).toBe(true);
   });
 
@@ -114,6 +115,13 @@ describe('the features sit further down the same page', () => {
     expect(landing).toContain('href="#features"');
     expect(landing).toContain('heading="For everyone at the event"');
     expect(landing).toContain('heading="For organisers"');
+  });
+
+  it('gives the full list a page of its own, one click away', () => {
+    // The cards are a selection; `/features` is everything, at an address
+    // that can be sent to someone asking "does it do X?".
+    expect(app).toMatch(/<Route path="\/features" element=\{<FeaturesPage \/>\} \/>/);
+    expect(landing).toContain('to="/features"');
   });
 });
 

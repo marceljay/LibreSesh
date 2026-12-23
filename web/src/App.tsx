@@ -21,6 +21,7 @@ const named = <T extends string>(
 ) => lazy(() => loader().then((m) => ({ default: m[name] })));
 
 const LandingPage = named(() => import('./pages/LandingPage'), 'LandingPage');
+const FeaturesPage = named(() => import('./pages/FeaturesPage'), 'FeaturesPage');
 const EventListPage = named(() => import('./pages/EventListPage'), 'EventListPage');
 const NewEventPage = named(() => import('./pages/NewEventPage'), 'NewEventPage');
 const ImportPage = named(() => import('./pages/ImportPage'), 'ImportPage');
@@ -59,6 +60,7 @@ export function App() {
                       is a page you choose to open, not the front door. A public box
                       published its whole event list to anyone who loaded the root. */}
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/features" element={<FeaturesPage />} />
                   <Route path="/events" element={<EventListPage />} />
                   <Route path="/new" element={<NewEventPage />} />
                   <Route path="/import" element={<ImportPage />} />
