@@ -106,6 +106,17 @@ describe('the landing page says what this is', () => {
   });
 });
 
+describe('the features sit further down the same page', () => {
+  it('lists them for both audiences, under an anchor the hero links to', () => {
+    // One page, not a subpage: the hero stays the first screen and the
+    // feature list is reached by scrolling or by the in-page link.
+    expect(landing).toContain('id="features"');
+    expect(landing).toContain('href="#features"');
+    expect(landing).toContain('heading="For everyone at the event"');
+    expect(landing).toContain('heading="For organisers"');
+  });
+});
+
 describe('the board preview is markup, not a screenshot', () => {
   it('carries both themes', () => {
     // The reason it is not the design draft's PNG: a screenshot has one theme

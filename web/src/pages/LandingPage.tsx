@@ -38,6 +38,91 @@ const ctaSecondaryClass =
   `${ctaShape} px-5 py-3 text-sm shadow-xs border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:shadow-md ` +
   'dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:border-stone-500';
 
+type Feature = { title: string; text: string };
+
+/**
+ * The feature lists below the hero. The same ground as README §Features, cut
+ * to one line each: the README is read by someone deciding whether to deploy,
+ * this by someone deciding whether to keep scrolling. A feature added there
+ * does not have to be added here.
+ */
+const FOR_EVERYONE: Feature[] = [
+  {
+    title: 'A live schedule',
+    text: 'Grid and list views, a line showing what is on now, search, and filters by room, track and tag.',
+  },
+  {
+    title: 'Your own agenda',
+    text: 'Star sessions, get warned when two of them clash, and take the result into your calendar app.',
+  },
+  {
+    title: 'Sessions from attendees',
+    text: 'Draw a session straight onto the grid, or pitch an idea and let others register interest.',
+  },
+  {
+    title: 'Notes, links and questions',
+    text: 'Every session has a place for them, so the conversation stays with the session.',
+  },
+  {
+    title: 'Mentions and notifications',
+    text: 'Hear when someone mentions you or a session you starred moves. Nothing is sent by email.',
+  },
+  {
+    title: 'Series and formats',
+    text: 'Repeat a session across several days, and say what it is: a talk, a workshop, a panel, a jam.',
+  },
+];
+
+const FOR_ORGANISERS: Feature[] = [
+  {
+    title: 'Your programme, your structure',
+    text: 'Define rooms, tracks, tags, formats and breaks, then drag and resize sessions on the grid.',
+  },
+  {
+    title: 'Rooms booked by role',
+    text: 'Decide for each room whether attendees or speakers may book it, and between which hours.',
+  },
+  {
+    title: 'Roles and permissions',
+    text: 'Viewers, attendees, speakers, organisers. Which role may do what is set per event.',
+  },
+  {
+    title: 'Moderation and undo',
+    text: 'Hide any contribution, restore deleted sessions from the trash, and see every change by name in the audit log.',
+  },
+  {
+    title: 'Backup and re-use',
+    text: 'Export an event as JSON and import it again to run the next edition.',
+  },
+  {
+    title: 'Announcements',
+    text: 'Post what is coming up into the event\u2019s Telegram group, or publish the programme to Nostr.',
+  },
+];
+
+function FeatureGroup({ heading, features }: { heading: string; features: Feature[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+        {heading}
+      </h3>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature) => (
+          <li
+            key={feature.title}
+            className="rounded-xl border border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-900"
+          >
+            <p className="font-semibold">{feature.title}</p>
+            <p className="mt-1 text-sm leading-6 text-stone-600 dark:text-stone-300">
+              {feature.text}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * The front door.
  *
@@ -88,7 +173,7 @@ export function LandingPage() {
           track is the width that is there, and the rows inside already know
           how to take the squeeze (the address truncates, the cards truncate,
           the buttons wrap). */}
-      <div className="grid flex-1 grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-14">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-x-14">
         <div className="flex flex-col gap-6">
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             {/* The one flash of brand colour on the page, on the two words that
@@ -101,9 +186,8 @@ export function LandingPage() {
           </h1>
 
           <p className="max-w-[42ch] text-base leading-7 text-stone-600 dark:text-stone-300">
-            Attendees add sessions to the shared schedule or pitch ideas. You can tailor the event
-            with rooms and tracks to your gusto. People can get in without needing to sign up. Open
-            source and privacy preserving. And the best: it's free without ads.
+            One shared schedule. Attendees add sessions and pitch ideas, you set the rooms and
+            tracks. No sign-up. No ads. Free, open source and privacy-friendly.
           </p>
 
           <div className="flex flex-wrap gap-3">
@@ -126,6 +210,12 @@ export function LandingPage() {
             </a>
           </div>
 
+          {/* A plain in-page anchor, not a router link: the features are
+              further down this same document. */}
+          <a href="#features" className={`${linkClass} text-sm font-medium`}>
+            See what it can do &darr;
+          </a>
+
           {/* Most people who load this page were handed a link to one event and
               nothing else. Tell them they are already done rather than making
               them hunt for their event in a list they have no business in. */}
@@ -138,7 +228,43 @@ export function LandingPage() {
         <BoardPreview />
       </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
+      <section
+        id="features"
+        aria-labelledby="features-heading"
+        className="flex scroll-mt-8 flex-col gap-8 border-t border-stone-200 pt-10 dark:border-stone-700"
+      >
+        <div className="flex flex-col gap-2">
+          <h2 id="features-heading" className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Everything an event day needs
+          </h2>
+          <p className="max-w-[60ch] text-base leading-7 text-stone-600 dark:text-stone-300">
+            Built for events where the programme changes while it is happening.
+          </p>
+        </div>
+
+        <FeatureGroup heading="For everyone at the event" features={FOR_EVERYONE} />
+        <FeatureGroup heading="For organisers" features={FOR_ORGANISERS} />
+
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-5 dark:border-stone-700 dark:bg-stone-900">
+          <div>
+            <p className="font-semibold">Free. No ads. Open source.</p>
+            <p className="mt-1 text-sm leading-6 text-stone-600 dark:text-stone-300">
+              Run it on your own server and your event&rsquo;s data stays with you.
+            </p>
+          </div>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={ctaSecondaryClass}
+          >
+            <GitHubMark className="h-4 w-4" />
+            Get it on GitHub
+          </a>
+        </div>
+      </section>
+
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
         <span>Two links, two roles: viewers read the board, attendees add sessions.</span>
         {/* The licence and the source, together, at the bottom — where a
             project's provenance is looked for. The mark rather than the word
