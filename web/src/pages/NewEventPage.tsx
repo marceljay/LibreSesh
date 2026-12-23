@@ -1,9 +1,11 @@
 import { errorText } from '../lib/errorText';
+import { InviteNotice } from '../components/InviteNotice';
 import { PasswordNote } from '../components/PasswordNote';
 import { BLANK_GENERATES, TIER_NOTE } from '../../../server/src/shared/passwordAdvice';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
+import { forgetEventInvite, useEventInvite } from '../lib/useEventInvite';
 import type { GeneratedPasswords } from '../../../server/src/shared/types';
 import {
   BackLink,
@@ -29,10 +31,17 @@ const todayIso = (): string => new Date().toISOString().slice(0, 10);
 /**
  * Creating an event needs the instance password (SPEC §3.3) — the server's own
  * password, not an event's. See the copy below for what that means to a user.
+ *
+ * Or an invite from whoever holds that password (D9): opened as
+ * `/new#invite=…`, the page asks for no instance password and the link is
+ * spent by the event it creates.
  */
 export function NewEventPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const invite = useEventInvite();
+  // An invite made for one address fills the slug in and holds it there.
+  const boundSlug = invite.state === 'open' ? invite.slug : null;
   const [instanceKey, setInstanceKey] = useState('');
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -50,6 +59,10 @@ export function NewEventPage() {
     generated: GeneratedPasswords;
   } | null>(null);
 
+  useEffect(() => {
+    if (boundSlug) setSlug(boundSlug);
+  }, [boundSlug]);
+
   const slugify = (value: string): string =>
     value
       .toLowerCase()
@@ -61,19 +74,24 @@ export function NewEventPage() {
     setBusy(true);
     setError(null);
     try {
-      const created = await api.createEvent(instanceKey, {
-        name: name.trim(),
-        slug: slug || slugify(name),
-        timezone,
-        startDate,
-        endDate,
-        // Blank means "generate one" — sending '' would fail the 6-character
-        // minimum instead.
-        ...(viewerPassword ? { viewerPassword } : {}),
-        ...(userPassword ? { userPassword } : {}),
-        ...(adminPassword ? { adminPassword } : {}),
-        userRoleLabel: userRoleLabel.trim() || 'attendee',
-      });
+      const created = await api.createEvent(
+        invite.state === 'none' ? { instanceKey } : { invite: invite.token },
+        {
+          name: name.trim(),
+          slug: slug || slugify(name),
+          timezone,
+          startDate,
+          endDate,
+          // Blank means "generate one" — sending '' would fail the 6-character
+          // minimum instead.
+          ...(viewerPassword ? { viewerPassword } : {}),
+          ...(userPassword ? { userPassword } : {}),
+          ...(adminPassword ? { adminPassword } : {}),
+          userRoleLabel: userRoleLabel.trim() || 'attendee',
+        },
+      );
+      // Spent by the event it just made; the next visit here starts clean.
+      forgetEventInvite();
       const generated = created.generatedPasswords ?? {};
       if (Object.keys(generated).length > 0) {
         // Hashed on the way in, so this screen is the only chance to read
@@ -128,27 +146,38 @@ export function NewEventPage() {
     <div className="mx-auto max-w-lg px-4 py-10">
       <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Create an event</h1>
-      <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
-        Two different kinds of password are involved. The <strong>instance password</strong> belongs
-        to this server and lets you create an event at all. The three{' '}
-        <strong>event passwords</strong> are the ones you hand out afterwards, and they decide what
-        each person can do inside your event.
-      </p>
+      {invite.state === 'none' ? (
+        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+          Two different kinds of password are involved. The <strong>instance password</strong>{' '}
+          belongs to this server and lets you create an event at all. The three{' '}
+          <strong>event passwords</strong> are the ones you hand out afterwards, and they decide
+          what each person can do inside your event.
+        </p>
+      ) : (
+        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+          The three <strong>event passwords</strong> below are the ones you hand out afterwards, and
+          they decide what each person can do inside your event.
+        </p>
+      )}
 
       <div className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-5 shadow-xs">
         <FormStack>
-          <Field
-            label="Instance password"
-            hint="Set by whoever runs this server, shared by everyone allowed to create events here. It is not one of your event’s passwords and grants nothing inside an event — if you don’t have it, ask the person hosting this instance."
-          >
-            <ControlShell>
-              <TextInput
-                type="password"
-                value={instanceKey}
-                onChange={(e) => setInstanceKey(e.target.value)}
-              />
-            </ControlShell>
-          </Field>
+          {invite.state === 'none' ? (
+            <Field
+              label="Instance password"
+              hint="Set by whoever runs this server, shared by everyone allowed to create events here. It is not one of your event’s passwords and grants nothing inside an event — if you don’t have it, ask the person hosting this instance."
+            >
+              <ControlShell>
+                <TextInput
+                  type="password"
+                  value={instanceKey}
+                  onChange={(e) => setInstanceKey(e.target.value)}
+                />
+              </ControlShell>
+            </Field>
+          ) : (
+            <InviteNotice invite={invite} />
+          )}
 
           <Field label="Event name">
             <ControlShell>
@@ -168,6 +197,7 @@ export function NewEventPage() {
                 value={slug}
                 onChange={(e) => setSlug(slugify(e.target.value))}
                 placeholder={slugify(name) || 'your-event'}
+                readOnly={boundSlug !== null}
               />
             </ControlShell>
           </Field>
@@ -251,7 +281,7 @@ export function NewEventPage() {
         <PrimaryButton
           className="mt-4 w-full py-2 text-sm"
           onClick={() => void submit()}
-          disabled={busy}
+          disabled={busy || invite.state === 'checking' || invite.state === 'refused'}
         >
           {busy ? 'Creating…' : 'Create event'}
         </PrimaryButton>
@@ -264,6 +294,15 @@ export function NewEventPage() {
         </Link>{' '}
         instead — it builds the rooms, tracks and sessions in one go.
       </p>
+      {invite.state === 'none' && (
+        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          Hosting this instance and want someone else to create an event?{' '}
+          <Link to="/host" className="underline">
+            Send them an invite link
+          </Link>{' '}
+          instead of the instance password.
+        </p>
+      )}
     </div>
   );
 }

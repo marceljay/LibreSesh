@@ -82,6 +82,24 @@ curl -X POST 'https://example.org/api/events/import?dryRun=1' \
   -H 'Content-Type: application/json' --data @schedule.json
 ```
 
+To let somebody else create an event, do not pass this password on — mint an
+event invite with it and pass that instead:
+
+```bash
+curl -X POST https://example.org/api/event-invites \
+  -H "X-Instance-Key: $INSTANCE_ADMIN_PASSWORD" \
+  -H 'Content-Type: application/json' \
+  --data '{"note":"Dana, spring camp","expiresInDays":7}'
+# → { "invite": { … }, "token": "…" }   the token is shown this once
+```
+
+The holder sends the token as `X-Event-Invite` in place of `X-Instance-Key` on
+`POST /api/events` or `POST /api/events/import`. It creates one event and is
+spent by the request that succeeds; a failed request or a `?dryRun=1` leaves it
+open. It opens nothing else — not the backup, not other invites. Optional
+`slug` in the body binds the invite to one event address. In a browser the
+same token is the link `https://example.org/new#invite=<token>`.
+
 ### 3. A calendar token — read-only, cookie-free
 
 `POST /api/e/:slug/calendar-token` (needs a role) returns a token that then
@@ -284,6 +302,8 @@ change freely.
 | `name_required` | 400 | Entering an event without a display name |
 | `unauthorized` | 401 | No role here yet — send the password to `/auth` |
 | `forbidden` | 403 | Wrong password, or a role that is not enough |
+| `invite_unknown`, `invite_used`, `invite_revoked`, `invite_expired` | 403 | The event invite cannot be used, and why |
+| `invite_slug` | 403 | The invite is for a different event address; `details.slug` names it |
 | `not_found` | 404 | No such event, session, person… |
 | `name_taken` | 409 | That display name is held by someone else in this event |
 | `profile_exists` | 409 | A speaker profile of that name is waiting; re-send with `claimProfile` |
@@ -343,8 +363,13 @@ resolving, so a client written against the old name keeps working. Read
 | | |
 | --- | --- |
 | `GET /api/events` | Public list of events |
-| `POST /api/events` | Create one. `X-Instance-Key` |
-| `POST /api/events/import` | Build a whole event from one document. `X-Instance-Key`, `?dryRun=1` first |
+| `POST /api/events` | Create one. `X-Instance-Key` or `X-Event-Invite` |
+| `POST /api/events/import` | Build a whole event from one document. `X-Instance-Key` or `X-Event-Invite`, `?dryRun=1` first |
+| `POST /api/event-invites` | Mint a single-use invite that creates one event. `X-Instance-Key` |
+| `GET /api/event-invites` | Every invite and whether it is open, used, revoked or expired. `X-Instance-Key` |
+| `DELETE /api/event-invites/:id` | Withdraw an unused invite. `X-Instance-Key` |
+| `POST /api/events/:slug/organiser-password` | Replace a locked-out event's organiser password with a generated one, returned once. `X-Instance-Key` |
+| `GET /api/event-invites/current` | Whether the invite in `X-Event-Invite` is still open |
 | `POST /api/backup` | Encrypted whole-database download. `X-Instance-Key` |
 | `GET /api/me`, `PATCH /api/me` | This cookie's identity, and its display name |
 | `POST /api/me/link-code`, `POST /api/me/link` | Mint and redeem a device phrase |

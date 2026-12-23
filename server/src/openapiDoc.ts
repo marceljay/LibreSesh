@@ -29,7 +29,13 @@ import * as validation from './validation.js';
  * `/api/e/:slug`. The split is per exported router rather than per file:
  * `me.ts` and `backup.ts` each export one of both kinds.
  */
-const INSTANCE_ROUTERS = new Set(['meRoutes', 'eventRoutes', 'importRoutes', 'backupRoutes']);
+const INSTANCE_ROUTERS = new Set([
+  'meRoutes',
+  'eventRoutes',
+  'importRoutes',
+  'eventInviteRoutes',
+  'backupRoutes',
+]);
 
 const EXPORTED_ROUTER = /export function (\w+)/g;
 const MOUNTED_ROUTE = /router\.(get|post|put|patch|delete)\(\s*(['"`])([^'"`]*)\2/g;
@@ -46,6 +52,9 @@ export interface Endpoint {
   success: number;
   /** Gated by the instance password in `X-Instance-Key` rather than a cookie. */
   instanceKey: boolean;
+  /** Also opened by an event invite in `X-Event-Invite` (D9), or — where
+   *  `instanceKey` is false — by that alone. */
+  eventInvite: boolean;
   /** Route file the endpoint lives in, used as its OpenAPI tag. */
   tag: string;
 }
@@ -93,7 +102,8 @@ export function readEndpoints(routesDir: string): Endpoint[] {
         ...(schema && schema in validation ? { schema } : {}),
         // An untouched `res.json(…)` is a 200; anything else says so out loud.
         success: statuses.find((s) => s < 300) ?? 200,
-        instanceKey: body.includes('requireInstanceKey'),
+        instanceKey: body.includes('requireInstanceKey') || body.includes('requireEventCreation'),
+        eventInvite: body.includes('requireEventCreation') || body.includes('tryInvite('),
         tag: tagFor(file),
       });
     }
@@ -111,6 +121,12 @@ export const SUMMARIES: Record<string, string> = {
   'GET /api/events': 'Every event on this instance: names and dates, no schedule',
   'POST /api/events': 'Create an event',
   'POST /api/events/import': 'Build a whole event from one document',
+  'POST /api/events/{slug}/organiser-password':
+    'Replace an event’s organiser password with a generated one. Instance password',
+  'GET /api/event-invites': 'Every event invite and its state. Instance password',
+  'POST /api/event-invites': 'Mint a single-use link that creates one event',
+  'DELETE /api/event-invites/{id}': 'Withdraw an unused event invite',
+  'GET /api/event-invites/current': 'Whether the invite in the header is still open',
   'GET /api/me': 'Who this cookie is, its role per event, and the build',
   'PATCH /api/me': 'Rename yourself instance-wide',
   'POST /api/me/link': 'Redeem a device phrase and become that identity',
@@ -376,7 +392,12 @@ export function buildOpenApiDoc(routesDir: string, version: string): Record<stri
       default: { $ref: '#/components/responses/Error' },
     };
 
-    if (endpoint.instanceKey) operation.security = [{ instanceKey: [] }];
+    // A list is "any one of these": the password or, where accepted, an invite.
+    const gates = [
+      ...(endpoint.instanceKey ? [{ instanceKey: [] }] : []),
+      ...(endpoint.eventInvite ? [{ eventInvite: [] }] : []),
+    ];
+    if (gates.length > 0) operation.security = gates;
     if (endpoint.path.endsWith('/calendar.ics')) operation.security = [{ calendarToken: [] }];
 
     paths[endpoint.path] ??= {};
@@ -425,6 +446,13 @@ export function buildOpenApiDoc(routesDir: string, version: string): Record<stri
           in: 'header',
           name: 'X-Instance-Key',
           description: 'The instance password. Creating, importing, backing up.',
+        },
+        eventInvite: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'X-Event-Invite',
+          description:
+            'A single-use invite minted by the host. Creates or imports one event, nothing else.',
         },
         calendarToken: {
           type: 'apiKey',

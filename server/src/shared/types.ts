@@ -83,6 +83,32 @@ export interface ImportResult {
   generatedPasswords: GeneratedPasswords;
 }
 
+/** Where an event invite (D9) stands. Only `open` can still create an event. */
+export type EventInviteState = 'open' | 'used' | 'revoked' | 'expired';
+
+/** One event invite as the host sees it. The token is not part of it: it is
+ *  shown once when the invite is made and only its hash is kept. */
+export interface EventInviteDto {
+  id: number;
+  /** The host's own label for who the link was for. */
+  note: string | null;
+  /** Set when the invite can only create this one event address. */
+  slug: string | null;
+  createdAt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  /** The event it made, or null — unused, or the event has since been deleted. */
+  usedEvent: { slug: string; name: string } | null;
+  revokedAt: string | null;
+  state: EventInviteState;
+}
+
+/** What an invited person's browser learns about the link it was opened with. */
+export interface EventInviteCheck {
+  slug: string | null;
+  expiresAt: string;
+}
+
 export interface EventSummary {
   slug: string;
   name: string;

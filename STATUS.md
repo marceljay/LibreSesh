@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-23
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -37,6 +37,22 @@ that is where these break.
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
 ### Look at these (browser)
+
+**R41 · Event invite links (D9).** On `feat/event-invites` (worktree
+`.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
+Open `/host`, enter the instance password, make a link, and open it in a
+private window: the Create an event form shows the invite notice in place of
+the instance password field, and the address bar reads `/new`. Create the
+event; open the same link again and the form says it has been used and the
+button is off. Back on `/host` the row reads *Used* and names the event;
+**Withdraw** on an unused row makes its link refuse. Walked by
+`tests/eventInvites.test.ts` and once in Chromium against the built app; what
+needs eyes is the wording on `/host` and the notice, in both themes and on a
+phone. Also on `/host`, under *Locked-out organisers*: **Reset organiser
+password** on an event shows a new four-word password once, the old one
+stops working, and the event's log gains a "reset, as the instance host"
+line (`tests/organiserPasswordReset.test.ts`). Open question for you: `/host` is linked only from the foot of
+`/new` — say if it should be somewhere more visible, or nowhere.
 
 **R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
 `.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
@@ -362,8 +378,9 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D8 — settled 2026-12-19: a session is added from the
-grid by drawing it, LIB-244). Documents are named after the decision they carry, so a
+(highest used: D9 — settled 2026-12-20: event creation is delegated by a
+single-use invite link, not by sharing the instance password; D8 was drawing
+a session on the grid, LIB-244). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
 

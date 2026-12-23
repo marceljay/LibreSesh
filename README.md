@@ -141,6 +141,12 @@ tracks — which exercises the week rail and the Rooms / Tracks switch.
 Open <http://localhost:3000>. Demo passwords: `viewer2026`, `user2026`,
 `admin2026`. The instance password defaults to `dev-instance-password`.
 
+The instance password is for whoever hosts the instance. To let somebody else
+create an event, open `/host` and send them an invite link rather than the
+password: the link creates one event and then stops working, while the
+password also opens the download of the whole database. The same page resets the
+organiser password of an event whose organiser is locked out.
+
 The Vite dev server owns port 3000 and proxies `/api` to the API on 3001,
 so the port you open is the same in dev and in production.
 
