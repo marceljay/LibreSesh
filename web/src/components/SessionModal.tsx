@@ -406,7 +406,7 @@ export function SessionModal({
       description={
         isAdmin
           ? undefined
-          : 'What you add lives in a room anyone may book, and stays editable by you.'
+          : 'What you add lives in a room you may book, and stays editable by you.'
       }
       onClose={onCancel}
       wide
