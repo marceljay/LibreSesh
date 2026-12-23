@@ -15,6 +15,16 @@
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
+
+  /* Readability (the "Readability" spec in _planning/specs, step 1a). The
+     two small steps of the type scale each move up one notch: `text-xs` is 14px (was 12) and `text-sm`
+     is 16px (was 14), so secondary text clears 14px and anything read in
+     order to act is 16px. Line heights keep Tailwind's own ratio for the
+     size each step now has. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
 }
 
 /* A dense display is one where text sits in a fixed or shared space: the
@@ -191,9 +201,10 @@
 }
 
 /* Safari on iOS zooms the page in when you focus a field whose text is under
-   16px and does not zoom back out. Our fields are `text-sm` (14px) by design on
-   a desktop, so raise the floor only on a coarse pointer. Checkboxes and radios
-   carry no text and are left alone. */
+   16px and does not zoom back out. A `text-sm` field is 16px already, but one
+   inside a `data-dense` display is held at 14px and a `text-xs` field is 14px
+   everywhere, so the floor stays, on a coarse pointer only. Checkboxes and
+   radios carry no text and are left alone. */
 @media (pointer: coarse) {
   input:not([type='checkbox']):not([type='radio']),
   textarea:not([hidden]),

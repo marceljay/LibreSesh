@@ -216,12 +216,12 @@ export function AgendaPage() {
                                 {fmtMin(startMin)}–{fmtMin(endMin)}
                               </span>
                               {live && (
-                                <span className="rounded-sm bg-highlight px-1.5 py-0.5 text-[10px] font-bold text-stone-900">
+                                <span className="rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-bold text-stone-900">
                                   on now
                                 </span>
                               )}
                               {clashIds.has(session.id) && (
-                                <span className="rounded-sm bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
+                                <span className="rounded-sm bg-amber-200 px-1.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200">
                                   clash
                                 </span>
                               )}

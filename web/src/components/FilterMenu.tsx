@@ -116,7 +116,7 @@ export function FilterMenu({
                 className={`w-full rounded-lg border border-stone-500 bg-stone-50 py-1.5 ps-8 pe-3 text-xs outline-hidden dark:border-stone-500 dark:bg-stone-950 ${bareFieldFocusRing}`}
               />
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Narrows the schedule below. Filters live in the URL, so this view can be shared as a
               link.
             </p>
@@ -133,7 +133,7 @@ export function FilterMenu({
 
             {rooms.length > 0 && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Rooms
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ export function FilterMenu({
 
             {(tracks.length > 0 || hasUntracked) && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Tracks
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -185,7 +185,7 @@ export function FilterMenu({
 
             {tags.length > 0 && (
               <>
-                <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Tags
                 </h3>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -225,7 +225,7 @@ export function FilterMenu({
                   </span>
                   <ArrowRightIcon className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   These filters over every day of the event, on one page.
                 </p>
               </div>

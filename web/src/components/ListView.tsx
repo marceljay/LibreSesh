@@ -192,8 +192,12 @@ export function ListView({
                       )}
                       <div className="flex items-start gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold">{session.title}</div>
-                          <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {/* Two lines for the title and a wrapping line under
+                              it: at 16px a single line cut titles and speaker
+                              names that 14px had room for, and a card can
+                              grow where a grid block cannot. */}
+                          <div className="line-clamp-2 text-sm font-semibold">{session.title}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
                             {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? '—'}
                             {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
                           </div>

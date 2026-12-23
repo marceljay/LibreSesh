@@ -163,7 +163,7 @@ export function EventListPage() {
             Demo events
             {/* The same amber pill the login page and the About dialog use for
                 "this is a demo" — one visual word for one idea. */}
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.6875rem] font-semibold normal-case tracking-normal text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold normal-case tracking-normal text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
               sample data
             </span>
           </h2>

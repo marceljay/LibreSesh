@@ -157,7 +157,7 @@ function WindowFrame({ children }: { children: React.ReactNode }) {
         <span className="min-w-0 flex-1 truncate rounded-md bg-white px-2.5 py-1 text-center text-xs text-muted-foreground dark:bg-stone-900">
           example.libresesh.org/e/longconf-2026
         </span>
-        <span className="shrink-0 rounded-full border border-stone-300 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground dark:border-stone-600">
+        <span className="shrink-0 rounded-full border border-stone-300 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground dark:border-stone-600">
           Example
         </span>
       </div>

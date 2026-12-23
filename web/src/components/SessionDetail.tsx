@@ -691,7 +691,7 @@ export function SessionDetail({
   // The composer comes before the lists: with no rail to hold it, under the
   // lists would be under a hundred notes.
   const fact = 'min-w-0 px-0 py-3 sm:px-4 sm:py-0 sm:first:ps-0 sm:last:pe-0';
-  const factLabel = 'text-[11px] font-semibold uppercase tracking-wide text-muted-foreground';
+  const factLabel = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground';
   const factValue = 'mt-0.5 text-sm font-medium text-stone-900 dark:text-stone-100';
   const card =
     'rounded-2xl border border-stone-200 bg-white p-5 sm:p-8 dark:border-stone-700 dark:bg-stone-900';

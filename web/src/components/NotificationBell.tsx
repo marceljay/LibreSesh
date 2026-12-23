@@ -167,14 +167,12 @@ export function NotificationBell({
                     label={
                       <span className="flex flex-col">
                         <span className="font-medium">{k.label}</span>
-                        <span className="text-[11px] font-normal text-muted-foreground">
-                          {k.hint}
-                        </span>
+                        <span className="text-xs font-normal text-muted-foreground">{k.hint}</span>
                       </span>
                     }
                   />
                 ))}
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   These are yours, in this event only. Nothing is sent by email.
                 </p>
               </div>
@@ -207,7 +205,7 @@ export function NotificationBell({
                           {n.body}
                         </span>
                       )}
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {relativeTime(n.createdAt)}
                       </span>
                     </button>

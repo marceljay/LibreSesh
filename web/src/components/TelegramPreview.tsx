@@ -191,7 +191,7 @@ export function sampleRow(
 function Bubble({ when, children }: { when: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {when}
       </p>
       <div className="max-w-md rounded-2xl rounded-bl-sm bg-stone-100 px-3.5 py-2.5 text-sm leading-relaxed text-stone-800 dark:bg-stone-800 dark:text-stone-100">
@@ -271,7 +271,7 @@ export function TelegramPreview({
         {sends.digest && (
           <Bubble when={`Each morning at ${digest}`}>
             <p className="font-semibold">📋 {slot.dayLabel}</p>
-            <p className="mt-1 text-[11px] italic text-muted-foreground">
+            <p className="mt-1 text-xs italic text-muted-foreground">
               Always one line a session, whatever your line says.
             </p>
             <div className="mt-2 space-y-0.5 font-mono text-xs">

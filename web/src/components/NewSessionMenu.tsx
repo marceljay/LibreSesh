@@ -199,7 +199,7 @@ export function NewSessionMenu({
                 className={item}
               >
                 <span className="text-xs font-semibold">Add a session</span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   In a room, at a time, on the grid.
                 </span>
               </button>
@@ -218,7 +218,7 @@ export function NewSessionMenu({
                     <span className="font-normal text-muted-foreground">{pitchCount}</span>
                   )}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Just an idea — no room, no time. Organisers place the popular ones.
                 </span>
               </Link>
@@ -241,7 +241,7 @@ export function NewSessionMenu({
                       View drafts
                       <span className="font-normal text-muted-foreground">{draftCount}</span>
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       Kept off the schedule until someone publishes them.
                     </span>
                   </button>
@@ -260,7 +260,7 @@ export function NewSessionMenu({
                       <span aria-hidden="true">{arranging ? '✓' : '↕'}</span>
                       {arranging ? 'Done arranging' : 'Arrange sessions'}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {arranging
                         ? 'Drag mode is on. Turn it off when the grid is how you want it.'
                         : 'Drag a block to another time or room, or its bottom edge to change its length.'}

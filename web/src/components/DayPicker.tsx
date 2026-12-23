@@ -118,7 +118,7 @@ export function DayPicker({
                     It survives as the thing that tells you where you are in a
                     fortnight — which is all the rail was ever for. */}
                 {weeks.length > 1 && (
-                  <div className="flex items-baseline gap-2 px-2.5 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground">
+                  <div className="flex items-baseline gap-2 px-2.5 pb-1 pt-2 text-xs font-semibold text-muted-foreground">
                     <span>Week {i + 1}</span>
                     <span className="font-normal">
                       {dayRangeLabel(week[0] as string, week[week.length - 1] as string)}

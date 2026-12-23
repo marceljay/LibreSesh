@@ -575,9 +575,7 @@ function Rehearsal({
       <dl className={`mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6 ${stale ? 'opacity-50' : ''}`}>
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
-              {label}
-            </dt>
+            <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
             <dd className="text-sm font-semibold tabular-nums">{value}</dd>
           </div>
         ))}

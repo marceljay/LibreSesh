@@ -113,7 +113,7 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
                     {/* Which tab it is on, so picking it is not a surprise —
                         and so the next search for the same thing can skip the
                         box entirely. */}
-                    <span className="shrink-0 text-[11px] text-muted-foreground">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {tabLabel(setting.tab)}
                     </span>
                   </button>
