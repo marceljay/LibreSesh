@@ -1,3 +1,4 @@
+import { anyoneMayBook } from '@shared/roomBooking';
 import { Modal } from './Modal';
 import { useMemo, useState } from 'react';
 import type { ProposalDto, RoomDto, SessionDto } from '@shared/types';
@@ -130,7 +131,7 @@ export function PlaceProposalModal({
               {rooms.map((r) => (
                 <SelectItem key={r.id} value={r.id}>
                   {r.name}
-                  {r.openBooking ? ' (open)' : ''}
+                  {anyoneMayBook(r) ? ' (open)' : ''}
                 </SelectItem>
               ))}
             </SelectContent>

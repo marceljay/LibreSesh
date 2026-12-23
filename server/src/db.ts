@@ -128,9 +128,29 @@ export interface RoomRow {
   description: string;
   capacity: number | null;
   color: string;
-  open_booking: number;
+  /** Attendees may book this room (the attendee role is `user`). */
+  book_user: number;
+  /** Speakers may book this room. Independent of `book_user`. */
+  book_speaker: number;
+  /** The hours each role may book between, local minutes-of-day. Both null =
+   *  any hour; written as a pair, and cleared when the role's switch is off. */
+  user_start_min: number | null;
+  user_end_min: number | null;
+  speaker_start_min: number | null;
+  speaker_end_min: number | null;
   sort_order: number;
   deleted_at: string | null;
+}
+
+/** One day on which a role books a room between different hours. */
+export interface RoomWindowRow {
+  id: number;
+  room_id: number;
+  role: 'user' | 'speaker';
+  date: string;
+  start_min: number;
+  end_min: number;
+  created_at: string;
 }
 
 export interface TagRow {

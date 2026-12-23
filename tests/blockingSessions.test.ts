@@ -122,7 +122,7 @@ describe('sessions that hold the floor', () => {
       .expect(201);
   });
 
-  it('lets an organiser and a speaker through', async () => {
+  it('lets an organiser through, and nobody else', async () => {
     await keynote().expect(201);
     await admin
       .post('/api/e/testconf/sessions')
@@ -134,7 +134,12 @@ describe('sessions that hold the floor', () => {
         endsAt: at(DAY_ONE, KEYNOTE_END),
       })
       .expect(201);
-    await attendeeSession(speaker, KEYNOTE_START, KEYNOTE_END, secondOpenRoom).expect(201);
+    // A speaker passed too until D10; the hold now binds every role but the
+    // organiser's, so "everyone should be at this" means the speakers as well.
+    const res = await attendeeSession(speaker, KEYNOTE_START, KEYNOTE_END, secondOpenRoom).expect(
+      409,
+    );
+    expect(res.body.error.code).toBe('blocked');
   });
 
   it('stops an attendee dragging an existing session into the window', async () => {

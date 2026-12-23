@@ -221,7 +221,7 @@ export function TagEditor({
  * The row for adding one is a button until pressed. Most tracks never need it,
  * and its three fields sat open under every track's hours as if they did.
  */
-function TrackHoursFields({
+export function TrackHoursFields({
   start,
   end,
   windows,
@@ -236,7 +236,7 @@ function TrackHoursFields({
   end: string;
   windows: TrackWindowDto[];
   days: string[];
-  /** The event's day: a track's hours cannot reach outside it. */
+  /** The event's day: the hours cannot reach outside it. */
   dayStartMin: number;
   dayEndMin: number;
   onStart: (next: string) => void;

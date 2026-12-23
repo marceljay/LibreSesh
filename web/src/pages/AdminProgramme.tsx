@@ -311,6 +311,10 @@ export function AdminProgramme({
     <>
       <AdminRooms
         rooms={bundle.rooms}
+        days={dayList}
+        dayStartMin={event.dayStartMin}
+        dayEndMin={event.dayEndMin}
+        attendeeLabel={event.userRoleLabel}
         reordering={reordering}
         onCreate={addRoom}
         onPatch={patchRoom}

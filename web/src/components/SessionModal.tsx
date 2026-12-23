@@ -13,6 +13,7 @@ import type {
 } from '@shared/types';
 import { LINK_RULE, safeLink } from '@shared/links';
 import { windowLabel, windowOn } from '@shared/trackHours';
+import { anyoneMayBook, bookingFor, mayBook } from '@shared/roomBooking';
 import type { SessionWrite } from '../lib/api';
 import { fmtMin, minutesOf, place } from '../lib/format';
 import { clashAt, clashLabel, roomBusy } from '../lib/roomAvailability';
@@ -161,8 +162,8 @@ export function SessionModal({
   // session" notice, and a Save button disabled for want of a room to book:
   // no way to change the one thing that is theirs, the words.
   const allowedRooms = useMemo(
-    () => (isAdmin ? rooms : rooms.filter((r) => r.openBooking || r.id === session?.roomId)),
-    [isAdmin, rooms, session?.roomId],
+    () => (isAdmin ? rooms : rooms.filter((r) => mayBook(r, role) || r.id === session?.roomId)),
+    [isAdmin, role, rooms, session?.roomId],
   );
 
   const existing = session ? place(session, timezone) : null;
@@ -717,12 +718,21 @@ export function SessionModal({
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {allowedRooms.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.name}
-                      {r.openBooking ? ' (open)' : ''}
-                    </SelectItem>
-                  ))}
+                  {/* An organiser sees which rooms others may book. Anyone
+                      else sees the hours the room gives their role on the day
+                      being placed, as a track's are shown below: cheaper
+                      than a refusal after Save. */}
+                  {allowedRooms.map((r) => {
+                    const booking = isAdmin ? null : bookingFor(r, role);
+                    const hours = booking ? windowOn(booking, day) : null;
+                    return (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.name}
+                        {isAdmin && anyoneMayBook(r) ? ' (open)' : ''}
+                        {hours ? ` (${windowLabel(hours)})` : ''}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </Field>

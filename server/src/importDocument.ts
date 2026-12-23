@@ -34,11 +34,33 @@ const id = z.number().int();
 const minutes = z.number().int();
 const named = z.object({ id, name: z.unknown() }).passthrough();
 
+/** One role's hours on a room, as the export writes them; null when it may
+ *  not book the room. */
+const exportRoomHours = z
+  .object({
+    startMin: minutes.nullable().optional(),
+    endMin: minutes.nullable().optional(),
+    windows: z
+      .array(z.object({ date: z.unknown(), startMin: minutes, endMin: minutes }))
+      .optional(),
+  })
+  .nullable();
+
 const exportDocumentSchema = z
   .object({
     exportedAt: z.string().optional(),
     event: z.object({}).passthrough(),
-    rooms: z.array(named.extend({ sortOrder: z.number().optional() })).optional(),
+    rooms: z
+      .array(
+        named.extend({
+          sortOrder: z.number().optional(),
+          /** Absent on an export from before booking was per role. */
+          booking: z
+            .object({ user: exportRoomHours.optional(), speaker: exportRoomHours.optional() })
+            .optional(),
+        }),
+      )
+      .optional(),
     tracks: z
       .array(
         named.extend({
@@ -179,10 +201,35 @@ export function fromExport(body: unknown): { doc: unknown; warnings: string[] } 
 
   // Array order is column order, so `sortOrder` travels as position.
   if (rooms.length > 0) {
-    doc.rooms = rooms.map((room) => ({
-      name: room.name,
-      ...present(room, ['description', 'capacity', 'color', 'openBooking']),
-    }));
+    doc.rooms = rooms.map((room) => {
+      const row: Loose = {
+        name: room.name,
+        ...present(room, ['description', 'capacity', 'color']),
+      };
+      // An export from before booking was per role carries the one switch;
+      // it means the same thing to the importer, so it travels as it is.
+      if (room.booking === undefined) return { ...row, ...present(room, ['openBooking']) };
+      const booking: Loose = {};
+      for (const role of ['user', 'speaker'] as const) {
+        const hours = room.booking[role];
+        if (!hours) continue;
+        const entry: Loose = {};
+        if (typeof hours.startMin === 'number' && typeof hours.endMin === 'number') {
+          entry.start = hhmm(hours.startMin);
+          entry.end = hhmm(hours.endMin);
+        }
+        if (hours.windows && hours.windows.length > 0) {
+          entry.windows = hours.windows.map((w) => ({
+            date: w.date,
+            start: hhmm(w.startMin),
+            end: hhmm(w.endMin),
+          }));
+        }
+        booking[role] = Object.keys(entry).length > 0 ? entry : true;
+      }
+      // A room nobody but organisers books says nothing, as it always has.
+      return Object.keys(booking).length > 0 ? { ...row, booking } : row;
+    });
   }
   if (tracks.length > 0) {
     doc.tracks = tracks.map((track) => {

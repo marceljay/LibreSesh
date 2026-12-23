@@ -1,3 +1,4 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { describe, expect, it } from 'vitest';
 import type { Role, SessionDto } from '../server/src/shared/types.js';
 import type { PermissionMatrix } from '../server/src/shared/capabilities.js';
@@ -143,8 +144,8 @@ describe('capability-gated controls (client)', () => {
   });
 
   it('offers Add session only with the capability and a room to put it in', () => {
-    const open = [{ openBooking: false }, { openBooking: true }];
-    const closed = [{ openBooking: false }];
+    const open = [{ booking: bookingFromOpenFlag(false) }, { booking: bookingFromOpenFlag(true) }];
+    const closed = [{ booking: bookingFromOpenFlag(false) }];
     const perms = { 'session.create_open': ['viewer', 'user'] };
     expect(canCreateSession(v('viewer', perms), open, false)).toBe(true);
     expect(canCreateSession(v('user', perms), closed, false)).toBe(false);

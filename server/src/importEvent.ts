@@ -25,6 +25,9 @@
  * Contradictions inside the document are errors; things that are merely
  * suspicious are warnings, returned alongside the result rather than thrown.
  */
+import { writeRoomBooking } from './roomBooking.js';
+import { ANY_HOUR, BOOKING_ROLES, bookingFromOpenFlag } from './shared/roomBooking.js';
+import type { RoomBookingDto, TrackWindowDto } from './shared/types.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { hashPassword, setRole } from './auth.js';
@@ -68,11 +71,63 @@ const endTimeSchema = z
   .string()
   .regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, 'Expected HH:MM (24-hour), or 24:00 for midnight');
 
+/**
+ * When one role may book a room: `true` for any hour, `false` for never, or
+ * the hours it may book between, written like a track's — `start`/`end` on
+ * the wall clock and `windows` for single days that differ. Hours with
+ * neither a `start` nor a `windows` entry are any hour, the same as `true`.
+ */
+const importRoomHoursSchema = z
+  .object({
+    start: startTimeSchema.optional(),
+    end: endTimeSchema.optional(),
+    windows: z
+      .array(z.object({ date: dateSchema, start: startTimeSchema, end: endTimeSchema }))
+      .max(60)
+      .optional(),
+  })
+  .superRefine((v, ctx) => {
+    if ((v.start === undefined) !== (v.end === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['end'],
+        message: 'Give both ends of the hours, or neither',
+      });
+    }
+    if (v.start && v.end && minuteOfDay(v.end) <= minuteOfDay(v.start)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['end'],
+        message: 'The hours must end after they start',
+      });
+    }
+    for (const [i, w] of (v.windows ?? []).entries()) {
+      if (minuteOfDay(w.end) <= minuteOfDay(w.start)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['windows', i, 'end'],
+          message: 'The hours must end after they start',
+        });
+      }
+    }
+    const dates = (v.windows ?? []).map((w) => w.date);
+    if (new Set(dates).size !== dates.length) {
+      ctx.addIssue({ code: 'custom', path: ['windows'], message: 'One window per day' });
+    }
+  });
+const importRoomRoleSchema = z.union([z.boolean(), importRoomHoursSchema]);
+
 const importRoomSchema = z.object({
   name: trimmed(80),
   description: optionalTrimmed(500).optional(),
   capacity: z.number().int().min(0).max(100000).nullable().optional(),
   color: colorSchema.optional(),
+  /** Who may book the room, per role; a role left out may not. */
+  booking: z
+    .object({ user: importRoomRoleSchema.optional(), speaker: importRoomRoleSchema.optional() })
+    .optional(),
+  /** The switch from before booking was per role: both roles at any hour.
+   *  Read so an older document still opens; `booking` wins when both are set. */
   openBooking: z.boolean().optional(),
 });
 
@@ -492,8 +547,8 @@ export function importEvent(
     assertNamesDistinct(rooms, 'rooms');
     const roomIds = new Map<string, number>();
     const insertRoom = db.prepare(
-      `INSERT INTO rooms (event_id, name, description, capacity, color, open_booking, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO rooms (event_id, name, description, capacity, color, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?)`,
     );
     const roomColors: string[] = [];
     for (const [order, room] of rooms.entries()) {
@@ -505,10 +560,41 @@ export function importEvent(
         room.description ?? '',
         room.capacity ?? null,
         color,
-        room.openBooking ? 1 : 0,
         order,
       ).lastInsertRowid;
       roomIds.set(key(room.name), Number(id));
+
+      const booking: RoomBookingDto = { ...bookingFromOpenFlag(room.openBooking ?? false) };
+      for (const role of BOOKING_ROLES) {
+        const asked = room.booking?.[role];
+        if (asked === undefined && room.booking === undefined) continue;
+        if (asked === undefined || asked === false) {
+          booking[role] = null;
+          continue;
+        }
+        if (asked === true) {
+          booking[role] = ANY_HOUR;
+          continue;
+        }
+        const label = `rooms[${order}] "${room.name}" booking.${role}`;
+        const windows: TrackWindowDto[] = [];
+        for (const [i, w] of (asked.windows ?? []).entries()) {
+          // A day outside the event is left out and said so, as a track's is.
+          if (w.date < event.start_date || w.date > event.end_date) {
+            warn(
+              `${label} windows[${i}]: ${w.date} is outside the event dates ` +
+                `${event.start_date}…${event.end_date}, so that day was left out`,
+            );
+            continue;
+          }
+          const startMin = minuteOfDay(w.start);
+          const endMin = minuteOfDay(w.end);
+          assertSnapped(startMin, endMin, `${label} windows[${i}]`);
+          windows.push({ date: w.date, startMin, endMin });
+        }
+        booking[role] = { ...trackHoursOf(asked, label), windows };
+      }
+      writeRoomBooking(db, Number(id), booking);
     }
 
     assertNamesDistinct(tracks, 'tracks');

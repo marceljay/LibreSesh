@@ -14,8 +14,7 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-_Nothing is in flight._ `main` carries **0.8.1** (PR #143, 2026-12-14),
-tagged `v0.8.1`.
+_Nothing is in flight._ `main` carries **0.8.1** (PR #143, 2026-12-14), tagged `v0.8.1`.
 
 ## Awaiting your review
 
@@ -37,6 +36,25 @@ that is where these break.
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
 ### Look at these (browser)
+
+**R42 · Room booking per role, with hours (D10).** [LIB-247] On
+`feat/room-booking-per-role`, not merged. Manage Event → Programme → Edit on
+a room: one switch each for attendees and speakers, and under a switch that
+is on, **Only at certain hours** opens the hours and *A day that differs*.
+Set attendees to an afternoon, switch speakers off, save; the room's line
+reads "Attendees may book this room". As an attendee on the grid, the
+crosshair appears in that room only inside the hours, the room's ⓘ names the
+hours for the day in view, and the room list in the session form shows them
+beside the room. As a speaker the room is not offered. With a session marked
+*everyone should be at this*, neither an attendee nor a speaker can add one
+while it runs. Walked by `tests/roomBooking.test.ts` and `tests/gridAdd.test.ts`,
+and the room form once in Chromium against the built app; what needs eyes is
+the form's layout and wording, in both themes and on a phone. Not checked in
+a browser: the attendee's side of it. Not verified at all: whether an
+attendee can be linked to an organiser-created speaker profile without a
+speaker code, and whether a viewer listed as a speaker may edit the session
+(LIB-136) — the permission table now ticks attendee, speaker and organiser
+for that row and leaves viewer unticked.
 
 **R41 · Event invite links (D9).** On `feat/event-invites` (worktree
 `.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
@@ -378,9 +396,8 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D9 — settled 2026-12-20: event creation is delegated by a
-single-use invite link, not by sharing the instance password; D8 was drawing
-a session on the grid, LIB-244). Documents are named after the decision they carry, so a
+(highest used: D10 — settled 2026-12-23: rooms are booked per role,
+with hours, LIB-247). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
 

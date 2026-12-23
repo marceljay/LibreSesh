@@ -1,3 +1,4 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { describe, expect, it } from 'vitest';
 import type { Role } from '../server/src/shared/types.js';
 import type { PermissionMatrix } from '../server/src/shared/capabilities.js';
@@ -7,7 +8,7 @@ import type { Viewer } from '../web/src/lib/sessionPerms.js';
 /**
  * Which empty slots of the grid offer to take a new session. Each case is one
  * of the server's refusals on `POST /sessions` (`assertMayPlace`,
- * `assertNoOverlap`, `assertNotBlocked`), answered the same way before the
+ * `assertWithinRoomHours`, `assertNoOverlap`, `assertNotBlocked`), answered the same way before the
  * click instead of after the save.
  */
 describe('bookableRun', () => {
@@ -20,8 +21,9 @@ describe('bookableRun', () => {
     myPersonIds: new Set(),
     permissions,
   });
-  const open = { id: 1, openBooking: true };
-  const closed = { id: 2, openBooking: false };
+  const open = { id: 1, booking: bookingFromOpenFlag(true) };
+  const closed = { id: 2, booking: bookingFromOpenFlag(false) };
+  const DAY = '2026-05-02';
   const DAY_END = 18 * 60;
   const at = (h: number, m = 0) => h * 60 + m;
 
@@ -35,6 +37,7 @@ describe('bookableRun', () => {
     bookableRun({
       viewer: viewer(role, over.permissions),
       room,
+      day: DAY,
       startMin,
       dayEndMin: DAY_END,
       claims,
@@ -98,9 +101,53 @@ describe('bookableRun', () => {
     expect(run('user', open, at(14), claims)).toBe(60);
   });
 
-  it('lets a speaker book against a hold in another room', () => {
+  it('keeps a speaker out while a session holds the floor, as an attendee is', () => {
     const claims = [{ roomId: 2, startMin: at(15), endMin: at(16), holdsFloor: true }];
-    expect(run('speaker', open, at(15, 30), claims)).toBe(2 * 60 + 30);
+    expect(run('speaker', open, at(15, 30), claims)).toBe(0);
+    expect(run('speaker', open, at(14), claims)).toBe(60);
+  });
+
+  it("asks the room about the viewer's own role, not about anyone", () => {
+    const any = { startMin: null, endMin: null, windows: [] };
+    const speakersOnly = { id: 3, booking: { user: null, speaker: any } };
+    const attendeesOnly = { id: 4, booking: { user: any, speaker: null } };
+    expect(run('user', speakersOnly, at(14))).toBe(0);
+    expect(run('speaker', speakersOnly, at(14))).toBe(4 * 60);
+    expect(run('user', attendeesOnly, at(14))).toBe(4 * 60);
+    expect(run('speaker', attendeesOnly, at(14))).toBe(0);
+  });
+
+  it('offers only the hours the room gives the role', () => {
+    const afternoons = {
+      id: 5,
+      booking: {
+        user: { startMin: at(14), endMin: at(16), windows: [] },
+        speaker: { startMin: null, endMin: null, windows: [] },
+      },
+    };
+    expect(run('user', afternoons, at(13))).toBe(0);
+    expect(run('user', afternoons, at(14))).toBe(2 * 60);
+    expect(run('user', afternoons, at(15, 30))).toBe(30);
+    expect(run('user', afternoons, at(16))).toBe(0);
+    // The speaker's switch has no hours, and an organiser is held to none.
+    expect(run('speaker', afternoons, at(13))).toBe(5 * 60);
+    expect(run('admin', afternoons, at(13))).toBe(5 * 60);
+  });
+
+  it("lets one day replace the role's hours", () => {
+    const room = {
+      id: 6,
+      booking: {
+        user: {
+          startMin: at(14),
+          endMin: at(16),
+          windows: [{ date: DAY, startMin: at(9), endMin: at(12) }],
+        },
+        speaker: null,
+      },
+    };
+    expect(run('user', room, at(9))).toBe(3 * 60);
+    expect(run('user', room, at(14))).toBe(0);
   });
 
   it('refuses a gap shorter than the shortest session', () => {

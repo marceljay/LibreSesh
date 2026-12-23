@@ -219,16 +219,30 @@ erDiagram
     TEXT role
     TEXT granted_at
   }
+  room_windows {
+    INTEGER id PK
+    INTEGER room_id FK
+    TEXT role
+    TEXT date
+    INTEGER start_min
+    INTEGER end_min
+    TEXT created_at
+  }
   rooms {
     INTEGER id PK
     INTEGER event_id FK
     TEXT name
     TEXT description "default ''"
     INTEGER capacity "nullable"
-    INTEGER open_booking "default 0"
+    INTEGER book_user "default 0"
     INTEGER sort_order "default 0"
     TEXT deleted_at "nullable"
     TEXT color "default '#BFD7E8'"
+    INTEGER book_speaker "default 0"
+    INTEGER user_start_min "nullable"
+    INTEGER user_end_min "nullable"
+    INTEGER speaker_start_min "nullable"
+    INTEGER speaker_end_min "nullable"
   }
   session_formats {
     INTEGER id PK
@@ -333,6 +347,7 @@ erDiagram
   people |o--o{ proposals : speaker_id
   events ||--o{ roles : event_id
   identities ||--o{ roles : identity_id
+  rooms ||--o{ room_windows : room_id
   events ||--o{ rooms : event_id
   events ||--o{ session_formats : event_id
   people ||--o{ session_speakers : person_id
@@ -479,10 +494,17 @@ erDiagram
 - **Referenced by:** nothing
 - **Primary key:** `identity_id`, `event_id`
 
+### `room_windows`
+
+- **References:** `room_id` → [`rooms`](#rooms).`id`
+- **Referenced by:** nothing
+- **Primary key:** `id`
+- **Unique:** `room_id` + `role` + `date`
+
 ### `rooms`
 
 - **References:** `event_id` → [`events`](#events).`id`
-- **Referenced by:** [`sessions`](#sessions).`room_id`
+- **Referenced by:** [`room_windows`](#room_windows).`room_id`, [`sessions`](#sessions).`room_id`
 - **Primary key:** `id`
 
 ### `session_formats`

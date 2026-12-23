@@ -9,6 +9,37 @@ import { toRoomDto } from '../mappers.js';
 import { limit } from '../ratelimit.js';
 import { nextRoomColor } from '../shared/roomColors.js';
 import { parse, roomPatchSchema, roomSchema } from '../validation.js';
+import { roomBooking, roomWindows, writeRoomBooking } from '../roomBooking.js';
+import { ANY_HOUR, BOOKING_ROLES, bookingFromOpenFlag } from '../shared/roomBooking.js';
+import type { RoomBookingDto } from '../shared/types.js';
+
+type BookingPatch = Partial<
+  Record<
+    'user' | 'speaker',
+    {
+      startMin?: number | null;
+      endMin?: number | null;
+      windows?: { date: string; startMin: number; endMin: number }[];
+    } | null
+  >
+>;
+
+const mergeRole = (base: RoomBookingDto, patch: BookingPatch): RoomBookingDto => {
+  const next: RoomBookingDto = { ...base };
+  for (const role of BOOKING_ROLES) {
+    const asked = patch[role];
+    if (asked === undefined) continue;
+    next[role] =
+      asked === null
+        ? null
+        : {
+            startMin: asked.startMin ?? ANY_HOUR.startMin,
+            endMin: asked.endMin ?? ANY_HOUR.endMin,
+            windows: asked.windows ?? [],
+          };
+  }
+  return next;
+};
 
 export function roomRoutes(ctx: Ctx): Router {
   const router = Router({ mergeParams: true });
@@ -23,6 +54,21 @@ export function roomRoutes(ctx: Ctx): Router {
     if (!row) throw notFound('No such room');
     return row;
   };
+  const dtoOf = (room: RoomRow) => toRoomDto(room, roomWindows(ctx.db, room.id));
+
+  /**
+   * The setting a write asks for, on top of what the room has. `booking`
+   * names roles one at a time, so a role left out stays as it is; the older
+   * `openBooking` switch speaks for both at once and yields to `booking`.
+   * Hours left out of a role that is on mean any hour, as on a track.
+   */
+  const nextBooking = (
+    current: RoomBookingDto,
+    body: { booking?: Parameters<typeof mergeRole>[1]; openBooking?: boolean },
+  ): RoomBookingDto => {
+    const base = body.openBooking === undefined ? current : bookingFromOpenFlag(body.openBooking);
+    return body.booking ? mergeRole(base, body.booking) : base;
+  };
 
   router.post('/rooms', ...adminWrite, (req, res) => {
     const body = parse(roomSchema, req.body);
@@ -36,8 +82,8 @@ export function roomRoutes(ctx: Ctx): Router {
       .map((r) => r.color);
     const info = ctx.db
       .prepare(
-        `INSERT INTO rooms (event_id, name, description, capacity, color, open_booking, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO rooms (event_id, name, description, capacity, color, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?)`,
       )
       .run(
         req.event.id,
@@ -45,10 +91,11 @@ export function roomRoutes(ctx: Ctx): Router {
         body.description ?? '',
         body.capacity ?? null,
         body.color ?? nextRoomColor(taken),
-        body.openBooking ? 1 : 0,
         body.sortOrder ?? 0,
       );
-    const room = load(req.event.id, Number(info.lastInsertRowid));
+    const roomId = Number(info.lastInsertRowid);
+    writeRoomBooking(ctx.db, roomId, nextBooking(bookingFromOpenFlag(false), body));
+    const room = load(req.event.id, roomId);
     audit(ctx.db, {
       identityId: req.identity.id,
       eventId: req.event.id,
@@ -56,7 +103,7 @@ export function roomRoutes(ctx: Ctx): Router {
       entity: 'room',
       entityId: room.id,
     });
-    const dto = toRoomDto(room);
+    const dto = dtoOf(room);
     ctx.broker.publish(req.event.slug, 'room.created', dto);
     res.status(201).json(dto);
   });
@@ -66,8 +113,7 @@ export function roomRoutes(ctx: Ctx): Router {
     const body = parse(roomPatchSchema, req.body);
     ctx.db
       .prepare(
-        `UPDATE rooms SET name = ?, description = ?, capacity = ?, color = ?,
-                open_booking = ?, sort_order = ?
+        `UPDATE rooms SET name = ?, description = ?, capacity = ?, color = ?, sort_order = ?
           WHERE id = ?`,
       )
       .run(
@@ -75,10 +121,12 @@ export function roomRoutes(ctx: Ctx): Router {
         body.description ?? existing.description,
         body.capacity === undefined ? existing.capacity : body.capacity,
         body.color ?? existing.color,
-        body.openBooking === undefined ? existing.open_booking : body.openBooking ? 1 : 0,
         body.sortOrder ?? existing.sort_order,
         existing.id,
       );
+    if (body.booking !== undefined || body.openBooking !== undefined) {
+      writeRoomBooking(ctx.db, existing.id, nextBooking(roomBooking(ctx.db, existing), body));
+    }
     const room = load(req.event.id, existing.id);
     audit(ctx.db, {
       identityId: req.identity.id,
@@ -88,7 +136,7 @@ export function roomRoutes(ctx: Ctx): Router {
       entityId: room.id,
     });
     markDirty(ctx.db, req.event.id);
-    const dto = toRoomDto(room);
+    const dto = dtoOf(room);
     ctx.broker.publish(req.event.slug, 'room.updated', dto);
     res.json(dto);
   });
@@ -103,9 +151,14 @@ export function roomRoutes(ctx: Ctx): Router {
     if ((inUse?.n ?? 0) > 0) {
       throw conflict('Move or remove this room’s sessions first', 'room_in_use');
     }
-    ctx.db
-      .prepare('UPDATE rooms SET deleted_at = ? WHERE id = ?')
-      .run(new Date().toISOString(), room.id);
+    ctx.db.transaction(() => {
+      ctx.db
+        .prepare('UPDATE rooms SET deleted_at = ? WHERE id = ?')
+        .run(new Date().toISOString(), room.id);
+      // As a deleted track's are: nothing restores a room, so its overrides
+      // would only be rows nothing reads.
+      ctx.db.prepare('DELETE FROM room_windows WHERE room_id = ?').run(room.id);
+    })();
     audit(ctx.db, {
       identityId: req.identity.id,
       eventId: req.event.id,

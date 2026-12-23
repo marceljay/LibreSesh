@@ -20,7 +20,7 @@ an event nobody can moderate cannot be created by accident.
 | Register interest in a pitch | ✓ | ✓ | ✓ | ✓ |
 | Add notes, links and questions | | ✓ | ✓ | ✓ |
 | Delete your own contributions | | ✓ | ✓ | ✓ |
-| Create sessions in rooms that allow booking | | ✓ | ✓ | ✓ |
+| Create sessions in rooms their role may book | | ✓ | ✓ | ✓ |
 | Edit and delete your own sessions | | ✓ | ✓ | ✓ |
 | Pitch a session to the proposal board | | ✓ | ✓ | ✓ |
 | Hide anyone's contribution | | | | ✓ |
@@ -32,13 +32,17 @@ administered at all:
 | --- | :---: | :---: | :---: | :---: |
 | Read the schedule; export or subscribe to it | ✓ | ✓ | ✓ | ✓ |
 | Set your display name for this event | ✓ | ✓ | ✓ | ✓ |
-| Rewrite the words of a session you speak at | | | ✓ | ✓ |
+| Rewrite the words of a session you are listed on as a speaker | | ✓ | ✓ | ✓ |
 | Official sessions — create, edit, move anywhere | | | | ✓ |
-| Book against a session everyone should be at | | | ✓ | ✓ |
+| Book while a session everyone should be at is running | | | | ✓ |
 | Rooms, tags, tracks, people, merging duplicates | | | | ✓ |
 | Place a pitch on the grid | | | | ✓ |
 | Restore deleted items from the trash | | | | ✓ |
 | Passwords, settings, permissions, archive | | | | ✓ |
+
+A person listed as a speaker on a session may rewrite it whatever role they
+signed in with; the speaker role is not what grants it. Moving the session, or
+deleting it, stays with whoever may do that anyway.
 
 Viewing an event requires the viewer password — schedules are never
 public. Display names are unique within an event, so nobody can take an
@@ -53,9 +57,11 @@ still be changed. On a touch screen, tap the slot and then tap the outline
 that appears.
 
 The cursor turns into a crosshair only over a slot you may book. For an
-attendee that is a room open for booking, at a time nothing else is in that
-room, and not while a session everyone should be at is running; the pull stops
-at the next session in the room. An organiser may draw anywhere. The
+attendee or a speaker that is a room their role may book, inside the hours the
+room gives that role, at a time nothing else is in that room, and not while a
+session everyone should be at is running; the pull stops at the next session
+in the room and at the end of the room's hours. An organiser may draw
+anywhere. The
 **+ Session** button in the header adds a session without the grid, and is the
 way to do it from the keyboard or in the track view.
 
@@ -85,8 +91,8 @@ conference dinner can be both a break and something everyone should be at.
 ## Holding the floor
 
 An organiser can mark an official session *everyone should be at this* — a
-keynote, a closing plenary. While it runs, attendees cannot add a session
-anywhere in the event, not even in a room that allows booking, and the
+keynote, a closing plenary. While it runs, attendees and speakers cannot add
+a session anywhere in the event, not even in a room they may book, and the
 schedule shades the hour.
 
 It is per session rather than a switch on the event, because most of what
@@ -94,6 +100,27 @@ an official session is at a real unconference is registration, coffee and a
 track that runs all afternoon: a rule keyed on "an official session is
 happening" would close the grid for the whole event.
 
-Speakers and organisers can still place sessions against it, and the grid
-badges those as **competing**. Sessions booked before the mark went on stay
-exactly where they are.
+Organisers can still place sessions against it, and the grid badges those as
+**competing**. Sessions booked before the mark went on stay exactly where they
+are, badged the same way.
+
+## Who may book a room
+
+Each room has two switches, set by an organiser in Manage Event → Programme:
+one for attendees and one for speakers. They are independent, so a room can
+be the speakers' and not the attendees', or the other way round. With both off
+only organisers place sessions there.
+
+A switch that is on can be narrowed to certain hours: *attendees, 14:00–18:00*.
+One day can keep different hours from the rest, and that day's hours replace
+the usual ones rather than narrowing them. The two roles keep separate hours.
+A booking has to fit inside them from start to end; organisers are held to
+none. The ⓘ on a room's column says who may book it on the day in view, and
+the room list in the session form shows your hours beside each room.
+
+This is on top of the *Create sessions* permission above: a role that may not
+create sessions at this event books no room, whatever the room says.
+
+Narrowing a room's hours leaves the sessions already in it where they are, and
+their owners can still edit them. Moving one is a new booking and is held to
+the hours.

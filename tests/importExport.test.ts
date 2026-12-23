@@ -1,3 +1,4 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fromExport, isEventExport } from '../server/src/importDocument.js';
 import type { EventExport, ImportResult } from '../server/src/shared/types.js';
@@ -261,9 +262,9 @@ describe('an export imports back', () => {
       ['Lunch', 13 * 60, null],
       ['Party', 24 * 60, DAY_TWO],
     ]);
-    expect(second.rooms.map((r) => [r.name, r.color, r.openBooking])).toEqual([
-      ['Main hall', '#112233', false],
-      ['Side room', second.rooms[1]!.color, true],
+    expect(second.rooms.map((r) => [r.name, r.color, r.booking])).toEqual([
+      ['Main hall', '#112233', bookingFromOpenFlag(false)],
+      ['Side room', second.rooms[1]!.color, bookingFromOpenFlag(true)],
     ]);
     expect(second.formats.map((f) => f.name)).toEqual(['Talk']);
   });

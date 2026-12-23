@@ -133,7 +133,8 @@ Array order is column order on the grid: list them the way they are printed.
 | `description` | | Up to 500 characters — access notes, floor, how to find it |
 | `capacity` | | Integer, or `null` for unknown |
 | `color` | | `#RRGGBB`. One is assigned from the palette if omitted |
-| `openBooking` | | `true` lets attendees schedule here themselves. Default `false` |
+| `booking` | | Who may book the room besides organisers: `{ "user": …, "speaker": … }`, one entry per role (`user` is the attendee role). Each is `true` for any hour, `false` or left out for never, or hours written like a track's: `{ "start": "14:00", "end": "18:00", "windows": [{ "date": "2026-05-02", "start": "09:00", "end": "12:00" }] }`. A day in `windows` replaces the hours for that date. Default: neither role |
+| `openBooking` | | The older form: `true` is both roles at any hour. Still read; `booking` wins when both are given |
 
 ### `tracks` and `tags`
 
