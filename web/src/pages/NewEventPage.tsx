@@ -111,7 +111,7 @@ export function NewEventPage() {
   if (created) {
     const rows: [string, string | undefined][] = [
       ['Viewer', created.generated.viewerPassword],
-      [userRoleLabel.trim() || 'Attendee', created.generated.userPassword],
+      ['Attendee', created.generated.userPassword],
       ['Admin', created.generated.adminPassword],
     ];
     return (
@@ -249,9 +249,10 @@ export function NewEventPage() {
             Event passwords
           </p>
           <p className="-mt-2 text-xs text-stone-500 dark:text-stone-400">
-            {BLANK_GENERATES} All three must differ — they are what tell the roles apart.
+            One password per role: whoever types it gets that role. {BLANK_GENERATES} All three must
+            differ — they are what tell the roles apart.
           </p>
-          <Field label="Viewer — read the schedule" hint={TIER_NOTE.viewer}>
+          <Field label="Viewer role — read the schedule" hint={TIER_NOTE.viewer}>
             <ControlShell>
               <TextInput
                 value={viewerPassword}
@@ -260,21 +261,23 @@ export function NewEventPage() {
             </ControlShell>
             <PasswordNote password={viewerPassword} name={name} slug={slug} />
           </Field>
-          <Field
-            label={`${userRoleLabel.trim() || 'Attendee'} — add contributions and sessions`}
-            hint={TIER_NOTE.user}
-          >
+          <Field label="Attendee role — add contributions and sessions" hint={TIER_NOTE.user}>
             <ControlShell>
               <TextInput value={userPassword} onChange={(e) => setUserPassword(e.target.value)} />
             </ControlShell>
             <PasswordNote password={userPassword} name={name} slug={slug} />
           </Field>
-          <Field label="Admin — full control" hint={TIER_NOTE.admin}>
+          <Field label="Admin role — full control" hint={TIER_NOTE.admin}>
             <ControlShell>
               <TextInput value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} />
             </ControlShell>
             <PasswordNote password={adminPassword} name={name} slug={slug} />
           </Field>
+          <p className="text-xs text-stone-500 dark:text-stone-400">
+            There is a fourth role, <strong>Speaker</strong>, and it has no password here. An admin
+            invites each speaker personally from their profile in the event, with a four-word code
+            or the link or QR code that carries it.
+          </p>
         </FormStack>
 
         {error && <p className="mt-3 text-xs text-red-600 dark:text-red-400">{error}</p>}
