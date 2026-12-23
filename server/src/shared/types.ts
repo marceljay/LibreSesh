@@ -149,6 +149,12 @@ export interface EventDto extends EventSummary {
    * turning it back on brings it back untouched.
    */
   pitchesEnabled: boolean;
+  /**
+   * Whether each pitch carries a discussion. On by default. Off hides the
+   * threads and refuses new comments; like the board itself it is a hide, and
+   * the comments already written come back when it is turned on again.
+   */
+  pitchDiscussionsEnabled: boolean;
   /** The design everyone sees this event in. Chosen by an organiser. */
   design: Design;
   /** Whether a person may pick another design for themselves, in their own
@@ -414,10 +420,26 @@ export interface ProposalDto {
   interestCount: number;
   /** Whether the requesting identity is one of them. */
   interested: boolean;
+  /** Comments in its discussion, not counting any an organiser has hidden.
+   *  Always 0 while the event has discussions off. */
+  commentCount: number;
   /** Kept off Nostr; the session it becomes inherits this. */
   nostrOptOut: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** One comment in the discussion under a pitch. */
+export interface ProposalCommentDto {
+  id: number;
+  proposalId: number;
+  /** Plain text with `@mentions`; never markdown. */
+  body: string;
+  createdBy: number;
+  createdByName: string;
+  createdAt: string;
+  /** Hidden by an organiser. Only organisers are sent a hidden comment. */
+  hidden: boolean;
 }
 
 /** A thematic strand across rooms and days. One per session at most, because
@@ -542,6 +564,7 @@ export interface EventExport {
     auditKeep?: number;
     showOfficialBadge?: boolean;
     pitchesEnabled?: boolean;
+    pitchDiscussionsEnabled?: boolean;
     design?: Design;
     designOverridable?: boolean;
     sessionColor?: SessionColor;
@@ -637,6 +660,9 @@ export interface EventExport {
     updatedAt: string;
     interestCount: number;
     nostrOptOut?: true;
+    /** The pitch's discussion, oldest first; absent when it has none. A
+     *  record only: an import does not recreate pitches or their comments. */
+    comments?: { body: string; createdByName: string; createdAt: string; hidden: boolean }[];
   }[];
   contributions?: {
     id: number;
@@ -764,6 +790,11 @@ export type ChangeType =
   | 'proposal.created'
   | 'proposal.updated'
   | 'proposal.deleted'
+  /** A comment in a pitch's discussion. `hidden` carries the comment as an
+   *  organiser sees it; `deleted` carries `{ id, proposalId }`. */
+  | 'proposal_comment.created'
+  | 'proposal_comment.hidden'
+  | 'proposal_comment.deleted'
   | 'person.created'
   | 'person.updated'
   | 'person.deleted'
@@ -781,7 +812,12 @@ export type ChangeType =
  *  and a cancellation together, because "what happened to my talk" is one
  *  switch to a speaker, not two. */
 export type NotificationKind =
-  'mention' | 'session_changed' | 'starred_changed' | 'pitch_scheduled' | 'pitch_posted';
+  | 'mention'
+  | 'session_changed'
+  | 'starred_changed'
+  | 'pitch_scheduled'
+  | 'pitch_posted'
+  | 'pitch_comment';
 
 export interface NotificationDto {
   id: number;

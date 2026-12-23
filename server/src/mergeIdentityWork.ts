@@ -3,7 +3,7 @@ import type { Db } from './db.js';
 /**
  * The second half of a both-claimed merge (decided 2026-08-31): everything the
  * losing identity did *in this event* — stars, contributions, proposal
- * interest, and the authorship of sessions and pitches — is re-keyed onto the
+ * interest, comments on pitches, and the authorship of sessions and pitches — is re-keyed onto the
  * surviving identity, so one human's history reads as one person.
  *
  * The losing identity is then signed out of this event — its role revoked,
@@ -68,6 +68,12 @@ export function rekeyIdentityWork(
     `UPDATE contributions SET created_by = ?
       WHERE created_by = ?
         AND session_id IN (SELECT id FROM sessions WHERE event_id = ?)`,
+  ).run(toIdentity, fromIdentity, eventId);
+
+  db.prepare(
+    `UPDATE proposal_comments SET created_by = ?
+      WHERE created_by = ?
+        AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)`,
   ).run(toIdentity, fromIdentity, eventId);
 
   // Captured before the update so the route can broadcast the rows whose

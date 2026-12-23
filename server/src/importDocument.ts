@@ -150,6 +150,7 @@ const EVENT_KEYS = [
   'auditKeep',
   'showOfficialBadge',
   'pitchesEnabled',
+  'pitchDiscussionsEnabled',
   'design',
   'designOverridable',
   'sessionColor',

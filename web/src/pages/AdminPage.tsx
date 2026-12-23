@@ -152,6 +152,7 @@ export function AdminPage() {
   const [defaultView, setDefaultView] = useState<ViewMode>('list');
   const [showOfficialBadge, setShowOfficialBadge] = useState(false);
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
+  const [pitchDiscussionsEnabled, setPitchDiscussionsEnabled] = useState(true);
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [designOverridable, setDesignOverridable] = useState(true);
   const [sessionColor, setSessionColor] = useState<SessionColor>(DEFAULT_SESSION_COLOR);
@@ -197,6 +198,7 @@ export function AdminPage() {
     setDefaultView(saved.defaultView);
     setShowOfficialBadge(saved.showOfficialBadge);
     setPitchesEnabled(saved.pitchesEnabled);
+    setPitchDiscussionsEnabled(saved.pitchDiscussionsEnabled);
     setDesign(saved.design);
     setDesignOverridable(saved.designOverridable);
     setSessionColor(saved.sessionColor);
@@ -235,6 +237,7 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
         design,
         designOverridable,
         sessionColor,
@@ -424,6 +427,7 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
         design,
         designOverridable,
         sessionColor,
@@ -765,6 +769,17 @@ export function AdminPage() {
                           board and will be hidden, not deleted.
                         </p>
                       )}
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="pitch-discussions" flashed={flashed}>
+                    <Field label="Discussions on pitches" info={SETTINGS_INFO.pitchDiscussions}>
+                      <Toggle
+                        checked={pitchDiscussionsEnabled}
+                        onChange={setPitchDiscussionsEnabled}
+                        disabled={!pitchesEnabled}
+                        title={pitchesEnabled ? undefined : 'The pitch board is off'}
+                        label="Let people discuss a pitch"
+                      />
                     </Field>
                   </SettingAnchor>
                   <SettingAnchor id="role-label" flashed={flashed}>

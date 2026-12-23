@@ -28,6 +28,11 @@ export const NOTIFICATION_KINDS: { kind: NotificationKind; label: string; hint: 
   },
   { kind: 'pitch_scheduled', label: 'Your pitches', hint: 'A pitch of yours is given a slot' },
   {
+    kind: 'pitch_comment',
+    label: 'Comments on your pitches',
+    hint: 'Someone writes in the discussion under a pitch of yours',
+  },
+  {
     kind: 'pitch_posted',
     label: 'New pitches',
     hint: 'Someone pitches a session — organisers only',

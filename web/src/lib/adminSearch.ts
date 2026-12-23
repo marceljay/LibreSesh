@@ -166,6 +166,14 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     anchor: 'pitches',
   },
   {
+    id: 'pitch-discussions',
+    label: 'Discussions on pitches',
+    tab: 'settings',
+    group: 'Participation',
+    keywords: 'comments thread talk reply discuss pitches proposals',
+    anchor: 'pitch-discussions',
+  },
+  {
     id: 'role-label',
     label: 'What you call your participants',
     tab: 'settings',

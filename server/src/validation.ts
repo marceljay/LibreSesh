@@ -431,6 +431,9 @@ export const contributionSchema = z
 
 export const hiddenSchema = z.object({ hidden: z.boolean() });
 
+/** One comment in a pitch's discussion: the length of a contribution's body. */
+export const proposalCommentSchema = z.object({ body: trimmed(2000) });
+
 /** One notification switch. The kinds are listed here rather than imported
  *  from `notifications.ts` so validation stays a leaf module. */
 export const muteSchema = z.object({
@@ -440,6 +443,7 @@ export const muteSchema = z.object({
     'starred_changed',
     'pitch_scheduled',
     'pitch_posted',
+    'pitch_comment',
   ]),
   muted: z.boolean(),
 });
@@ -577,6 +581,7 @@ export const settingsSchema = z
     auditKeep: auditKeepSchema.optional(),
     showOfficialBadge: z.boolean().optional(),
     pitchesEnabled: z.boolean().optional(),
+    pitchDiscussionsEnabled: z.boolean().optional(),
     design: designSchema.optional(),
     designOverridable: z.boolean().optional(),
     sessionColor: z.enum(SESSION_COLOR_IDS).optional(),

@@ -16,6 +16,7 @@ export interface SettingsDraft {
   defaultView: ViewMode;
   showOfficialBadge: boolean;
   pitchesEnabled: boolean;
+  pitchDiscussionsEnabled: boolean;
   design: Design;
   designOverridable: boolean;
   sessionColor: SessionColor;
@@ -48,6 +49,7 @@ export function settingsChanged(draft: SettingsDraft, event: EventDto): boolean 
     draft.defaultView !== event.defaultView ||
     draft.showOfficialBadge !== event.showOfficialBadge ||
     draft.pitchesEnabled !== event.pitchesEnabled ||
+    draft.pitchDiscussionsEnabled !== event.pitchDiscussionsEnabled ||
     draft.design !== event.design ||
     draft.designOverridable !== event.designOverridable ||
     draft.sessionColor !== event.sessionColor ||
