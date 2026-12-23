@@ -176,7 +176,7 @@ describe('the People table that uses it', () => {
    * heading.
    */
   it('scrolls sideways rather than squeeze, and only when it has to', () => {
-    expect(admin).toContain('<div className="overflow-x-auto">');
+    expect(admin).toContain('<div data-dense="people" className="overflow-x-auto">');
     expect(admin).toContain('minWidth: peopleTableWidth(peopleColumns.shown)');
     // Computed from the columns actually on, so a desktop — where the sum is
     // under `max-w-3xl` — never scrolls and hands the slack to the two.

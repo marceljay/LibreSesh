@@ -594,7 +594,7 @@ export function AdminPeople({
                 column is never read under the wrong heading. On a desktop the
                 sum is under the page's own width, so nothing scrolls and the
                 slack goes to the name and the username. */}
-        <div className="overflow-x-auto">
+        <div data-dense="people" className="overflow-x-auto">
           <div style={{ minWidth: peopleTableWidth(peopleColumns.shown) }}>
             {/* A header, because this is a table now: six facts about a
                   person, the same six on every row, and an organiser reading

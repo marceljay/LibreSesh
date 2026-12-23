@@ -39,8 +39,8 @@ describe('the schedule is a shell, not a document', () => {
     // Sticky is what a header needs when the document scrolls under it. This
     // one is a flex row that cannot be scrolled away, and saying `sticky` here
     // again would hide a page that had started scrolling behind it.
-    expect(schedule).not.toMatch(/<header className="sticky/);
-    expect(schedule).toMatch(/<header className="[^"]*shrink-0/);
+    expect(schedule).not.toMatch(/<header\s[^>]*className="sticky/);
+    expect(schedule).toMatch(/<header\s[^>]*className="[^"]*shrink-0/);
   });
 
   it('sizes the grid from the shell rather than guessing the header', () => {
@@ -126,7 +126,7 @@ describe('the header folds once you are into the day', () => {
     // page of the event; the schedule used to be the one page that put it
     // away. Only the rows under it fold now: it sits directly inside the
     // header, before the first folding grid.
-    expect(schedule).toMatch(/<header className[^>]*>\s*\{\/\*[\s\S]*?\*\/\}\s*<EventBar\n/);
+    expect(schedule).toMatch(/<header\s[^>]*className[^>]*>\s*\{\/\*[\s\S]*?\*\/\}\s*<EventBar\n/);
     const bar = schedule.indexOf('<EventBar');
     const firstFold = schedule.indexOf('className={foldRow}');
     expect(bar).toBeGreaterThan(-1);

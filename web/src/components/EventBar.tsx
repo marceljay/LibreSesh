@@ -83,7 +83,10 @@ export function EventBar({
           truncates, so every pixel the padding and the gaps give back is a
           pixel of title — about three characters between them, which is the
           difference between reading a name and guessing it. */}
-      <div className={`mx-auto flex ${width} items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4`}>
+      <div
+        data-dense="event-bar"
+        className={`mx-auto flex ${width} items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4`}
+      >
         <Link
           to="/"
           onClick={guardLink('/')}

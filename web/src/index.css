@@ -17,6 +17,22 @@
     sans-serif;
 }
 
+/* A dense display is one where text sits in a fixed or shared space: the
+   calendar grid positions blocks by the minute, the schedule header holds a
+   34px row, a table shares its width between columns. Larger text there
+   moves the layout, so `data-dense` on its outermost element holds the two
+   steps at the size they had before, and each display is released one at a
+   time once its layout has room (spec, step 5). Outside `@theme` on purpose:
+   it overrides the variables for a subtree, it does not define the scale.
+   A dialog opened from a dense display is drawn in a portal outside it and
+   takes the larger sizes; a menu is drawn inside it and is held with it. */
+[data-dense] {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+}
+
 /* Custom Vite layout: the app lives one level up from this CSS file. Explicit
    so index.html's classes are scanned alongside src/. */
 @source '..';

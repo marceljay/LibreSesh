@@ -284,7 +284,7 @@ export function AdminRooms({
       description="Where sessions happen. Their order is the order of the schedule's columns."
       className="mb-6"
     >
-      <ul className="mb-4 space-y-2">
+      <ul data-dense="rooms" className="mb-4 space-y-2">
         {rooms.map((room, index) => (
           <RoomRow
             key={room.id}

@@ -82,9 +82,9 @@ describe('one event bar, on every page of an event', () => {
   it('is a row, not a header', () => {
     // The schedule's header holds more than the bar, and a header inside a
     // header is not HTML. Each page wraps the row in its own.
-    expect(bar).not.toMatch(/<header className/);
+    expect(bar).not.toMatch(/<header\s[^>]*className/);
     for (const [dir, file] of PAGES) {
-      expect(read(dir, file)).toMatch(/<header className[\s\S]*?<EventBar/);
+      expect(read(dir, file)).toMatch(/<header\s[^>]*className[\s\S]*?<EventBar/);
     }
   });
 });

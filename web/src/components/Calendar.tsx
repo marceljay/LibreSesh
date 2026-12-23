@@ -823,6 +823,7 @@ export function Calendar({
        keeps the sticky room cards below on screen all day. */
     <div
       ref={scrollRef}
+      data-dense="calendar"
       /* `no-scrollbar`: the grid scrolls both ways, and on the platforms that
          draw a permanent bar the horizontal one sat across the bottom of the
          day for the whole time you were reading it. The room cards and the

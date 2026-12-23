@@ -345,7 +345,7 @@ export function AdminNostr({ slug }: { slug: string }) {
           >
             {status.relayStatus.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table data-dense="relays" className="w-full text-xs">
                   <thead>
                     <tr className="text-start text-stone-500 dark:text-stone-400">
                       <th className="py-1 pe-3 font-medium">Relay</th>

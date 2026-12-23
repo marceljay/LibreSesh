@@ -732,7 +732,10 @@ export function SchedulePage() {
        under the header and left the day with no column labels. `dvh` because
        on a phone `vh` counts the strip behind the address bar. */
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-stone-100 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
-      <header className="relative z-30 shrink-0 border-b border-stone-200 dark:border-stone-700 bg-stone-50/95 dark:bg-stone-900/95 backdrop-blur">
+      <header
+        data-dense="schedule-header"
+        className="relative z-30 shrink-0 border-b border-stone-200 dark:border-stone-700 bg-stone-50/95 dark:bg-stone-900/95 backdrop-blur"
+      >
         {/* Outside the fold on purpose. The rows under it give the day their
             height back when you scroll; the bar is what every page of the
             event shares, and the schedule is not the page to lose it on. */}

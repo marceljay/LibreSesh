@@ -178,7 +178,7 @@ export function AdminPermissions({
         className={`overflow-x-auto ${unlocked ? '' : 'select-none opacity-50'}`}
         aria-disabled={!unlocked}
       >
-        <table className="w-full min-w-[28rem] border-collapse text-sm">
+        <table data-dense="permissions" className="w-full min-w-[28rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-stone-200 dark:border-stone-700">
               <th className="py-2 pe-3 text-start text-xs font-semibold text-stone-500 dark:text-stone-400">

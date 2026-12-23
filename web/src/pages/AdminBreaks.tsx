@@ -150,7 +150,7 @@ export function AdminBreaks({
     >
       <FormStack>
         {breaks.length > 0 ? (
-          <ul className="space-y-2">
+          <ul data-dense="breaks" className="space-y-2">
             {breaks.map((item) => (
               <li
                 key={item.id}

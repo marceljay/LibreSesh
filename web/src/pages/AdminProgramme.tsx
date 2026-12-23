@@ -325,7 +325,7 @@ export function AdminProgramme({
       >
         <FormStack>
           {bundle.tracks.length > 0 && (
-            <ul className="space-y-2">
+            <ul data-dense="tracks" className="space-y-2">
               {bundle.tracks.map((track, index) => (
                 <li
                   key={track.id}

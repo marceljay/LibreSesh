@@ -63,7 +63,7 @@ describe('a dialog escapes whatever opened it', () => {
   it('is still the header that makes this necessary', () => {
     // If the blur ever leaves the header, this rule stops being load-bearing —
     // and something else in the app will have grown one by then.
-    expect(schedule).toMatch(/<header className="[^"]*backdrop-blur/);
+    expect(schedule).toMatch(/<header\s[^>]*className="[^"]*backdrop-blur/);
   });
 
   it('never hides a focused field behind the footer', () => {

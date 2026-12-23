@@ -144,7 +144,10 @@ function Card({ slot }: { slot: Slot }) {
  */
 function WindowFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-300 bg-white shadow-lg dark:border-stone-700 dark:bg-stone-900">
+    <div
+      data-dense="board-preview"
+      className="overflow-hidden rounded-2xl border border-stone-300 bg-white shadow-lg dark:border-stone-700 dark:bg-stone-900"
+    >
       <div className="flex items-center gap-3 border-b border-stone-200 bg-stone-100 px-3 py-2.5 dark:border-stone-700 dark:bg-stone-800">
         <span className="flex shrink-0 gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-stone-600" />
