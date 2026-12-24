@@ -1090,21 +1090,29 @@ export function FormError({
  *  reads as three or four things you are being asked, not as a wall. */
 export function FieldGroup({
   title,
+  description,
   children,
   className = '',
 }: {
   /** Optional: a group whose contents say what they are needs no heading, and
    *  an empty one would still cost the space above the first field. */
   title?: string;
+  /** One line under the title, for what holds for every field in the group. */
+  description?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={className}>
       {title && (
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+        <h3
+          className={`text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 ${description ? 'mb-1' : 'mb-2'}`}
+        >
           {title}
         </h3>
+      )}
+      {description && (
+        <p className="mb-2 text-xs text-stone-500 dark:text-stone-400">{description}</p>
       )}
       <FormStack>{children}</FormStack>
     </section>
