@@ -13,7 +13,7 @@ import { EventBar } from '../components/EventBar';
 import { TimeField } from '../components/TimeField';
 
 import { PasswordNote } from '../components/PasswordNote';
-import { TIER_NOTE } from '../../../server/src/shared/passwordAdvice';
+import { SETTINGS_INFO } from '../lib/settingsInfo';
 import {
   auditKeepField,
   numberFieldMessage,
@@ -567,9 +567,10 @@ export function AdminPage() {
                   <SettingAnchor id="slug" flashed={flashed}>
                     <Field
                       label="Slug"
+                      info={SETTINGS_INFO.slug}
                       hint={
                         slugField && slugField !== event?.slug
-                          ? `The event moves to /e/${slugField}. Everyone stays signed in with the role they have, and /e/${event?.slug} keeps working for links already shared.`
+                          ? `The event moves to /e/${slugField}. /e/${event?.slug} keeps working.`
                           : `Used in the URL: /e/${slugField || event?.slug}`
                       }
                     >
@@ -625,7 +626,8 @@ export function AdminPage() {
                   <SettingAnchor id="week-rail" flashed={flashed}>
                     <NumberField
                       label="Group days into weeks past"
-                      hint={`Up to this many days the schedule shows one row of day tabs. Longer than this and they split into a rail of weeks. This event runs ${plural(eventDays, DAYS)}.`}
+                      hint={`This event runs ${plural(eventDays, DAYS)}.`}
+                      info={SETTINGS_INFO.weekRail}
                       spec={weekRailFromField}
                       value={weekRailFrom}
                       onChange={setWeekRailFrom}
@@ -641,10 +643,7 @@ export function AdminPage() {
                 </FieldGroup>
                 <FieldGroup title="Schedule display" className={GROUP_RULE}>
                   <SettingAnchor id="default-view" flashed={flashed}>
-                    <Field
-                      label="Default view"
-                      hint="What someone sees before they pick a view. Everybody can still switch, and a chosen view travels in the link they share."
-                    >
+                    <Field label="Default view" info={SETTINGS_INFO.defaultView}>
                       <Select
                         value={defaultView}
                         onValueChange={(v) => setDefaultView(v === 'cal' ? 'cal' : 'list')}
@@ -668,10 +667,7 @@ export function AdminPage() {
                     </Field>
                   </SettingAnchor>
                   <SettingAnchor id="design" flashed={flashed}>
-                    <Field
-                      label="Design"
-                      hint="How this event looks to everyone who opens it. It applies inside the event only: the login page and the events list keep the standard design."
-                    >
+                    <Field label="Design" info={SETTINGS_INFO.design}>
                       <Select value={design} onValueChange={(v) => setDesign(parseDesign(v))}>
                         <SelectTrigger aria-label="Design" className="w-72">
                           <SelectValue>
@@ -689,10 +685,7 @@ export function AdminPage() {
                     </Field>
                   </SettingAnchor>
                   <SettingAnchor id="design-own-choice" flashed={flashed}>
-                    <Field
-                      label="Own choice of design"
-                      hint="On by default. A person's choice is kept in their own browser and changes nothing for anyone else. Turn it off to have everyone see the design above."
-                    >
+                    <Field label="Own choice of design" info={SETTINGS_INFO.designOwnChoice}>
                       <Toggle
                         checked={designOverridable}
                         onChange={setDesignOverridable}
@@ -701,10 +694,7 @@ export function AdminPage() {
                     </Field>
                   </SettingAnchor>
                   <SettingAnchor id="official-badge" flashed={flashed}>
-                    <Field
-                      label="Mark the official programme"
-                      hint="Off by default. Turn it on where the schedule mixes an organiser's programme with sessions attendees put up themselves, and the difference is worth seeing at a glance. On an event where everything is official the badge says nothing, and on an open floor it is noise. A session's own panel always says which it is, either way."
-                    >
+                    <Field label="Mark the official programme" info={SETTINGS_INFO.officialBadge}>
                       <Toggle
                         checked={showOfficialBadge}
                         onChange={setShowOfficialBadge}
@@ -715,10 +705,7 @@ export function AdminPage() {
                 </FieldGroup>
                 <FieldGroup title="Participation" className={GROUP_RULE}>
                   <SettingAnchor id="pitches" flashed={flashed}>
-                    <Field
-                      label="Pitch board"
-                      hint="The unconference half: anyone proposes a session with no room or time, the room registers interest, and you place the popular ones on the grid. An event with a fixed programme turns it off and the button, the page and the pitch form all go. Turning it off hides the board, it never deletes it — the pitches, their interest and anything already placed from them keep, and come back untouched if you turn it on again."
-                    >
+                    <Field label="Pitch board" info={SETTINGS_INFO.pitches}>
                       <Toggle
                         checked={pitchesEnabled}
                         onChange={setPitchesEnabled}
@@ -754,7 +741,7 @@ export function AdminPage() {
                 >
                   <SettingAnchor id="passwords" flashed={flashed}>
                     <FormGrid cols={3}>
-                      <Field label="Viewer" hint={TIER_NOTE.viewer}>
+                      <Field label="Viewer" info={SETTINGS_INFO.viewerPassword}>
                         <ControlShell>
                           <TextInput
                             value={viewerPassword}
@@ -763,7 +750,10 @@ export function AdminPage() {
                         </ControlShell>
                         <PasswordNote password={viewerPassword} name={name} slug={slug} />
                       </Field>
-                      <Field label={userRoleLabel.trim() || 'User'} hint={TIER_NOTE.user}>
+                      <Field
+                        label={userRoleLabel.trim() || 'User'}
+                        info={SETTINGS_INFO.userPassword}
+                      >
                         <ControlShell>
                           <TextInput
                             value={userPassword}
@@ -772,7 +762,7 @@ export function AdminPage() {
                         </ControlShell>
                         <PasswordNote password={userPassword} name={name} slug={slug} />
                       </Field>
-                      <Field label="Admin" hint={TIER_NOTE.admin}>
+                      <Field label="Admin" info={SETTINGS_INFO.adminPassword}>
                         <ControlShell>
                           <TextInput
                             value={adminPassword}
@@ -788,7 +778,7 @@ export function AdminPage() {
                   <SettingAnchor id="audit-keep" flashed={flashed}>
                     <NumberField
                       label="Audit entries to keep"
-                      hint="The log in the Audit tab is append-only and nothing else prunes it. Past this many entries the oldest are dropped as new ones arrive. 0 keeps every entry forever."
+                      info={SETTINGS_INFO.auditKeep}
                       spec={auditKeepField}
                       value={auditKeep}
                       onChange={setAuditKeep}

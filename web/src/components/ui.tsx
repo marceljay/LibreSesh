@@ -21,6 +21,7 @@ import {
   type NumberFieldSpec,
 } from '../lib/numberField';
 import { Link, type LinkProps } from 'react-router-dom';
+import { FieldInfo } from './FieldInfo';
 import { ArrowLeftIcon, HideIcon, UnhideIcon } from './icons';
 
 /*
@@ -149,12 +150,17 @@ export const useFieldContext = (): FieldContextValue | null => useContext(FieldC
 export function Field({
   label,
   hint,
+  info,
   error,
   htmlFor,
   action,
   children,
 }: {
   label: string;
+  /** The longer explanation, behind an ⓘ beside the label. For what does not
+   *  fit the one line a hint gets: what the setting does and what changing it
+   *  costs. */
+  info?: ReactNode;
   /** Something small beside the label — an ⓘ, a "why?" — for a field whose
    *  name cannot carry the whole explanation and whose hint should not try.
    *  Absent, the label renders exactly as it always did. */
@@ -175,11 +181,12 @@ export function Field({
   return (
     <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error) }}>
       <div className="min-w-0">
-        {action ? (
+        {action || info ? (
           <div className="mb-1 flex items-center gap-1">
             <label htmlFor={id} className="text-xs font-medium text-stone-600 dark:text-stone-300">
               {label}
             </label>
+            {info && <FieldInfo label={`About ${label}`}>{info}</FieldInfo>}
             {action}
           </div>
         ) : (
@@ -508,6 +515,7 @@ export function InlineForm({
 export function NumberField({
   label,
   hint,
+  info,
   spec,
   value,
   onChange,
@@ -517,6 +525,7 @@ export function NumberField({
 }: {
   label: string;
   hint?: string;
+  info?: ReactNode;
   spec: NumberFieldSpec;
   value: string;
   onChange: (next: string) => void;
@@ -542,7 +551,12 @@ export function NumberField({
   // wrap into a heap. `ControlAdornment` is for the short in-field kind (a ↵, a
   // real unit), which arrives with the inline-create control later.
   return (
-    <Field label={label} hint={hint} error={shown ? numberFieldMessage(shown) : undefined}>
+    <Field
+      label={label}
+      hint={hint}
+      info={info}
+      error={shown ? numberFieldMessage(shown) : undefined}
+    >
       <div className="flex items-center gap-2">
         <ControlShell className={className}>
           <TextInput
