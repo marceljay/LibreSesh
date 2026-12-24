@@ -94,6 +94,12 @@ describe('instance pages', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
   });
 
+  it('/features is the full feature list', async () => {
+    routeFetchTo(agentFor(harness));
+    open('/features');
+    expect(await screen.findByRole('heading', { level: 1, name: /features/i })).toBeTruthy();
+  });
+
   it('/events lists the instance', async () => {
     routeFetchTo(agentFor(harness));
     open('/events');

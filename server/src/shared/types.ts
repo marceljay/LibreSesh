@@ -1,6 +1,7 @@
 /** API payload types shared by the server and the web client. */
 
 import type { PermissionMatrix } from './capabilities.js';
+import type { Design } from './designs.js';
 
 export type Role = 'viewer' | 'user' | 'speaker' | 'admin';
 export type SessionType = 'official' | 'open';
@@ -83,6 +84,32 @@ export interface ImportResult {
   generatedPasswords: GeneratedPasswords;
 }
 
+/** Where an event invite (D9) stands. Only `open` can still create an event. */
+export type EventInviteState = 'open' | 'used' | 'revoked' | 'expired';
+
+/** One event invite as the host sees it. The token is not part of it: it is
+ *  shown once when the invite is made and only its hash is kept. */
+export interface EventInviteDto {
+  id: number;
+  /** The host's own label for who the link was for. */
+  note: string | null;
+  /** Set when the invite can only create this one event address. */
+  slug: string | null;
+  createdAt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  /** The event it made, or null — unused, or the event has since been deleted. */
+  usedEvent: { slug: string; name: string } | null;
+  revokedAt: string | null;
+  state: EventInviteState;
+}
+
+/** What an invited person's browser learns about the link it was opened with. */
+export interface EventInviteCheck {
+  slug: string | null;
+  expiresAt: string;
+}
+
 export interface EventSummary {
   slug: string;
   name: string;
@@ -121,6 +148,11 @@ export interface EventDto extends EventSummary {
    * turning it back on brings it back untouched.
    */
   pitchesEnabled: boolean;
+  /** The design everyone sees this event in. Chosen by an organiser. */
+  design: Design;
+  /** Whether a person may pick another design for themselves, in their own
+   *  browser. Off, everyone sees `design`. */
+  designOverridable: boolean;
   /** The programme is published to Nostr: the forms say so and offer the opt-out. */
   nostrEnabled: boolean;
 }
@@ -340,6 +372,14 @@ export interface ProposalDto {
   speaker: string;
   speakerId: number | null;
   tagIds: number[];
+  /** What kind of session it would be; carried onto the session when placed. */
+  formatId: number | null;
+  /** The pitcher's wishes for a slot — a length, a day (YYYY-MM-DD) and a start
+   *  in minutes after local midnight. Each is null when not given, and none is
+   *  a booking: they prefill the placing form and the organiser may change them. */
+  durationMin: number | null;
+  preferredDay: string | null;
+  preferredStartMin: number | null;
   createdBy: number;
   createdByName: string;
   /** Set once an organiser has placed it on the grid. */
@@ -476,6 +516,8 @@ export interface EventExport {
     auditKeep?: number;
     showOfficialBadge?: boolean;
     pitchesEnabled?: boolean;
+    design?: Design;
+    designOverridable?: boolean;
   };
   /**
    * Who may do what, as the effective matrix — every capability, with the
@@ -557,6 +599,11 @@ export interface EventExport {
     speakerId: number | null;
     speaker: string;
     tagIds: number[];
+    /** Null when the `formats` part was left out, like a session's. */
+    formatId: number | null;
+    durationMin: number | null;
+    preferredDay: string | null;
+    preferredStartMin: number | null;
     placedSessionId: number | null;
     createdByName: string;
     createdAt: string;

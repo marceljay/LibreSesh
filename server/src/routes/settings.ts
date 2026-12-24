@@ -148,7 +148,8 @@ export function settingsRoutes(ctx: Ctx): Router {
             `UPDATE events SET name = ?, start_date = ?, end_date = ?, day_start_min = ?,
                     day_end_min = ?, week_rail_from = ?, viewer_pw_hash = ?, user_pw_hash = ?, admin_pw_hash = ?,
                     archived = ?, user_role_label = ?, audit_keep = ?, default_view = ?,
-                    show_official_badge = ?, pitches_enabled = ?
+                    show_official_badge = ?, pitches_enabled = ?, design = ?,
+                    design_overridable = ?
               WHERE id = ?`,
           )
           .run(
@@ -173,6 +174,12 @@ export function settingsRoutes(ctx: Ctx): Router {
             body.pitchesEnabled === undefined
               ? current.pitches_enabled
               : body.pitchesEnabled
+                ? 1
+                : 0,
+            body.design ?? current.design,
+            body.designOverridable === undefined
+              ? current.design_overridable
+              : body.designOverridable
                 ? 1
                 : 0,
             current.id,

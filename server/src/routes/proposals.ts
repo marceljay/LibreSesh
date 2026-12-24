@@ -6,7 +6,8 @@ import { markDirty } from '../nostr/queue.js';
 import type { Ctx } from '../context.js';
 import type { Role } from '../shared/types.js';
 import type { ProposalRow } from '../db.js';
-import { conflict, forbidden, notFound } from '../errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../errors.js';
+import { dateRange } from '../shared/time.js';
 import { NameResolver } from '../eventIdentity.js';
 import { notify, organiserIdentities } from '../notifications.js';
 import { loadSessionDto, speakerNames, toProposalDto } from '../mappers.js';
@@ -14,6 +15,7 @@ import { can, getPermissions, requireCapability } from '../permissions.js';
 import { limit } from '../ratelimit.js';
 import { resolveSpeaker, setSessionSpeakers, type Actor } from '../speakers.js';
 import {
+  assertFormatBelongs,
   assertMayPlace,
   assertNoOverlap,
   assertTagsBelong,
@@ -82,6 +84,17 @@ export function proposalRoutes(ctx: Ctx): Router {
     });
   };
 
+  /** A preferred day is a wish, but a wish for a day the event does not run on
+   *  is a typo nobody would see until an organiser tried to place it. */
+  const assertEventDay = (
+    event: { start_date: string; end_date: string },
+    day: string | null,
+  ): void => {
+    if (day !== null && !dateRange(event.start_date, event.end_date).includes(day)) {
+      throw badRequest('The preferred day is not one of this event’s days');
+    }
+  };
+
   const setTags = (proposalId: number, tagIds: number[]) => {
     ctx.db.prepare('DELETE FROM proposal_tags WHERE proposal_id = ?').run(proposalId);
     const insert = ctx.db.prepare(
@@ -106,6 +119,10 @@ export function proposalRoutes(ctx: Ctx): Router {
       const body = parse(proposalSchema, req.body);
       const tagIds = body.tagIds ?? [];
       assertTagsBelong(ctx.db, req.event.id, tagIds);
+      const formatId = body.formatId ?? null;
+      assertFormatBelongs(ctx.db, req.event.id, formatId);
+      const preferredDay = body.preferredDay ?? null;
+      assertEventDay(req.event, preferredDay);
 
       const now = new Date().toISOString();
       const id = ctx.db.transaction((): number => {
@@ -115,8 +132,8 @@ export function proposalRoutes(ctx: Ctx): Router {
             .prepare(
               `INSERT INTO proposals
                 (event_id, title, description, speaker_id, created_by, created_at, updated_at,
-                 nostr_optout)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                 nostr_optout, format_id, duration_min, preferred_day, preferred_start_min)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             )
             .run(
               req.event.id,
@@ -127,6 +144,10 @@ export function proposalRoutes(ctx: Ctx): Router {
               now,
               now,
               body.nostrOptOut ? 1 : 0,
+              formatId,
+              body.durationMin ?? null,
+              preferredDay,
+              body.preferredStartMin ?? null,
             ).lastInsertRowid,
         );
         setTags(newId, tagIds);
@@ -183,6 +204,14 @@ export function proposalRoutes(ctx: Ctx): Router {
 
       const body = parse(proposalPatchSchema, req.body);
       if (body.tagIds) assertTagsBelong(ctx.db, req.event.id, body.tagIds);
+      // Absent keeps what is there; an explicit null clears it.
+      const formatId = body.formatId === undefined ? row.format_id : body.formatId;
+      if (body.formatId !== undefined) assertFormatBelongs(ctx.db, req.event.id, formatId);
+      const preferredDay = body.preferredDay === undefined ? row.preferred_day : body.preferredDay;
+      if (body.preferredDay !== undefined) assertEventDay(req.event, preferredDay);
+      const durationMin = body.durationMin === undefined ? row.duration_min : body.durationMin;
+      const preferredStartMin =
+        body.preferredStartMin === undefined ? row.preferred_start_min : body.preferredStartMin;
 
       ctx.db.transaction(() => {
         const speakerId = resolveSpeaker(
@@ -195,7 +224,8 @@ export function proposalRoutes(ctx: Ctx): Router {
         ctx.db
           .prepare(
             `UPDATE proposals SET title = ?, description = ?, speaker_id = ?, updated_at = ?,
-                    nostr_optout = ?
+                    nostr_optout = ?, format_id = ?, duration_min = ?, preferred_day = ?,
+                    preferred_start_min = ?
               WHERE id = ?`,
           )
           .run(
@@ -204,6 +234,10 @@ export function proposalRoutes(ctx: Ctx): Router {
             speakerId,
             new Date().toISOString(),
             (body.nostrOptOut ?? row.nostr_optout === 1) ? 1 : 0,
+            formatId,
+            durationMin,
+            preferredDay,
+            preferredStartMin,
             row.id,
           );
         if (body.tagIds) setTags(row.id, body.tagIds);
@@ -293,8 +327,9 @@ export function proposalRoutes(ctx: Ctx): Router {
             .prepare(
               `INSERT INTO sessions
                 (event_id, room_id, type, title, description, speaker,
-                 starts_at, ends_at, created_by, created_at, updated_at, nostr_optout)
-               VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?)`,
+                 starts_at, ends_at, created_by, created_at, updated_at, nostr_optout,
+                 format_id)
+               VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?)`,
             )
             .run(
               req.event.id,
@@ -310,6 +345,9 @@ export function proposalRoutes(ctx: Ctx): Router {
               now,
               // Their choice about the pitch is their choice about the session.
               row.nostr_optout,
+              // What kind of session the pitcher said it was. The slot is the
+              // organiser's own; the pitch's preferred time only prefilled it.
+              row.format_id,
             ).lastInsertRowid,
         );
         // And its speaker. A pitch names one person; the session it becomes

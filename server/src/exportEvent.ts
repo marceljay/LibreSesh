@@ -13,6 +13,7 @@ import type {
 import { NameResolver } from './eventIdentity.js';
 import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './mappers.js';
 import { getPermissions } from './permissions.js';
+import { parseDesign } from './shared/designs.js';
 import { trackWindowsFor } from './trackHours.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
 import type { EventExport } from './shared/types.js';
@@ -68,6 +69,8 @@ export function exportEvent(
             auditKeep: event.audit_keep,
             showOfficialBadge: event.show_official_badge === 1,
             pitchesEnabled: event.pitches_enabled === 1,
+            design: parseDesign(event.design),
+            designOverridable: event.design_overridable === 1,
           }
         : {}),
     },
@@ -267,6 +270,10 @@ export function exportEvent(
       speakerId: p.speaker_id,
       speaker: speakerName(p.speaker_id),
       tagIds: parts.has('tags') ? (proposalTags.get(p.id) ?? []) : [],
+      formatId: parts.has('formats') ? p.format_id : null,
+      durationMin: p.duration_min,
+      preferredDay: p.preferred_day,
+      preferredStartMin: p.preferred_start_min,
       placedSessionId: parts.has('sessions') ? p.placed_session_id : null,
       createdByName: names.get(p.created_by),
       createdAt: p.created_at,

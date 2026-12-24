@@ -91,7 +91,7 @@ export function EventBar({
           aria-label="LibreSesh home"
         >
           {/* Below `sm` the wordmark's width belongs to the event name, so
-              the phone header gets the near-square mark instead. The swap
+              the phone header gets the mark alone instead. The swap
               lives on wrappers because Logo spends its own display classes
               on the theme. */}
           <span className="flex items-center sm:hidden">
@@ -106,7 +106,9 @@ export function EventBar({
           className="hidden h-6 w-px shrink-0 bg-stone-300 dark:bg-stone-700 sm:block"
         />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold tracking-tight">{event.name}</div>
+          <div className="truncate font-display text-sm font-semibold tracking-tight">
+            {event.name}
+          </div>
           {sub ?? (
             <BackLink to={`/e/${slug}`} onClick={guardLink(`/e/${slug}`)} size="sm">
               Back to the schedule
@@ -123,6 +125,7 @@ export function EventBar({
             onCalendar={setCalendar}
             displayName={bundle.displayName}
             slug={slug}
+            event={bundle.event}
             role={bundle.role}
             userLabel={event.userRoleLabel}
             people={bundle.people}

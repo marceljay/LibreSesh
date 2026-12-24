@@ -4,17 +4,20 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { can } from '@shared/capabilities';
 import { canManageProposal, canPitch, canVote, type Viewer } from '../lib/sessionPerms';
 import type { BundleDto, ProposalDto } from '@shared/types';
+import { durationLabel } from '@shared/sessionLimits';
 import { dateRange } from '@shared/time';
 import { ApiError, api, type PlaceWrite, type ProposalWrite } from '../lib/api';
-import { dayLabel, todayInZone } from '../lib/format';
+import { dayLabel, fmtMin, todayInZone } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
 import { useMe } from '../lib/useMe';
+import { useEventDesign } from '../lib/useDesign';
 import { EventBar } from './EventBar';
 import { PlaceProposalModal } from './PlaceProposalModal';
 import { ProposalModal } from './ProposalModal';
 import {
   BackLink,
   EmptyState,
+  FormatLabel,
   PrimaryButton,
   SecondaryButton,
   Spinner,
@@ -62,6 +65,9 @@ export function ProposalBoard() {
   }, [load]);
 
   const event = bundle?.event;
+  // This page loads the event itself rather than through `useEventData`,
+  // so it takes the event's design itself too.
+  useEventDesign(slug, event);
   const timezone = event?.timezone ?? 'UTC';
 
   const days = useMemo(() => (event ? dateRange(event.startDate, event.endDate) : []), [event]);
@@ -273,6 +279,8 @@ export function ProposalBoard() {
                 proposal={proposal}
                 slug={slug}
                 tags={bundle.tags}
+                formats={bundle.formats}
+                dayLabels={dayLabels}
                 interestBusy={busyInterest === proposal.id}
                 canVote={mayVote}
                 canPlace={role === 'admin' && !event.archived}
@@ -294,6 +302,11 @@ export function ProposalBoard() {
           role={bundle.role}
           canCreditOthers={can(bundle.permissions, bundle.role, 'session.credit_others')}
           tags={bundle.tags}
+          formats={bundle.formats}
+          days={days}
+          dayLabels={dayLabels}
+          dayStartMin={event.dayStartMin}
+          dayEndMin={event.dayEndMin}
           saving={saving}
           nostrEnabled={bundle.event.nostrEnabled}
           onCancel={() => setEditing(null)}
@@ -330,6 +343,8 @@ interface ProposalCardProps {
   proposal: ProposalDto;
   slug: string;
   tags: BundleDto['tags'];
+  formats: BundleDto['formats'];
+  dayLabels: Record<string, string>;
   interestBusy: boolean;
   /** `proposal.vote` for this role; without it the count is shown, not the button. */
   canVote: boolean;
@@ -345,6 +360,8 @@ function ProposalCard({
   proposal,
   slug,
   tags,
+  formats,
+  dayLabels,
   interestBusy,
   canVote,
   canPlace,
@@ -355,6 +372,19 @@ function ProposalCard({
   onPlace,
 }: ProposalCardProps) {
   const placed = proposal.placedSessionId !== null;
+  const format = formats.find((f) => f.id === proposal.formatId);
+  // What the pitcher asked for, in the order a slot is read: how long, which
+  // day, what time. Gone once it is placed — the session then has a real slot,
+  // and a wish beside it that the organiser did not grant would only mislead.
+  const wishes = placed
+    ? []
+    : [
+        proposal.durationMin !== null ? durationLabel(proposal.durationMin) : null,
+        proposal.preferredDay !== null
+          ? (dayLabels[proposal.preferredDay] ?? proposal.preferredDay)
+          : null,
+        proposal.preferredStartMin !== null ? `from ${fmtMin(proposal.preferredStartMin)}` : null,
+      ].filter((w): w is string => w !== null);
   const description = useMemo(
     () => (proposal.description ? renderMarkdown(proposal.description) : ''),
     [proposal.description],
@@ -374,6 +404,12 @@ function ProposalCard({
           <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
             {proposal.speaker ? `${proposal.speaker} · ` : ''}pitched by {proposal.createdByName}
           </p>
+          {(format || wishes.length > 0) && (
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-600 dark:text-stone-300">
+              {format && <FormatLabel color={format.color}>{format.name}</FormatLabel>}
+              {wishes.length > 0 && <span>Asks for {wishes.join(' · ')}</span>}
+            </p>
+          )}
         </div>
         {!placed && !canVote && (
           <span

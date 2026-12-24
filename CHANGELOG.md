@@ -4,8 +4,61 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-24
+
+Three migrations run on first start (031 to 033): pitch details, event
+invites and the per-event design. They add tables and columns and need
+nothing from an operator. Part of this section was already running in
+production under 0.8.1, since `main` took it on 21 December (PR #149)
+without a version of its own: drawing a session on the grid, the grid's
+rooms sharing the width of the screen, Manage Event in the menu, the
+one-column session page, the arrow in the comment box, the capitalised
+chips, the uniform back links, the session panel's description surface,
+and the time field and tour fixes. Everything else is new to production
+with this release.
+
 ### Added
 
+- **An event has a design, and the organiser picks it.** Settings gains
+  **Design**, which sets how the event looks to everyone who opens it, so two
+  events on one instance no longer have to look alike. There are two:
+  **Standard**, which is the app as it was, and **Friendly**, which is rounded
+  and a little comic: chunky headings, a soft green-grey page, rounder
+  corners, in light and in dark. A second setting, **Own choice of design**,
+  is on by default: each person can then pick a different design for that
+  event in their profile menu, kept in their own browser and seen by nobody
+  else. Turn it off and everyone sees the event's design. Both settings are
+  in the audit log and travel in an export. The design applies inside the
+  event; the login page, the landing page and the events list stay in the
+  standard design.
+- **Invite someone to create an event without the instance password.** The
+  host opens `/host`, enters the instance password and makes an invite link.
+  Whoever opens the link gets the Create an event form, or the import page,
+  with no instance password to type; the event they create makes them its
+  organiser and the link stops working. A link is valid for 7 days unless the
+  host sets another length (1 to 90), can be limited to one event address,
+  and can be withdrawn while unused. `/host` lists every link and the event it
+  created. Sharing the instance password for this was the only option before,
+  and that password also opens the download of the whole database. API:
+  `POST`, `GET` and `DELETE /api/event-invites`, and `X-Event-Invite` in
+  place of `X-Instance-Key` on `POST /api/events` and `/api/events/import`.
+  Migration `032_event_invites.sql`.
+- **The host can reset a locked-out event's organiser password.** An
+  organiser who forgot the organiser password and is no longer signed in
+  anywhere had no way back in. On `/host`, under Locked-out organisers, the
+  host picks the event and gets a newly generated organiser password to pass
+  on; the old one stops working at once. Organisers already signed in stay
+  signed in, the viewer and attendee passwords do not change, and the event's
+  log shows that the host did it. API: `POST
+  /api/events/:slug/organiser-password` with `X-Instance-Key`.
+- **A pitch can say its format, its length and when it would like to run.**
+  The pitch form gains the format picker from the session form, and three
+  optional fields: a length, a preferred day and a preferred start. They are
+  wishes, not a booking — a pitch still has no room and no slot, and nothing
+  is checked against the grid. The board shows them on the pitch, and the
+  organiser's **Place on the grid** form opens with them filled in and can
+  change them. The format is carried onto the session, so a placed pitch is
+  no longer the one session created without one.
 - **Draw a session on the grid.** On the calendar grid, pressing on an empty
   slot and pulling down opens the session form with that room, start time and
   length filled in. On a touch screen it is a tap on the slot and a second tap
@@ -16,6 +69,35 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The Create an event form says its passwords are per role.** The three
+  fields read "Viewer role", "Attendee role" and "Admin role". The middle one
+  used to repeat the word typed under "What you call your participants", in
+  whatever case it was typed; all three are now fixed names. A line under
+  them says there is a fourth role, Speaker, with no password: an admin
+  invites each speaker from their profile with a four-word code or its link
+  or QR code.
+- **The grid's rooms share the width of the screen.** Every column was 176
+  pixels wide whatever the window, so four rooms on a laptop used two thirds
+  of the grid and left the rest as an empty panel. The columns now divide the
+  width between them, up to 320 pixels each; with only a room or two the grid
+  ends at the last room instead. On a phone, and with more rooms than fit,
+  nothing changes: columns stay at 176 pixels and the grid scrolls sideways.
+- **The landing page lists what LibreSesh does.** Below the first screen
+  there is now a features section, in two groups: what everyone at the event
+  gets and what organisers get, one line each, closing with a note that it is
+  free, has no ads and is open source. A "See what it can do" link under the
+  buttons jumps to it. Each feature has its own icon. A new page,
+  `/features`, holds the full list in eight groups and is linked from the
+  section. The intro paragraph is shorter and says the same in about half
+  the words.
+- **A new logo.** The mark is a calendar between two braces in which five
+  booked cells form an L and the space they leave is a plus: room for one
+  more session. The wordmark is set in Sora with both words in one colour.
+  It replaces the old logo in the header, on the sign-in page, on the landing
+  page and the event list, and as the favicon and home-screen icon. On the
+  landing page and the event list the mark draws itself in when the page
+  opens, in about a second and a half, and again every minute; with reduced
+  motion on it just appears.
 - **Manage Event is in the menu behind your name.** It was a button on the
   schedule's toolbar, so it existed on the schedule and nowhere else; from a
   session, the agenda or a profile an organiser went back to the schedule
@@ -54,6 +136,12 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **A question, note or link you post on a session's full page is scrolled
+  into view.** The field sits above the lists and a new entry lands at the
+  end of its list, so on a long discussion the message said it was added
+  while the entry itself was screens below. The new entry is now brought to
+  the middle of the view and outlined for two seconds. The sheet does the
+  same.
 - **A time field stands as tall as the fields beside it.** The button that
   opens the list of times was 28px inside a box built for a 24px line, so
   every From and To field stood 42px beside 38px name fields, selects and

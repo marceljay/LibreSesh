@@ -33,6 +33,11 @@ export interface EventRow {
   /** 1 = this event runs a pitch board. On by default; turning it off hides the
    *  board rather than deleting it — see migration 018. */
   pitches_enabled: number;
+  /** Id of the design the event is shown in; read through `parseDesign`,
+   *  never trusted as stored. See migration 033. */
+  design: string;
+  /** 1 = a person may pick another design for themselves. */
+  design_overridable: number;
   created_at: string;
   /** The Telegram group this event announces into, or null. TEXT because a
    *  supergroup id is a large negative number — see migration 023. */
@@ -240,6 +245,12 @@ export interface ProposalRow {
   deleted_at: string | null;
   /** 1 = kept off Nostr; handed on to the session it becomes when placed. */
   nostr_optout: number;
+  /** The pitcher's wishes (migration 031); every one optional, none a booking. */
+  format_id: number | null;
+  duration_min: number | null;
+  preferred_day: string | null;
+  /** Minutes after local midnight. */
+  preferred_start_min: number | null;
 }
 
 export interface TrackRow {

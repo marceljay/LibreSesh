@@ -1,9 +1,11 @@
 import { errorText } from '../lib/errorText';
 import { plural } from '../lib/plural';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { GeneratedPasswords, ImportResult } from '@shared/types';
 import { api, ApiError } from '../lib/api';
+import { InviteNotice } from '../components/InviteNotice';
+import { forgetEventInvite, useEventInvite } from '../lib/useEventInvite';
 import {
   IMPORT_PART_LABELS,
   parseDoc,
@@ -76,6 +78,10 @@ export function ImportPage() {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const [instanceKey, setInstanceKey] = useState('');
+  // An invite from the host stands in for the instance password (D9).
+  const invite = useEventInvite();
+  const unlocked = invite.state === 'none' ? instanceKey !== '' : invite.state === 'open';
+  const boundSlug = invite.state === 'open' ? invite.slug : null;
   const [text, setText] = useState('');
   /** The file the text came from, when it came from one — for the label only. */
   const [fileName, setFileName] = useState<string | null>(null);
@@ -86,6 +92,10 @@ export function ImportPage() {
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  // An invite made for one address sets it, whatever the document says.
+  useEffect(() => {
+    if (boundSlug) setSlug(boundSlug);
+  }, [boundSlug]);
   const overrides: DocOverrides = { slug, name, startDate, endDate };
   /** Parts of the document unticked in the rehearsal — left out of the import. */
   const [omitted, setOmitted] = useState<Set<ImportPart>>(() => new Set());
@@ -158,12 +168,18 @@ export function ImportPage() {
     const doc = withOverrides(withParts(parsed.doc, leaveOut), overrides);
     const key = JSON.stringify({ ...overrides, omitted: [...leaveOut].sort() });
     try {
-      const result = await api.importEvent(instanceKey, doc, { dryRun });
+      const result = await api.importEvent(
+        invite.state === 'none' ? { instanceKey } : { invite: invite.token },
+        doc,
+        { dryRun },
+      );
       if (dryRun) {
         setChecked({ text, overridesKey: key, result });
         setBusy(null);
         return;
       }
+      // A real import spends the invite; a rehearsal returned above.
+      forgetEventInvite();
       const generated = result.generatedPasswords ?? {};
       if (Object.keys(generated).length > 0) {
         // Hashed on the way in, so this is the only chance to read them.
@@ -235,18 +251,22 @@ export function ImportPage() {
       </p>
 
       <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-stone-700 dark:bg-stone-900">
-        <Field
-          label="Instance password"
-          hint="Set by whoever runs this server. Importing makes an event rather than editing one, so it asks for the same password creating one by hand does — not an event password."
-        >
-          <ControlShell>
-            <TextInput
-              type="password"
-              value={instanceKey}
-              onChange={(e) => setInstanceKey(e.target.value)}
-            />
-          </ControlShell>
-        </Field>
+        {invite.state === 'none' ? (
+          <Field
+            label="Instance password"
+            hint="Set by whoever runs this server. Importing makes an event rather than editing one, so it asks for the same password creating one by hand does — not an event password."
+          >
+            <ControlShell>
+              <TextInput
+                type="password"
+                value={instanceKey}
+                onChange={(e) => setInstanceKey(e.target.value)}
+              />
+            </ControlShell>
+          </Field>
+        ) : (
+          <InviteNotice invite={invite} />
+        )}
 
         <div className="mt-4">
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3">
@@ -335,6 +355,7 @@ export function ImportPage() {
                   setError(null);
                 }}
                 placeholder={summary?.slug ?? 'valley-2026'}
+                readOnly={boundSlug !== null}
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -411,7 +432,7 @@ export function ImportPage() {
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <SecondaryButton
             onClick={() => void run(true)}
-            disabled={!parsed.ok || oversize || busy !== null || instanceKey === ''}
+            disabled={!parsed.ok || oversize || busy !== null || !unlocked}
           >
             {busy === 'check' ? 'Checking…' : rehearsal ? 'Check again' : 'Check it'}
           </SecondaryButton>

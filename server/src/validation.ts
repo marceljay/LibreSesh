@@ -2,6 +2,12 @@ import { z } from 'zod';
 import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
+import { DESIGN_IDS } from './shared/designs.js';
+import {
+  MAX_DURATION_MINUTES,
+  MIN_DURATION_MINUTES,
+  SNAP_MINUTES,
+} from './shared/sessionLimits.js';
 import { MAX_TEMPLATE } from './shared/telegramTemplate.js';
 
 /** Trimmed string that must still have content after trimming. */
@@ -24,6 +30,8 @@ export const weekRailFromSchema = z.coerce.number().int().min(1).max(90);
 
 /** Where a schedule opens for a reader who has not picked a view. */
 export const defaultViewSchema = z.enum(['cal', 'list']);
+/** The design an event is shown in: one of the ids in `shared/designs.ts`. */
+export const designSchema = z.enum(DESIGN_IDS);
 /**
  * Audit entries kept per event. 0 means keep everything; anything else has a
  * floor, because a cap of five would make the log a rolling toy rather than a
@@ -121,6 +129,15 @@ export const sessionLinkSchema = z.object({
 /** Drop one session out of its series. */
 export const sessionUnlinkSchema = z.object({
   sessionId: z.number().int().positive(),
+});
+
+/** A host minting an event invite (D9). Everything is optional. */
+export const createEventInviteSchema = z.object({
+  // The host's own label for who the link is for; never shown to its holder.
+  note: trimmed(120).optional(),
+  // Set, the invite creates this event and no other.
+  slug: slugSchema.optional(),
+  expiresInDays: z.number().int().min(1).max(90).optional(),
 });
 
 export const createEventSchema = z
@@ -405,13 +422,32 @@ export const permissionsSchema = z.record(
   z.array(z.enum(['viewer', 'user', 'speaker', 'admin'])).max(4),
 );
 
-/** A pitch: everything a session has except a room and a time. */
+/** A pitch: what a session has, except that its room is absent and its time
+ *  is a wish — a preferred length, day and start the organiser may overrule. */
 export const proposalSchema = z.object({
   title: trimmed(120),
   description: optionalTrimmed(5000).optional(),
   speakerId: z.number().int().positive().nullable().optional(),
   speakerName: optionalTrimmed(120).optional(),
   tagIds: z.array(z.number().int().positive()).max(20).optional(),
+  formatId: z.number().int().positive().nullable().optional(),
+  durationMin: z
+    .number()
+    .int()
+    .min(MIN_DURATION_MINUTES)
+    .max(MAX_DURATION_MINUTES)
+    .multipleOf(SNAP_MINUTES)
+    .nullable()
+    .optional(),
+  preferredDay: dateSchema.nullable().optional(),
+  preferredStartMin: z
+    .number()
+    .int()
+    .min(0)
+    .max(1440 - SNAP_MINUTES)
+    .multipleOf(SNAP_MINUTES)
+    .nullable()
+    .optional(),
   /** Keep this pitch off Nostr; handed on to the session it becomes. */
   nostrOptOut: z.boolean().optional(),
 });
@@ -513,6 +549,8 @@ export const settingsSchema = z
     auditKeep: auditKeepSchema.optional(),
     showOfficialBadge: z.boolean().optional(),
     pitchesEnabled: z.boolean().optional(),
+    design: designSchema.optional(),
+    designOverridable: z.boolean().optional(),
     archived: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })

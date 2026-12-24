@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-23
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -37,6 +37,22 @@ that is where these break.
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
 ### Look at these (browser)
+
+**R41 · Event invite links (D9).** On `feat/event-invites` (worktree
+`.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
+Open `/host`, enter the instance password, make a link, and open it in a
+private window: the Create an event form shows the invite notice in place of
+the instance password field, and the address bar reads `/new`. Create the
+event; open the same link again and the form says it has been used and the
+button is off. Back on `/host` the row reads *Used* and names the event;
+**Withdraw** on an unused row makes its link refuse. Walked by
+`tests/eventInvites.test.ts` and once in Chromium against the built app; what
+needs eyes is the wording on `/host` and the notice, in both themes and on a
+phone. Also on `/host`, under *Locked-out organisers*: **Reset organiser
+password** on an event shows a new four-word password once, the old one
+stops working, and the event's log gains a "reset, as the instance host"
+line (`tests/organiserPasswordReset.test.ts`). Open question for you: `/host` is linked only from the foot of
+`/new` — say if it should be somewhere more visible, or nowhere.
 
 **R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
 `.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
@@ -362,8 +378,9 @@ the far end. Each is yours to do on staging.
 
 _`D<n>` ids only ever increment: a settled decision keeps its number for good,
 none is ever reused or renumbered, and a new one takes the next free number
-(highest used: D8 — settled 2026-12-19: a session is added from the
-grid by drawing it, LIB-244). Documents are named after the decision they carry, so a
+(highest used: D9 — settled 2026-12-20: event creation is delegated by a
+single-use invite link, not by sharing the instance password; D8 was drawing
+a session on the grid, LIB-244). Documents are named after the decision they carry, so a
 reused number would repoint a filename and every link to it. Rule recorded in
 `.claude/CUSTOM.md`._
 
@@ -719,7 +736,7 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
 
 ## Medium Priority
 
-- **The format exists; three places still do not use it.** [LIB-107, LIB-108, LIB-109] Landed 2026-09-02
+- **The format exists; two places still do not use it.** [LIB-107, LIB-108] Landed 2026-09-02
   (migrations 014 and 015, `session_formats`): defined per event in Manage
   Event, picked at the top of the session form, shown on the session sheet,
   carried by clones, the export and the importer. It carries no length —
@@ -737,11 +754,6 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
     (migration 016), so this is no longer a free line — decide whether a
     format shows as a colour dot rather than a name, and what happens on a
     block that would carry both. Worth looking at a real grid first.
-  - **A placed pitch has no format.** `POST /proposals/:id/place` builds the
-    session without one (`routes/proposals.ts`), which is defensible — a pitch
-    never said what kind of thing it was — but it means the one path that
-    creates a session outside the form always creates a formatless one. Either
-    the pitch form gains the picker, or placing one asks.
 
   Two smaller notes from building it. The import document now has `format` at
   the top meaning "this is a LibreSesh document" **and** `format` on a session
@@ -1085,6 +1097,16 @@ w-48`, the other `w-full` — so they are exempted by name in
   organiser actually asks.
 
 ## Low Priority / Ideas
+
+- **The mark's plus on an open slot.** [LIB-252] Left out of the logo v3
+  change on purpose. The round 3 logo sheet has the plus reach for the edges
+  of an open slot on hover and focus (75% to full size, 160 ms), and on a
+  claim run its crossbar out before the slot fills in sage over 320 ms. The
+  plus is ink on light or off-white on ink, never red, never white on green,
+  and always has a label beside it. New UI in `Calendar.tsx`, which has no
+  plus today; where it applies is not decided. The X avatar and header, the
+  poster and the GitHub social preview still carry the old mark and are
+  outside the repository.
 
 - **Decision · Measure the header row instead of guessing at it.** [LIB-194]
   Deferred on 2026-09-10, with the reasoning worth keeping. CSS cannot ask

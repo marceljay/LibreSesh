@@ -191,6 +191,8 @@ const SETTINGS_KEYS = [
   'auditKeep',
   'showOfficialBadge',
   'pitchesEnabled',
+  'design',
+  'designOverridable',
 ] as const;
 
 /** What a session row says about a part, in either spelling: the authoring

@@ -2,6 +2,7 @@ import { plural } from '../lib/plural';
 import { errorText } from '../lib/errorText';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { DEFAULT_DESIGN, type Design, DESIGNS, designLabel, parseDesign } from '@shared/designs';
 import type { ViewMode } from '@shared/types';
 
 import { api } from '../lib/api';
@@ -139,6 +140,8 @@ export function AdminPage() {
   const [defaultView, setDefaultView] = useState<ViewMode>('list');
   const [showOfficialBadge, setShowOfficialBadge] = useState(false);
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
+  const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
+  const [designOverridable, setDesignOverridable] = useState(true);
   const [userRoleLabel, setUserRoleLabel] = useState('');
   const [viewerPassword, setViewerPassword] = useState('');
   const [userPassword, setUserPassword] = useState('');
@@ -181,6 +184,8 @@ export function AdminPage() {
     setDefaultView(saved.defaultView);
     setShowOfficialBadge(saved.showOfficialBadge);
     setPitchesEnabled(saved.pitchesEnabled);
+    setDesign(saved.design);
+    setDesignOverridable(saved.designOverridable);
     setUserRoleLabel(saved.userRoleLabel);
     setViewerPassword('');
     setUserPassword('');
@@ -209,6 +214,8 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        design,
+        designOverridable,
         userRoleLabel,
         viewerPassword,
         userPassword,
@@ -395,6 +402,8 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        design,
+        designOverridable,
         ...(userRoleLabel.trim() ? { userRoleLabel: userRoleLabel.trim() } : {}),
         ...(viewerPassword ? { viewerPassword } : {}),
         ...(userPassword ? { userPassword } : {}),
@@ -643,6 +652,39 @@ export function AdminPage() {
                         <SelectItem value="cal">Calendar — a grid of rooms</SelectItem>
                       </SelectContent>
                     </Select>
+                  </Field>
+                </SettingAnchor>
+                <SettingAnchor id="design" flashed={flashed}>
+                  <Field
+                    label="Design"
+                    hint="How this event looks to everyone who opens it. It applies inside the event only: the login page and the events list keep the standard design."
+                  >
+                    <Select value={design} onValueChange={(v) => setDesign(parseDesign(v))}>
+                      <SelectTrigger aria-label="Design" className="w-72">
+                        <SelectValue>
+                          {(v: string | null) => designLabel(parseDesign(v))}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DESIGNS.map((d) => (
+                          <SelectItem key={d.id} value={d.id}>
+                            {d.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                </SettingAnchor>
+                <SettingAnchor id="design-own-choice" flashed={flashed}>
+                  <Field
+                    label="Own choice of design"
+                    hint="On by default. A person's choice is kept in their own browser and changes nothing for anyone else. Turn it off to have everyone see the design above."
+                  >
+                    <Toggle
+                      checked={designOverridable}
+                      onChange={setDesignOverridable}
+                      label="Let people pick a different design for themselves, in their profile menu"
+                    />
                   </Field>
                 </SettingAnchor>
                 <SettingAnchor id="official-badge" flashed={flashed}>

@@ -1,3 +1,4 @@
+import type { Design } from '@shared/designs';
 import type {
   BreakDto,
   AuditPageDto,
@@ -5,6 +6,8 @@ import type {
   ContributionDto,
   ContributionKind,
   EventDto,
+  EventInviteCheck,
+  EventInviteDto,
   EventSummary,
   LoginDto,
   LoginHealthDto,
@@ -53,6 +56,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * What lets a request create an event: the instance password, or a single-use
+ * invite the host made with it (D9). Exactly one is sent.
+ */
+export type CreationKey = { instanceKey: string } | { invite: string };
+
+const creationHeaders = (key: CreationKey): Record<string, string> =>
+  'invite' in key ? { 'X-Event-Invite': key.invite } : { 'X-Instance-Key': key.instanceKey };
+
 async function request<T>(
   method: string,
   path: string,
@@ -98,7 +110,7 @@ export const api = {
 
   listEvents: () => request<EventSummary[]>('GET', '/events'),
   createEvent: (
-    instanceKey: string,
+    key: CreationKey,
     body: {
       name: string;
       slug: string;
@@ -113,16 +125,54 @@ export const api = {
       userRoleLabel?: string;
     },
   ) =>
-    request<EventSummary & { generatedPasswords: GeneratedPasswords }>('POST', '/events', body, {
-      'X-Instance-Key': instanceKey,
-    }),
+    request<EventSummary & { generatedPasswords: GeneratedPasswords }>(
+      'POST',
+      '/events',
+      body,
+      creationHeaders(key),
+    ),
   /**
    * Build a whole event from one JSON document. `dryRun` validates and reports
    * without writing — the same code path, rolled back at the end, which is the
    * only way to find out whether a transcription is right.
    */
-  importEvent: (instanceKey: string, doc: unknown, { dryRun = false } = {}) =>
-    request<ImportResult>('POST', `/events/import${dryRun ? '?dryRun=1' : ''}`, doc, {
+  importEvent: (key: CreationKey, doc: unknown, { dryRun = false } = {}) =>
+    request<ImportResult>(
+      'POST',
+      `/events/import${dryRun ? '?dryRun=1' : ''}`,
+      doc,
+      creationHeaders(key),
+    ),
+  /** Is the invite this page was opened with still good? Sent in a header, as
+   *  the creation itself sends it, so the token is in no URL the server logs. */
+  checkEventInvite: (invite: string) =>
+    request<EventInviteCheck>('GET', '/event-invites/current', undefined, {
+      'X-Event-Invite': invite,
+    }),
+  /** The host's side of invites; each asks for the instance password. */
+  listEventInvites: (instanceKey: string) =>
+    request<EventInviteDto[]>('GET', '/event-invites', undefined, {
+      'X-Instance-Key': instanceKey,
+    }),
+  /** `token` is in this response and nowhere else, ever. */
+  createEventInvite: (
+    instanceKey: string,
+    body: { note?: string; slug?: string; expiresInDays?: number },
+  ) =>
+    request<{ invite: EventInviteDto; token: string }>('POST', '/event-invites', body, {
+      'X-Instance-Key': instanceKey,
+    }),
+  /** For an organiser who is locked out. The new password is in this
+   *  response and nowhere else; the old one stops working at once. */
+  resetOrganiserPassword: (instanceKey: string, slug: string) =>
+    request<{ slug: string; name: string; adminPassword: string }>(
+      'POST',
+      `/events/${encodeURIComponent(slug)}/organiser-password`,
+      undefined,
+      { 'X-Instance-Key': instanceKey },
+    ),
+  revokeEventInvite: (instanceKey: string, id: number) =>
+    request<EventInviteDto>('DELETE', `/event-invites/${id}`, undefined, {
       'X-Instance-Key': instanceKey,
     }),
   /** `displayName` is claimed inside the event, where names are unique. A 409
@@ -518,6 +568,11 @@ export interface ProposalWrite {
   /** A name that matches nobody creates a person. Used instead of `speakerId`. */
   speakerName?: string;
   tagIds?: number[];
+  formatId?: number | null;
+  /** Wishes for a slot, each `null` when not given — see `ProposalDto`. */
+  durationMin?: number | null;
+  preferredDay?: string | null;
+  preferredStartMin?: number | null;
   /** Keep the pitch off Nostr; the session it becomes inherits this. */
   nostrOptOut?: boolean;
 }
@@ -569,5 +624,9 @@ export interface SettingsWrite {
   showOfficialBadge?: boolean;
   /** Whether this event runs a pitch board. Off hides it; nothing is deleted. */
   pitchesEnabled?: boolean;
+  /** The design everyone sees the event in. */
+  design?: Design;
+  /** Whether a person may pick another design for themselves. */
+  designOverridable?: boolean;
   archived?: boolean;
 }

@@ -1,6 +1,6 @@
 {
   "name": "libresesh",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": true,
   "description": "LibreSesh — a lightweight (un)conference scheduler",
   "license": "MIT",
@@ -64,6 +64,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/grandstander": "5.3.1",
+    "@fontsource-variable/lexend": "5.3.1",
     "@testing-library/dom": "10.4.1",
     "@testing-library/react": "16.3.3",
     "@types/bcryptjs": "2.4.6",
