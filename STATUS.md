@@ -49,11 +49,12 @@ reads "3 votes · yours cost 9". The + greys out when the next vote costs more
 than is left. Place the pitch and the credits come back. Switch the setting
 back to *Interest* and the old button and counts return untouched. Walked by
 `tests/pitchQuadraticVoting.test.ts` and, under jsdom, by
-`tests/pitchBoardVoting.test.tsx`. **Never opened in a browser**: the
-container this was built in has no Chromium and the download is blocked. What
-needs eyes is everything visual — the stepper and the strip, in both themes
-and on a phone, and the two new Settings fields. The unchecked items are
-listed in LIB-254.
+`tests/pitchBoardVoting.test.tsx`, and once in Chromium against the dev
+server on 2026-12-24: settings, voting, the thread, dark and phone width,
+with no console or request errors. Screenshots are
+`_planning/design/pitch-*.png`. What still needs eyes: the board as an
+attendee and as a viewer, a placed pitch with a thread, and the greyed-out +
+at the end of a budget. The unchecked items are listed in LIB-254.
 
 **R43 · A discussion under each pitch.** [LIB-254] Same branch. On the board, a pitch has **Discuss this pitch** under it; open it,
 write a comment, send. The row then reads "1 comment". As the pitcher, the
@@ -63,8 +64,9 @@ and the box is replaced by a line pointing at the session. Settings →
 **Discussions on pitches** off: the row is gone from every pitch; on again,
 the comments are back. Permissions has a new line, *Take part in the
 discussion under a pitch*. Walked by `tests/pitchDiscussions.test.ts` and
-`tests/pitchBoardVoting.test.tsx`; **never opened in a browser**, for the
-reason above.
+`tests/pitchBoardVoting.test.tsx`, and in the same Chromium pass as R44. Not
+seen in a browser: hiding a comment, the mention menu in the composer, and
+the board with discussions switched off.
 
 **R41 · Event invite links (D9).** On `feat/event-invites` (worktree
 `.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
