@@ -19,6 +19,7 @@ import type {
   PersonDto,
   LabelledLink,
   ProfileClaimDto,
+  ProposalCommentDto,
   ProposalDto,
   Role,
   RoomDto,
@@ -36,6 +37,7 @@ import type {
   NostrStatus,
   NostrTrigger,
 } from '@shared/types';
+import type { PitchVoting, VoteCredits } from '@shared/pitchVoting';
 import type { Repeat } from '@shared/repeat';
 import type { ExportPart } from '@shared/exportParts';
 
@@ -431,6 +433,23 @@ export const api = {
     request<void>('PUT', `/e/${encode(slug)}/proposals/${id}/interest`),
   removeProposalInterest: (slug: string, id: number) =>
     request<void>('DELETE', `/e/${encode(slug)}/proposals/${id}/interest`),
+  /** Quadratic voting: the whole number of votes on this pitch; 0 withdraws. */
+  setProposalVotes: (slug: string, id: number, votes: number) =>
+    request<{ proposal: ProposalDto; voteCredits: VoteCredits }>(
+      'PUT',
+      `/e/${encode(slug)}/proposals/${id}/votes`,
+      { votes },
+    ),
+  proposalComments: (slug: string, id: number) =>
+    request<ProposalCommentDto[]>('GET', `/e/${encode(slug)}/proposals/${id}/comments`),
+  addProposalComment: (slug: string, id: number, body: string) =>
+    request<ProposalCommentDto>('POST', `/e/${encode(slug)}/proposals/${id}/comments`, { body }),
+  deleteProposalComment: (slug: string, id: number) =>
+    request<void>('DELETE', `/e/${encode(slug)}/proposal-comments/${id}`),
+  setProposalCommentHidden: (slug: string, id: number, hidden: boolean) =>
+    request<ProposalCommentDto>('PATCH', `/e/${encode(slug)}/proposal-comments/${id}/hidden`, {
+      hidden,
+    }),
   placeProposal: (slug: string, id: number, body: PlaceWrite) =>
     request<{ session: SessionDto; proposalId: number }>(
       'POST',
@@ -624,6 +643,11 @@ export interface SettingsWrite {
   showOfficialBadge?: boolean;
   /** Whether this event runs a pitch board. Off hides it; nothing is deleted. */
   pitchesEnabled?: boolean;
+  /** Whether each pitch carries a discussion. Off hides the threads. */
+  pitchDiscussionsEnabled?: boolean;
+  /** How the board is voted on, and each person's budget in the quadratic mode. */
+  pitchVoting?: PitchVoting;
+  pitchVoteCredits?: number;
   /** The design everyone sees the event in. */
   design?: Design;
   /** Whether a person may pick another design for themselves. */

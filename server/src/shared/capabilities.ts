@@ -50,8 +50,15 @@ export const CAPABILITIES = [
   },
   {
     id: 'proposal.vote',
-    label: 'Register interest in a pitch',
+    label: 'Register interest in a pitch, or vote on it',
     defaults: ['viewer', 'user', 'speaker', 'admin'],
+  },
+  {
+    // Not `contribution.create`: an organiser may want the board talked over
+    // by people who may not yet write on the programme, or the reverse.
+    id: 'proposal.comment',
+    label: 'Take part in the discussion under a pitch',
+    defaults: ['user', 'speaker', 'admin'],
   },
   {
     id: 'session.star',

@@ -209,8 +209,9 @@ than the ring, or one from before a server restart — you get a single
 refetch on every reconnect: a room of devices doing that to one wobbling access
 point is the most expensive thing an event can do to its own server.
 
-Stars and pitch interest are private: they are never broadcast and never
-attributed in any payload. Only aggregate counts leave the server. Do not build
+Stars, pitch interest and quadratic votes are private: they are never
+attributed in any payload, and a pitch on the stream always carries
+`myVotes: 0`. Only aggregate counts leave the server. Do not build
 anything that tries to work out who starred what.
 
 ## Writing
@@ -386,8 +387,12 @@ resolving, so a client written against the old name keeps working. Read
 | `GET /sessions/:id/link-candidates`, `POST /sessions/link`, `POST /sessions/unlink` | Linked sessions |
 | `PUT`/`DELETE /sessions/:id/star` | Your own agenda (private). No body, `204` |
 | `POST /proposals`, `PATCH`/`DELETE /proposals/:id` | The pitch board |
-| `PUT`/`DELETE /proposals/:id/interest` | Register interest (private) |
+| `PUT`/`DELETE /proposals/:id/interest` | Register interest (private). `PUT` answers `409` `voting_mode` where the event's `pitchVoting` is `quadratic` |
+| `PUT /proposals/:id/votes` | Quadratic voting, where `pitchVoting` is `quadratic`: `{votes}` is your whole number of votes on this pitch, `0` withdraws. n votes cost n² of the event's `pitchVoteCredits`; `409` `credits` when the budget does not cover it. Answers `{proposal, voteCredits: {total, spent}}`. Private, like interest |
 | `POST /proposals/:id/place` | Give a pitch a room and a time |
+| `GET /proposals/:id/comments` | The discussion under a pitch, oldest first. `403` while the event has discussions off |
+| `POST /proposals/:id/comments` | Add to it. `{body}` → `201`; `409` once the pitch is placed |
+| `DELETE /proposal-comments/:id`, `PATCH /proposal-comments/:id/hidden` | Delete your own; organisers moderate |
 | `POST /sessions/:id/contributions` | Notes, links, questions. `{kind, body, url}` → `201` |
 | `DELETE /contributions/:id`, `PATCH /contributions/:id/hidden` | Delete your own; organisers moderate |
 | `POST /rooms`, `PATCH`/`DELETE /rooms/:id` | Rooms. Organisers |

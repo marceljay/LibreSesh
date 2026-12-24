@@ -28,6 +28,9 @@ export function auditSubjectHref(slug: string, e: AuditEntryDto): string | null 
     case 'proposal':
       // The board holds no bin: a withdrawn pitch is gone.
       return trashed ? null : `/e/${slug}/proposals`;
+    case 'proposal_comment':
+      // A comment lives under its pitch, on the board; a deleted one is gone.
+      return trashed ? null : `/e/${slug}/proposals`;
     case 'room':
     case 'tag':
     case 'track':

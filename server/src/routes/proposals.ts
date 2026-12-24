@@ -4,13 +4,13 @@ import { audit } from '../audit.js';
 import { announceQuietly } from '../announcer.js';
 import { markDirty } from '../nostr/queue.js';
 import type { Ctx } from '../context.js';
-import type { Role } from '../shared/types.js';
+import type { ProposalDto, Role } from '../shared/types.js';
 import type { ProposalRow } from '../db.js';
 import { badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { dateRange } from '../shared/time.js';
 import { NameResolver } from '../eventIdentity.js';
 import { notify, organiserIdentities } from '../notifications.js';
-import { loadSessionDto, speakerNames, toProposalDto } from '../mappers.js';
+import { loadSessionDto, proposalCommentCounts, speakerNames, toProposalDto } from '../mappers.js';
 import { can, getPermissions, requireCapability } from '../permissions.js';
 import { limit } from '../ratelimit.js';
 import { resolveSpeaker, setSessionSpeakers, type Actor } from '../speakers.js';
@@ -23,7 +23,15 @@ import {
   getRoom,
   getSession,
 } from '../sessionRules.js';
-import { parse, placeSchema, proposalPatchSchema, proposalSchema } from '../validation.js';
+import {
+  parse,
+  placeSchema,
+  proposalPatchSchema,
+  proposalSchema,
+  proposalVotesSchema,
+} from '../validation.js';
+import { creditsSpent, voteCounts, voteCreditsFor, votesBy } from '../pitchVotes.js';
+import { parsePitchVoting, voteCost } from '../shared/pitchVoting.js';
 
 /**
  * The unconference flow: anyone may pitch a session with no room or time, the
@@ -81,8 +89,16 @@ export function proposalRoutes(ctx: Ctx): Router {
           : (speakerNames(ctx.db, row.event_id).get(row.speaker_id) ?? ''),
       interestCount: count?.n ?? 0,
       interested: mine !== undefined,
+      commentCount: proposalCommentCounts(ctx.db, row.event_id, row.id).get(row.id) ?? 0,
+      voteCount: voteCounts(ctx.db, row.event_id, row.id).get(row.id) ?? 0,
+      myVotes: votesBy(ctx.db, row.event_id, viewerId).get(row.id) ?? 0,
     });
   };
+
+  /** A pitch as the whole room is sent it. `myVotes` is the one field that
+   *  says how much one person cares, so a broadcast never carries the
+   *  actor's: a stream frame is built for nobody in particular. */
+  const forRoom = (dto: ProposalDto): ProposalDto => ({ ...dto, myVotes: 0 });
 
   /** A preferred day is a wish, but a wish for a day the event does not run on
    *  is a typo nobody would see until an organiser tried to place it. */
@@ -244,7 +260,7 @@ export function proposalRoutes(ctx: Ctx): Router {
       })();
 
       const dto = dtoFor(load(req.event.id, row.id), req.identity.id);
-      ctx.broker.publish(req.event.slug, 'proposal.updated', dto);
+      ctx.broker.publish(req.event.slug, 'proposal.updated', forRoom(dto));
       res.json(dto);
     },
   );
@@ -280,13 +296,19 @@ export function proposalRoutes(ctx: Ctx): Router {
 
   router.put('/proposals/:id/interest', ...interest, (req, res) => {
     const row = load(req.event.id, Number(req.params.id));
+    // One way of voting at a time. Taking interest back stays possible in
+    // either mode; adding it does not, or a board sorted by votes would carry
+    // a second, uncounted signal.
+    if (parsePitchVoting(req.event.pitch_voting) !== 'interest') {
+      throw conflict('This event votes on pitches with credits', 'voting_mode');
+    }
     ctx.db
       .prepare(
         `INSERT INTO proposal_interest (identity_id, proposal_id, created_at) VALUES (?, ?, ?)
          ON CONFLICT(identity_id, proposal_id) DO NOTHING`,
       )
       .run(req.identity.id, row.id, new Date().toISOString());
-    ctx.broker.publish(req.event.slug, 'proposal.updated', dtoFor(row, req.identity.id));
+    ctx.broker.publish(req.event.slug, 'proposal.updated', forRoom(dtoFor(row, req.identity.id)));
     res.status(204).end();
   });
 
@@ -295,8 +317,65 @@ export function proposalRoutes(ctx: Ctx): Router {
     ctx.db
       .prepare('DELETE FROM proposal_interest WHERE identity_id = ? AND proposal_id = ?')
       .run(req.identity.id, row.id);
-    ctx.broker.publish(req.event.slug, 'proposal.updated', dtoFor(row, req.identity.id));
+    ctx.broker.publish(req.event.slug, 'proposal.updated', forRoom(dtoFor(row, req.identity.id)));
     res.status(204).end();
+  });
+
+  /**
+   * Quadratic voting: set how many votes this person puts on one pitch.
+   *
+   * A PUT of the whole number, not a +1: the cost of n votes is n * n, so the
+   * request that says "three" is the one whose price the person was shown, and
+   * a retried request cannot charge twice. 0 withdraws.
+   *
+   * Lowering is always allowed, even over budget — an organiser may have cut
+   * the budget, or merged two people, after these votes were cast, and the way
+   * back under it has to stay open.
+   */
+  router.put('/proposals/:id/votes', ...interest, (req, res) => {
+    const row = load(req.event.id, Number(req.params.id));
+    if (parsePitchVoting(req.event.pitch_voting) !== 'quadratic') {
+      throw conflict('This event does not vote on pitches with credits', 'voting_mode');
+    }
+    const { votes } = parse(proposalVotesSchema, req.body);
+
+    ctx.db.transaction(() => {
+      const current = votesBy(ctx.db, req.event.id, req.identity.id).get(row.id) ?? 0;
+      if (votes > current) {
+        // A placed pitch holds no credits, so votes on it would be free.
+        if (row.placed_session_id !== null) {
+          throw conflict('That pitch is already on the grid', 'placed');
+        }
+        const others = creditsSpent(ctx.db, req.event.id, req.identity.id, row.id);
+        const left = req.event.pitch_vote_credits - others;
+        if (voteCost(votes) > left) {
+          throw conflict(
+            `${votes} ${votes === 1 ? 'vote costs' : 'votes cost'} ${voteCost(votes)} credits and you have ${Math.max(0, left)} for this pitch`,
+            'credits',
+          );
+        }
+      }
+      if (votes === 0) {
+        ctx.db
+          .prepare('DELETE FROM proposal_votes WHERE identity_id = ? AND proposal_id = ?')
+          .run(req.identity.id, row.id);
+      } else {
+        ctx.db
+          .prepare(
+            `INSERT INTO proposal_votes (identity_id, proposal_id, votes, updated_at)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT(identity_id, proposal_id)
+             DO UPDATE SET votes = excluded.votes, updated_at = excluded.updated_at`,
+          )
+          .run(req.identity.id, row.id, votes, new Date().toISOString());
+      }
+    })();
+
+    ctx.broker.publish(req.event.slug, 'proposal.updated', forRoom(dtoFor(row, req.identity.id)));
+    res.json({
+      proposal: dtoFor(row, req.identity.id),
+      voteCredits: voteCreditsFor(ctx.db, req.event, req.identity.id),
+    });
   });
 
   /** Place a pitch on the grid: creates the session and links the two. */
@@ -376,6 +455,14 @@ export function proposalRoutes(ctx: Ctx): Router {
              SELECT identity_id, ?, ? FROM proposal_interest WHERE proposal_id = ?`,
           )
           .run(id, now, row.id);
+        // And everyone who voted for it, whichever mode the event is in now:
+        // a vote says "I would come" at least as loudly as a click did.
+        ctx.db
+          .prepare(
+            `INSERT OR IGNORE INTO stars (identity_id, session_id, created_at)
+             SELECT identity_id, ?, ? FROM proposal_votes WHERE proposal_id = ?`,
+          )
+          .run(id, now, row.id);
 
         ctx.db
           .prepare('UPDATE proposals SET placed_session_id = ?, updated_at = ? WHERE id = ?')
@@ -402,7 +489,7 @@ export function proposalRoutes(ctx: Ctx): Router {
       ctx.broker.publish(
         req.event.slug,
         'proposal.updated',
-        dtoFor(load(req.event.id, row.id), req.identity.id),
+        forRoom(dtoFor(load(req.event.id, row.id), req.identity.id)),
       );
       // To the pitcher, not the room: everyone else finds out by the session
       // appearing on the grid, which the broadcast above already did.

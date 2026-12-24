@@ -33,6 +33,13 @@ export interface EventRow {
   /** 1 = this event runs a pitch board. On by default; turning it off hides the
    *  board rather than deleting it — see migration 018. */
   pitches_enabled: number;
+  /** 1 = each pitch carries a discussion. On by default; off hides the
+   *  threads and refuses new comments — see migration 034. */
+  pitch_discussions_enabled: number;
+  /** 'interest' or 'quadratic'; read through `parsePitchVoting`. Migration 035. */
+  pitch_voting: string;
+  /** Credits each person has in the quadratic mode. */
+  pitch_vote_credits: number;
   /** Id of the design the event is shown in; read through `parseDesign`,
    *  never trusted as stored. See migration 033. */
   design: string;
@@ -276,6 +283,17 @@ export interface TrackWindowRow {
   start_min: number;
   end_min: number;
   created_at: string;
+}
+
+/** One comment in a pitch's discussion — see migration 034. */
+export interface ProposalCommentRow {
+  id: number;
+  proposal_id: number;
+  body: string;
+  created_by: number;
+  created_at: string;
+  hidden: number;
+  deleted_at: string | null;
 }
 
 export interface ContributionRow {

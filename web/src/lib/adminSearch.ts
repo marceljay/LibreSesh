@@ -138,6 +138,20 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     anchor: 'pitches',
   },
   {
+    id: 'pitch-discussions',
+    label: 'Discussions on pitches',
+    tab: 'settings',
+    keywords: 'comments thread talk reply discuss pitches proposals',
+    anchor: 'pitch-discussions',
+  },
+  {
+    id: 'pitch-voting',
+    label: 'Voting on pitches',
+    tab: 'settings',
+    keywords: 'quadratic vote votes credits budget interest qv pitches proposals',
+    anchor: 'pitch-voting',
+  },
+  {
     id: 'audit-keep',
     label: 'Audit entries to keep',
     tab: 'settings',

@@ -26,6 +26,7 @@ import { importRoutes } from './routes/import.js';
 import { eventMeRoutes, meRoutes } from './routes/me.js';
 import { peopleRoutes } from './routes/people.js';
 import { roomRoutes } from './routes/rooms.js';
+import { proposalCommentRoutes } from './routes/proposalComments.js';
 import { proposalRoutes } from './routes/proposals.js';
 import { sessionRoutes } from './routes/sessions.js';
 import { settingsRoutes } from './routes/settings.js';
@@ -97,6 +98,7 @@ export function createApp(db: Db, config: Config, nostrPool: Pool = makePool()):
   event.use(breakRoutes(ctx));
   event.use(sessionRoutes(ctx));
   event.use(proposalRoutes(ctx));
+  event.use(proposalCommentRoutes(ctx));
   event.use(contributionRoutes(ctx));
   event.use(notificationRoutes(ctx));
   event.use(peopleRoutes(ctx));

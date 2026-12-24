@@ -112,6 +112,9 @@ erDiagram
     TEXT telegram_template "default '{title}[, by {speakers}]'"
     TEXT design "default 'standard'"
     INTEGER design_overridable "default 1"
+    INTEGER pitch_discussions_enabled "default 1"
+    TEXT pitch_voting "default 'interest'"
+    INTEGER pitch_vote_credits "default 25"
   }
   identities {
     INTEGER id PK
@@ -189,6 +192,15 @@ erDiagram
     TEXT requested_at
     TEXT declined_at "nullable"
   }
+  proposal_comments {
+    INTEGER id PK
+    INTEGER proposal_id FK
+    TEXT body
+    INTEGER created_by FK
+    TEXT created_at
+    INTEGER hidden "default 0"
+    TEXT deleted_at "nullable"
+  }
   proposal_interest {
     INTEGER identity_id PK, FK
     INTEGER proposal_id PK, FK
@@ -197,6 +209,12 @@ erDiagram
   proposal_tags {
     INTEGER proposal_id PK, FK
     INTEGER tag_id PK, FK
+  }
+  proposal_votes {
+    INTEGER identity_id PK, FK
+    INTEGER proposal_id PK, FK
+    INTEGER votes
+    TEXT updated_at
   }
   proposals {
     INTEGER id PK
@@ -324,10 +342,14 @@ erDiagram
   events ||--o{ profile_claims : event_id
   identities ||--o{ profile_claims : identity_id
   people ||--o{ profile_claims : person_id
+  identities ||--o{ proposal_comments : created_by
+  proposals ||--o{ proposal_comments : proposal_id
   identities ||--o{ proposal_interest : identity_id
   proposals ||--o{ proposal_interest : proposal_id
   proposals ||--o{ proposal_tags : proposal_id
   tags ||--o{ proposal_tags : tag_id
+  identities ||--o{ proposal_votes : identity_id
+  proposals ||--o{ proposal_votes : proposal_id
   identities ||--o{ proposals : created_by
   events ||--o{ proposals : event_id
   session_formats |o--o{ proposals : format_id
@@ -408,7 +430,7 @@ erDiagram
 ### `identities`
 
 - **References:** nothing
-- **Referenced by:** [`audit`](#audit).`identity_id`, [`contributions`](#contributions).`created_by`, [`event_identities`](#event_identities).`identity_id`, [`link_codes`](#link_codes).`identity_id`, [`notification_mutes`](#notification_mutes).`identity_id`, [`notifications`](#notifications).`actor_id`, [`notifications`](#notifications).`identity_id`, [`people`](#people).`identity_id`, [`profile_claims`](#profile_claims).`identity_id`, [`proposal_interest`](#proposal_interest).`identity_id`, [`proposals`](#proposals).`created_by`, [`roles`](#roles).`identity_id`, [`sessions`](#sessions).`created_by`, [`stars`](#stars).`identity_id`
+- **Referenced by:** [`audit`](#audit).`identity_id`, [`contributions`](#contributions).`created_by`, [`event_identities`](#event_identities).`identity_id`, [`link_codes`](#link_codes).`identity_id`, [`notification_mutes`](#notification_mutes).`identity_id`, [`notifications`](#notifications).`actor_id`, [`notifications`](#notifications).`identity_id`, [`people`](#people).`identity_id`, [`profile_claims`](#profile_claims).`identity_id`, [`proposal_comments`](#proposal_comments).`created_by`, [`proposal_interest`](#proposal_interest).`identity_id`, [`proposal_votes`](#proposal_votes).`identity_id`, [`proposals`](#proposals).`created_by`, [`roles`](#roles).`identity_id`, [`sessions`](#sessions).`created_by`, [`stars`](#stars).`identity_id`
 - **Primary key:** `id`
 - **Unique:** `ics_token` (partial — see the migration for the condition); `public_id`; `token`
 
@@ -457,6 +479,12 @@ erDiagram
 - **Primary key:** `id`
 - **Unique:** `event_id` + `identity_id` (partial — see the migration for the condition)
 
+### `proposal_comments`
+
+- **References:** `created_by` → [`identities`](#identities).`id`, `proposal_id` → [`proposals`](#proposals).`id`
+- **Referenced by:** nothing
+- **Primary key:** `id`
+
 ### `proposal_interest`
 
 - **References:** `identity_id` → [`identities`](#identities).`id`, `proposal_id` → [`proposals`](#proposals).`id`
@@ -469,10 +497,16 @@ erDiagram
 - **Referenced by:** nothing
 - **Primary key:** `proposal_id`, `tag_id`
 
+### `proposal_votes`
+
+- **References:** `identity_id` → [`identities`](#identities).`id`, `proposal_id` → [`proposals`](#proposals).`id`
+- **Referenced by:** nothing
+- **Primary key:** `identity_id`, `proposal_id`
+
 ### `proposals`
 
 - **References:** `created_by` → [`identities`](#identities).`id`, `event_id` → [`events`](#events).`id`, `format_id` → [`session_formats`](#session_formats).`id`, `placed_session_id` → [`sessions`](#sessions).`id`, `speaker_id` → [`people`](#people).`id`
-- **Referenced by:** [`proposal_interest`](#proposal_interest).`proposal_id`, [`proposal_tags`](#proposal_tags).`proposal_id`
+- **Referenced by:** [`proposal_comments`](#proposal_comments).`proposal_id`, [`proposal_interest`](#proposal_interest).`proposal_id`, [`proposal_tags`](#proposal_tags).`proposal_id`, [`proposal_votes`](#proposal_votes).`proposal_id`
 - **Primary key:** `id`
 
 ### `roles`

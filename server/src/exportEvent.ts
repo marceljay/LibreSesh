@@ -3,6 +3,7 @@ import type {
   BreakRow,
   ContributionRow,
   PersonRow,
+  ProposalCommentRow,
   ProposalRow,
   RoomRow,
   SessionRow,
@@ -14,6 +15,8 @@ import { NameResolver } from './eventIdentity.js';
 import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './mappers.js';
 import { getPermissions } from './permissions.js';
 import { parseDesign } from './shared/designs.js';
+import { parsePitchVoting } from './shared/pitchVoting.js';
+import { voteCounts } from './pitchVotes.js';
 import { trackWindowsFor } from './trackHours.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
 import type { EventExport } from './shared/types.js';
@@ -69,6 +72,9 @@ export function exportEvent(
             auditKeep: event.audit_keep,
             showOfficialBadge: event.show_official_badge === 1,
             pitchesEnabled: event.pitches_enabled === 1,
+            pitchDiscussionsEnabled: event.pitch_discussions_enabled === 1,
+            pitchVoting: parsePitchVoting(event.pitch_voting),
+            pitchVoteCredits: event.pitch_vote_credits,
             design: parseDesign(event.design),
             designOverridable: event.design_overridable === 1,
           }
@@ -260,6 +266,21 @@ export function exportEvent(
         .all(eventId)
         .map((r) => [r.proposal_id, r.n] as const),
     );
+    const votes = voteCounts(db, eventId);
+    // Hidden comments travel, marked: an export is the organiser's record,
+    // and what they hid is part of what happened.
+    const comments = new Map<number, ProposalCommentRow[]>();
+    for (const row of db
+      .prepare<[number], ProposalCommentRow>(
+        `SELECT pc.* FROM proposal_comments pc JOIN proposals p ON p.id = pc.proposal_id
+          WHERE p.event_id = ? AND p.deleted_at IS NULL AND pc.deleted_at IS NULL
+          ORDER BY pc.created_at, pc.id`,
+      )
+      .all(eventId)) {
+      const list = comments.get(row.proposal_id);
+      if (list) list.push(row);
+      else comments.set(row.proposal_id, [row]);
+    }
     const speakers = speakerNames(db, eventId);
     const speakerName = (id: number | null): string =>
       id === null ? '' : (speakers.get(id) ?? '');
@@ -279,7 +300,18 @@ export function exportEvent(
       createdAt: p.created_at,
       updatedAt: p.updated_at,
       interestCount: interestCounts.get(p.id) ?? 0,
+      voteCount: votes.get(p.id) ?? 0,
       ...(p.nostr_optout === 1 ? { nostrOptOut: true } : {}),
+      ...(comments.has(p.id)
+        ? {
+            comments: (comments.get(p.id) ?? []).map((c) => ({
+              body: c.body,
+              createdByName: names.get(c.created_by),
+              createdAt: c.created_at,
+              hidden: c.hidden === 1,
+            })),
+          }
+        : {}),
     }));
   }
 

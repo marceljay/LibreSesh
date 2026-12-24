@@ -50,7 +50,7 @@ describe('a change in words', () => {
       'Star sessions and build a personal agenda: viewers, attendees, organisers → organisers',
     );
     expect(changeText('permissions', { field: 'proposal.vote', from: 'user', to: '' })).toBe(
-      'Register interest in a pitch: attendees → nobody',
+      'Register interest in a pitch, or vote on it: attendees → nobody',
     );
   });
 

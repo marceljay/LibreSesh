@@ -17,12 +17,13 @@ an event nobody can moderate cannot be created by accident.
 | --- | :---: | :---: | :---: | :---: |
 | Star sessions, build a personal agenda | ✓ | ✓ | ✓ | ✓ |
 | Edit your own profile | ✓ | ✓ | ✓ | ✓ |
-| Register interest in a pitch | ✓ | ✓ | ✓ | ✓ |
+| Register interest in a pitch, or vote on it | ✓ | ✓ | ✓ | ✓ |
 | Add notes, links and questions | | ✓ | ✓ | ✓ |
 | Delete your own contributions | | ✓ | ✓ | ✓ |
 | Create sessions in rooms that allow booking | | ✓ | ✓ | ✓ |
 | Edit and delete your own sessions | | ✓ | ✓ | ✓ |
 | Pitch a session to the proposal board | | ✓ | ✓ | ✓ |
+| Take part in the discussion under a pitch | | ✓ | ✓ | ✓ |
 | Hide anyone's contribution | | | | ✓ |
 
 The rest is structural and not configurable, because it is how an event is

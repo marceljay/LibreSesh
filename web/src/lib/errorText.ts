@@ -74,6 +74,10 @@ function byCode(err: ApiError): string | null {
       return 'That slot is already taken in this room';
     case 'placed':
       return 'That pitch is already on the grid — edit the session instead';
+    case 'credits':
+      return 'You do not have enough credits left for that vote';
+    case 'voting_mode':
+      return 'This event has changed how pitches are voted on — reload the page';
     case 'profile_exists':
       return 'There is already a profile with that name';
     case 'rate_limited':

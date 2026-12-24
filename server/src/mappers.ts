@@ -8,6 +8,7 @@ import type {
   PersonDto,
   LabelledLink,
   PersonRef,
+  ProposalCommentDto,
   ProposalDto,
   RoomDto,
   SessionDto,
@@ -23,6 +24,7 @@ import type {
   Db,
   EventRow,
   PersonRow,
+  ProposalCommentRow,
   ProposalRow,
   RoomRow,
   SessionRow,
@@ -33,6 +35,8 @@ import type {
 
 import { NameResolver } from './eventIdentity.js';
 import { parseDesign } from './shared/designs.js';
+import { parsePitchVoting } from './shared/pitchVoting.js';
+import { voteCounts, votesBy } from './pitchVotes.js';
 import { naddrBySession } from './nostr/badge.js';
 
 export const toEventSummary = (e: EventRow): EventSummary => ({
@@ -55,6 +59,9 @@ export const toEventDto = (e: EventRow): EventDto => ({
   showOfficialBadge: e.show_official_badge === 1,
   defaultView: e.default_view === 'cal' ? 'cal' : 'list',
   pitchesEnabled: e.pitches_enabled === 1,
+  pitchDiscussionsEnabled: e.pitch_discussions_enabled === 1,
+  pitchVoting: parsePitchVoting(e.pitch_voting),
+  pitchVoteCredits: e.pitch_vote_credits,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
   nostrEnabled: e.nostr_enabled === 1,
@@ -80,6 +87,9 @@ export const SETTINGS_FIELDS = [
   'auditKeep',
   'showOfficialBadge',
   'pitchesEnabled',
+  'pitchDiscussionsEnabled',
+  'pitchVoting',
+  'pitchVoteCredits',
   'design',
   'designOverridable',
   'archived',
@@ -113,6 +123,9 @@ export const settingsReading = (e: EventRow): Record<SettingsField, AuditValue> 
   auditKeep: e.audit_keep,
   showOfficialBadge: e.show_official_badge === 1,
   pitchesEnabled: e.pitches_enabled === 1,
+  pitchDiscussionsEnabled: e.pitch_discussions_enabled === 1,
+  pitchVoting: parsePitchVoting(e.pitch_voting),
+  pitchVoteCredits: e.pitch_vote_credits,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
   archived: e.archived === 1,
@@ -444,6 +457,10 @@ export function loadProposalDtos(db: Db, eventId: number, viewerIdentityId: numb
       .map((r) => r.proposal_id),
   );
 
+  const comments = proposalCommentCounts(db, eventId);
+  const votes = voteCounts(db, eventId);
+  const myVotes = votesBy(db, eventId, viewerIdentityId);
+
   return rows.map((row) =>
     toProposalDto(row, {
       tagIds: tags.get(row.id) ?? [],
@@ -451,7 +468,43 @@ export function loadProposalDtos(db: Db, eventId: number, viewerIdentityId: numb
       speakerName: row.speaker_id === null ? '' : (speakers.get(row.speaker_id) ?? ''),
       interestCount: counts.get(row.id) ?? 0,
       interested: mine.has(row.id),
+      commentCount: comments.get(row.id) ?? 0,
+      voteCount: votes.get(row.id) ?? 0,
+      myVotes: myVotes.get(row.id) ?? 0,
     }),
+  );
+}
+
+/**
+ * proposalId -> comments in its discussion, for one pitch or the whole board.
+ *
+ * Hidden comments are left out for everyone, organisers included: the count
+ * rides on `proposal.updated`, which is broadcast to the room, so it cannot be
+ * a number that depends on who is reading. Empty while the event has
+ * discussions off — the threads are hidden, and a count would point at them.
+ */
+export function proposalCommentCounts(
+  db: Db,
+  eventId: number,
+  proposalId?: number,
+): Map<number, number> {
+  const enabled = db
+    .prepare<[number], { on: number }>(
+      'SELECT pitch_discussions_enabled AS "on" FROM events WHERE id = ?',
+    )
+    .get(eventId);
+  if (enabled?.on !== 1) return new Map();
+  return new Map(
+    db
+      .prepare<[number, number | null, number | null], { proposal_id: number; n: number }>(
+        `SELECT pc.proposal_id, COUNT(*) AS n FROM proposal_comments pc
+           JOIN proposals p ON p.id = pc.proposal_id
+          WHERE p.event_id = ? AND pc.deleted_at IS NULL AND pc.hidden = 0
+            AND (? IS NULL OR pc.proposal_id = ?)
+          GROUP BY pc.proposal_id`,
+      )
+      .all(eventId, proposalId ?? null, proposalId ?? null)
+      .map((r) => [r.proposal_id, r.n]),
   );
 }
 
@@ -463,6 +516,9 @@ export function toProposalDto(
     speakerName: string;
     interestCount: number;
     interested: boolean;
+    commentCount: number;
+    voteCount: number;
+    myVotes: number;
   },
 ): ProposalDto {
   return {
@@ -481,9 +537,27 @@ export function toProposalDto(
     placedSessionId: row.placed_session_id,
     interestCount: extra.interestCount,
     interested: extra.interested,
+    voteCount: extra.voteCount,
+    myVotes: extra.myVotes,
+    commentCount: extra.commentCount,
     nostrOptOut: row.nostr_optout === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+export function toProposalCommentDto(
+  row: ProposalCommentRow,
+  authorName: string,
+): ProposalCommentDto {
+  return {
+    id: row.id,
+    proposalId: row.proposal_id,
+    body: row.body,
+    createdBy: row.created_by,
+    createdByName: authorName,
+    createdAt: row.created_at,
+    hidden: row.hidden === 1,
   };
 }
 

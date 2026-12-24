@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { BundleDto, SessionDetailDto } from '../shared/types.js';
+import { voteCreditsFor } from '../pitchVotes.js';
 import { atLeast } from '../auth.js';
 import type { Ctx } from '../context.js';
 import type {
@@ -148,6 +149,7 @@ export function bundleRoutes(ctx: Ctx): Router {
         toPersonDto(p, req.identity.id, facts.get(p.id) ?? NOBODY, req.role === 'admin'),
       ),
       proposals: loadProposalDtos(ctx.db, eventId, req.identity.id),
+      voteCredits: voteCreditsFor(ctx.db, req.event, req.identity.id),
       starredSessionIds: ctx.db
         .prepare<[number, number], { session_id: number }>(
           `SELECT st.session_id FROM stars st
