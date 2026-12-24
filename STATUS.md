@@ -52,10 +52,10 @@ back to *Interest* and the old button and counts return untouched. Walked by
 `tests/pitchBoardVoting.test.tsx`. **Never opened in a browser**: the
 container this was built in has no Chromium and the download is blocked. What
 needs eyes is everything visual — the stepper and the strip, in both themes
-and on a phone, and the two new Settings fields.
+and on a phone, and the two new Settings fields. The unchecked items are
+listed in LIB-254.
 
-**R43 · A discussion under each pitch.** Same branch; no Linear issue filed
-yet. On the board, a pitch has **Discuss this pitch** under it; open it,
+**R43 · A discussion under each pitch.** [LIB-254] Same branch. On the board, a pitch has **Discuss this pitch** under it; open it,
 write a comment, send. The row then reads "1 comment". As the pitcher, the
 bell rings for someone else's comment. As organiser, the eye icon hides a
 comment and the row's count drops. Place the pitch: the thread stays readable
@@ -1200,8 +1200,7 @@ w-48`, the other `w-full` — so they are exempted by name in
   rather than building them keeps the current answer honest: repetition is an
   authoring convenience and it stops at the door.
 
-- **A pitch on the stream carries the actor's own `interested`.** No Linear
-  issue filed yet. `proposal.updated` after an interest click, an edit or a
+- **A pitch on the stream carries the actor's own `interested`.** [LIB-254] `proposal.updated` after an interest click, an edit or a
   placement is built with `dtoFor(row, req.identity.id)`
   (`routes/proposals.ts`), so every listener is sent `interested: true` or
   `false` as the person who acted has it. No identity is named and the web
