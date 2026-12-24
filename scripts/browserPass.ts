@@ -175,8 +175,8 @@ await step('admin', async () => {
 });
 await step('time box masks 0930 to 09:30', async () => {
   await go(`/e/${SLUG}`);
-  // The schedule lands on the current session and folds the header's upper
-  // rows away, and the control lives in one of them.
+  // The control lives in one of the header's upper rows. Landing on the
+  // current session no longer folds them, but nothing here should depend on it.
   const unfold = page.getByRole('button', { name: 'Show the day picker' });
   if (await unfold.count()) await unfold.click();
   await page.locator('[data-tour="add"]').click();
