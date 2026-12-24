@@ -152,6 +152,22 @@ export function useHeaderFold({
     setChromeMode(folded ? 'open' : 'shut');
   }, [folded, scroller]);
 
+  /**
+   * Keeps the header open across a scroll the page made itself. The schedule
+   * opens at the current time, which is a long way into the day, and the
+   * scroll rule cannot tell that from the reader scrolling there: without this
+   * the rows folded away the moment the page appeared, before anyone had seen
+   * them. Call it after the scroll. It is the same override as pressing the
+   * button on a folded header, so it ends the same way — another
+   * `OVERRIDE_PX` down, or back at the top.
+   */
+  const holdOpen = useCallback(() => {
+    const top = scroller()?.scrollTop ?? 0;
+    overrideFrom.current = top;
+    beenDown.current = top > FOLD_AT;
+    setChromeMode('open');
+  }, [scroller]);
+
   const jumpToTop = useCallback(() => {
     setChromeMode('auto');
     scroller()?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -203,6 +219,7 @@ export function useHeaderFold({
     pastTop,
     foldedRows,
     toggleChrome,
+    holdOpen,
     jumpToTop,
     /** What `?debug=fold` prints: the measurements and the two inputs to `folded`. */
     debug: { on: debugFold, stats: foldStats, autoFolded, chromeMode },

@@ -468,6 +468,30 @@ export function SchedulePage() {
   );
 
   /**
+   * Past the first screenful of a day, the event bar, the week rail and the
+   * day strip are paying for themselves in room the grid wants: you are
+   * reading the afternoon, not choosing a day. They fold away and leave one
+   * row — search, filters, Now — and come back the moment you scroll to the
+   * top of the day again, or press the calendar button, which is the only way
+   * back that does not cost you your place in the day.
+   */
+  // Not while the tour runs: half its steps point at controls in the rows
+  // that fold away, and a folded row is still in the DOM, so the tour would
+  // cut its hole around the empty place where a button is not.
+  const foldable = !fullPage && !tourOpen;
+
+  const {
+    folded,
+    foldMoving,
+    pastTop,
+    foldedRows,
+    toggleChrome,
+    holdOpen,
+    jumpToTop,
+    debug: foldDebug,
+  } = useHeaderFold({ foldable, calRef, mainRef, roomCount: bundle?.rooms.length, day, view });
+
+  /**
    * A schedule opened while the event is running should open at the current
    * time. The day already defaults to today; without this the grid still
    * started at the day's first hour, so anyone arriving mid-afternoon had to
@@ -495,9 +519,12 @@ export function SchedulePage() {
         el.scrollTop = (nowMin - event.dayStartMin) * PX_PER_MIN - el.clientHeight / 2;
       }
       document.getElementById('now-anchor')?.scrollIntoView({ block: 'center' });
+      // The page moved, not the reader: the header they have not seen yet
+      // stays open until they scroll on.
+      holdOpen();
     });
     return () => cancelAnimationFrame(raf);
-  }, [data.status, event, filters.day, nowMin, sessionId]);
+  }, [data.status, event, filters.day, holdOpen, nowMin, sessionId]);
 
   const jumpToNow = useCallback(() => {
     if (today && days.includes(today)) filters.set({ day: today });
@@ -515,29 +542,6 @@ export function SchedulePage() {
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }, [days, event, filters, timezone, today]);
-
-  /**
-   * Past the first screenful of a day, the event bar, the week rail and the
-   * day strip are paying for themselves in room the grid wants: you are
-   * reading the afternoon, not choosing a day. They fold away and leave one
-   * row — search, filters, Now — and come back the moment you scroll to the
-   * top of the day again, or press the calendar button, which is the only way
-   * back that does not cost you your place in the day.
-   */
-  // Not while the tour runs: half its steps point at controls in the rows
-  // that fold away, and a folded row is still in the DOM, so the tour would
-  // cut its hole around the empty place where a button is not.
-  const foldable = !fullPage && !tourOpen;
-
-  const {
-    folded,
-    foldMoving,
-    pastTop,
-    foldedRows,
-    toggleChrome,
-    jumpToTop,
-    debug: foldDebug,
-  } = useHeaderFold({ foldable, calRef, mainRef, roomCount: bundle?.rooms.length, day, view });
 
   /**
    * Moving to another day, from the day strip or the button at the end of a
