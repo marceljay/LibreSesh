@@ -11,6 +11,13 @@ import {
   type SessionColor,
   sessionColorLabel,
 } from '@shared/sessionColor';
+import {
+  DEFAULT_VOTE_CREDITS,
+  PITCH_VOTING_MODES,
+  maxVotes,
+  parsePitchVoting,
+  type PitchVoting,
+} from '@shared/pitchVoting';
 import type { ViewMode } from '@shared/types';
 
 import { api } from '../lib/api';
@@ -24,6 +31,7 @@ import { PasswordNote } from '../components/PasswordNote';
 import { SETTINGS_INFO } from '../lib/settingsInfo';
 import {
   auditKeepField,
+  voteCreditsField,
   numberFieldMessage,
   parseNumberField,
   weekRailFromField,
@@ -89,6 +97,14 @@ const FLASH_MS = 1800;
 /** The line between one group of settings and the next. */
 const GROUP_RULE = 'border-t border-stone-200 pt-5 dark:border-stone-700';
 
+/** The two ways a board is voted on, as the Settings list names them. */
+const VOTING_LABELS: Record<PitchVoting, string> = {
+  interest: 'Interest — one click per pitch',
+  quadratic: 'Quadratic — a budget of credits',
+};
+
+const VOTES = { one: 'vote', other: 'votes' };
+
 /**
  * Marks a setting so the search box can scroll to it and ring it.
  *
@@ -153,6 +169,8 @@ export function AdminPage() {
   const [showOfficialBadge, setShowOfficialBadge] = useState(false);
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
   const [pitchDiscussionsEnabled, setPitchDiscussionsEnabled] = useState(true);
+  const [pitchVoting, setPitchVoting] = useState<PitchVoting>('interest');
+  const [pitchVoteCredits, setPitchVoteCredits] = useState(String(DEFAULT_VOTE_CREDITS));
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [designOverridable, setDesignOverridable] = useState(true);
   const [sessionColor, setSessionColor] = useState<SessionColor>(DEFAULT_SESSION_COLOR);
@@ -199,6 +217,8 @@ export function AdminPage() {
     setShowOfficialBadge(saved.showOfficialBadge);
     setPitchesEnabled(saved.pitchesEnabled);
     setPitchDiscussionsEnabled(saved.pitchDiscussionsEnabled);
+    setPitchVoting(saved.pitchVoting);
+    setPitchVoteCredits(String(saved.pitchVoteCredits));
     setDesign(saved.design);
     setDesignOverridable(saved.designOverridable);
     setSessionColor(saved.sessionColor);
@@ -238,6 +258,8 @@ export function AdminPage() {
         showOfficialBadge,
         pitchesEnabled,
         pitchDiscussionsEnabled,
+        pitchVoting,
+        pitchVoteCredits,
         design,
         designOverridable,
         sessionColor,
@@ -384,6 +406,7 @@ export function AdminPage() {
 
   const parsedWeekRail = parseNumberField(weekRailFrom, weekRailFromField);
   const parsedAuditKeep = parseNumberField(auditKeep, auditKeepField);
+  const parsedVoteCredits = parseNumberField(pitchVoteCredits, voteCreditsField);
 
   /**
    * The first thing wrong with the settings form, or `null` when nothing is.
@@ -401,14 +424,22 @@ export function AdminPage() {
         ? fieldProblem('Group days into weeks past', parsedWeekRail.error)
         : parsedAuditKeep.error
           ? fieldProblem('Audit entries to keep', parsedAuditKeep.error)
-          : [viewerPassword, userPassword, adminPassword].some((pw) => pw && pw.length < 6)
-            ? 'Passwords must be at least 6 characters'
-            : null;
+          : parsedVoteCredits.error
+            ? fieldProblem('Credits per person', parsedVoteCredits.error)
+            : [viewerPassword, userPassword, adminPassword].some((pw) => pw && pw.length < 6)
+              ? 'Passwords must be at least 6 characters'
+              : null;
 
   const saveSettings = async () => {
     // The second and third clauses are the narrowing the first already
     // implies: `settingsProblem` is null only once both numbers parsed.
-    if (settingsProblem || parsedWeekRail.value === null || parsedAuditKeep.value === null) return;
+    if (
+      settingsProblem ||
+      parsedWeekRail.value === null ||
+      parsedAuditKeep.value === null ||
+      parsedVoteCredits.value === null
+    )
+      return;
     try {
       const updated = await api.updateSettings(slug, {
         name: name.trim(),
@@ -428,6 +459,8 @@ export function AdminPage() {
         showOfficialBadge,
         pitchesEnabled,
         pitchDiscussionsEnabled,
+        pitchVoting,
+        pitchVoteCredits: parsedVoteCredits.value,
         design,
         designOverridable,
         sessionColor,
@@ -781,6 +814,43 @@ export function AdminPage() {
                         label="Let people discuss a pitch"
                       />
                     </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="pitch-voting" flashed={flashed}>
+                    <Field label="Voting on pitches" info={SETTINGS_INFO.pitchVoting}>
+                      <Select
+                        value={pitchVoting}
+                        onValueChange={(v) => setPitchVoting(parsePitchVoting(v))}
+                        disabled={!pitchesEnabled}
+                      >
+                        <SelectTrigger aria-label="Voting on pitches" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) => VOTING_LABELS[parsePitchVoting(v)]}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PITCH_VOTING_MODES.map((mode) => (
+                            <SelectItem key={mode} value={mode}>
+                              {VOTING_LABELS[mode]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    {pitchVoting === 'quadratic' && (
+                      <NumberField
+                        label="Credits per person"
+                        info={SETTINGS_INFO.pitchVoteCredits}
+                        spec={voteCreditsField}
+                        value={pitchVoteCredits}
+                        onChange={setPitchVoteCredits}
+                        className="w-32"
+                        suffix={
+                          parsedVoteCredits.value === null
+                            ? 'credits'
+                            : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), VOTES)} on one pitch`
+                        }
+                      />
+                    )}
                   </SettingAnchor>
                   <SettingAnchor id="role-label" flashed={flashed}>
                     <Field

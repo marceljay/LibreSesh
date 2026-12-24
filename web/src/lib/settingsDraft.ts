@@ -1,5 +1,6 @@
 import type { Design } from '@shared/designs';
 import type { SessionColor } from '@shared/sessionColor';
+import type { PitchVoting } from '@shared/pitchVoting';
 import type { EventDto, ViewMode } from '@shared/types';
 import { fmtMin } from './format';
 
@@ -17,6 +18,8 @@ export interface SettingsDraft {
   showOfficialBadge: boolean;
   pitchesEnabled: boolean;
   pitchDiscussionsEnabled: boolean;
+  pitchVoting: PitchVoting;
+  pitchVoteCredits: string;
   design: Design;
   designOverridable: boolean;
   sessionColor: SessionColor;
@@ -50,6 +53,8 @@ export function settingsChanged(draft: SettingsDraft, event: EventDto): boolean 
     draft.showOfficialBadge !== event.showOfficialBadge ||
     draft.pitchesEnabled !== event.pitchesEnabled ||
     draft.pitchDiscussionsEnabled !== event.pitchDiscussionsEnabled ||
+    draft.pitchVoting !== event.pitchVoting ||
+    draft.pitchVoteCredits !== String(event.pitchVoteCredits) ||
     draft.design !== event.design ||
     draft.designOverridable !== event.designOverridable ||
     draft.sessionColor !== event.sessionColor ||

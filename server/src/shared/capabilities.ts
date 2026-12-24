@@ -50,7 +50,7 @@ export const CAPABILITIES = [
   },
   {
     id: 'proposal.vote',
-    label: 'Register interest in a pitch',
+    label: 'Register interest in a pitch, or vote on it',
     defaults: ['viewer', 'user', 'speaker', 'admin'],
   },
   {

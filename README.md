@@ -101,7 +101,7 @@ moderate cannot be created by accident.
 | --- | :---: | :---: | :---: | :---: |
 | Star sessions, build a personal agenda | ✓ | ✓ | ✓ | ✓ |
 | Edit your own profile | ✓ | ✓ | ✓ | ✓ |
-| Register interest in a pitch | ✓ | ✓ | ✓ | ✓ |
+| Register interest in a pitch, or vote on it | ✓ | ✓ | ✓ | ✓ |
 | Add notes, links and questions | | ✓ | ✓ | ✓ |
 | Delete your own contributions | | ✓ | ✓ | ✓ |
 | Create sessions in rooms their role may book | | ✓ | ✓ | ✓ |

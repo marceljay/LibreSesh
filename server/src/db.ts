@@ -36,6 +36,10 @@ export interface EventRow {
   /** 1 = each pitch carries a discussion. On by default; off hides the
    *  threads and refuses new comments — see migration 034. */
   pitch_discussions_enabled: number;
+  /** 'interest' or 'quadratic'; read through `parsePitchVoting`. Migration 035. */
+  pitch_voting: string;
+  /** Credits each person has in the quadratic mode. */
+  pitch_vote_credits: number;
   /** Id of the design the event is shown in; read through `parseDesign`,
    *  never trusted as stored. See migration 033. */
   design: string;

@@ -151,6 +151,8 @@ const EVENT_KEYS = [
   'showOfficialBadge',
   'pitchesEnabled',
   'pitchDiscussionsEnabled',
+  'pitchVoting',
+  'pitchVoteCredits',
   'design',
   'designOverridable',
   'sessionColor',

@@ -49,6 +49,7 @@ export function sweepIdleIdentities(db: Db, now: Date = new Date()): number {
             AND id NOT IN (SELECT created_by FROM proposal_comments)
             AND id NOT IN (SELECT identity_id FROM stars)
             AND id NOT IN (SELECT identity_id FROM proposal_interest)
+            AND id NOT IN (SELECT identity_id FROM proposal_votes)
             AND id NOT IN (SELECT identity_id FROM profile_claims)
             AND id NOT IN (SELECT identity_id FROM notifications)
             AND id NOT IN (SELECT identity_id FROM notification_mutes)`,

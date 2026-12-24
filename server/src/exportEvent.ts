@@ -16,6 +16,8 @@ import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './
 import { getPermissions } from './permissions.js';
 import { parseDesign } from './shared/designs.js';
 import { parseSessionColor } from './shared/sessionColor.js';
+import { parsePitchVoting } from './shared/pitchVoting.js';
+import { voteCounts } from './pitchVotes.js';
 import { trackWindowsFor } from './trackHours.js';
 import { roomWindowsFor, toRoomBooking } from './roomBooking.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
@@ -73,6 +75,8 @@ export function exportEvent(
             showOfficialBadge: event.show_official_badge === 1,
             pitchesEnabled: event.pitches_enabled === 1,
             pitchDiscussionsEnabled: event.pitch_discussions_enabled === 1,
+            pitchVoting: parsePitchVoting(event.pitch_voting),
+            pitchVoteCredits: event.pitch_vote_credits,
             design: parseDesign(event.design),
             designOverridable: event.design_overridable === 1,
             sessionColor: parseSessionColor(event.session_color),
@@ -269,6 +273,7 @@ export function exportEvent(
         .all(eventId)
         .map((r) => [r.proposal_id, r.n] as const),
     );
+    const votes = voteCounts(db, eventId);
     // Hidden comments travel, marked: an export is the organiser's record,
     // and what they hid is part of what happened.
     const comments = new Map<number, ProposalCommentRow[]>();
@@ -302,6 +307,7 @@ export function exportEvent(
       createdAt: p.created_at,
       updatedAt: p.updated_at,
       interestCount: interestCounts.get(p.id) ?? 0,
+      voteCount: votes.get(p.id) ?? 0,
       ...(p.nostr_optout === 1 ? { nostrOptOut: true } : {}),
       ...(comments.has(p.id)
         ? {
