@@ -837,19 +837,21 @@ export function AdminPage() {
                       </Select>
                     </Field>
                     {pitchVoting === 'quadratic' && (
-                      <NumberField
-                        label="Credits per person"
-                        info={SETTINGS_INFO.pitchVoteCredits}
-                        spec={voteCreditsField}
-                        value={pitchVoteCredits}
-                        onChange={setPitchVoteCredits}
-                        className="w-32"
-                        suffix={
-                          parsedVoteCredits.value === null
-                            ? 'credits'
-                            : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), VOTES)} on one pitch`
-                        }
-                      />
+                      <div className="mt-4">
+                        <NumberField
+                          label="Credits per person"
+                          info={SETTINGS_INFO.pitchVoteCredits}
+                          spec={voteCreditsField}
+                          value={pitchVoteCredits}
+                          onChange={setPitchVoteCredits}
+                          className="w-32"
+                          suffix={
+                            parsedVoteCredits.value === null
+                              ? 'credits'
+                              : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), VOTES)} on one pitch`
+                          }
+                        />
+                      </div>
                     )}
                   </SettingAnchor>
                   <SettingAnchor id="role-label" flashed={flashed}>
