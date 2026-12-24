@@ -33,6 +33,10 @@ export type AdminTabId = (typeof ADMIN_TABS)[number]['id'];
 export const tabLabel = (id: AdminTabId): string =>
   ADMIN_TABS.find((t) => t.id === id)?.label ?? id;
 
+/** Where a setting is: its tab, and the group on that tab when it has one. */
+export const settingPlace = (setting: Pick<AdminSetting, 'tab' | 'group'>): string =>
+  setting.group ? `${tabLabel(setting.tab)} · ${setting.group}` : tabLabel(setting.tab);
+
 export interface AdminSetting {
   /** Unique within the index; not necessarily an anchor — see `anchor`. */
   id: string;
@@ -40,6 +44,12 @@ export interface AdminSetting {
    *  label nobody can see is worse than one that finds nothing. */
   label: string;
   tab: AdminTabId;
+  /**
+   * The titled group the setting sits under on its tab, as the page spells it.
+   * Shown beside the tab in a search result, so the result says where on the
+   * tab to look. Absent where the tab has no groups.
+   */
+  group?: string;
   /**
    * What somebody might type instead of the label. This is where the index
    * earns its keep: nobody searching for "how long we keep the log" types
@@ -69,6 +79,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'name',
     label: 'Name',
     tab: 'settings',
+    group: 'Event',
     keywords: 'event title rename what it is called',
     anchor: 'name',
   },
@@ -76,6 +87,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'slug',
     label: 'Slug',
     tab: 'settings',
+    group: 'Event',
     keywords: 'url address link web path rename',
     anchor: 'slug',
   },
@@ -83,6 +95,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'dates',
     label: 'Start and end date',
     tab: 'settings',
+    group: 'Dates and hours',
     keywords: 'when dates first last day length runs',
     // The four date and time boxes are one row of the form, so both entries
     // land on it; which of the four you meant is obvious once you are there.
@@ -92,6 +105,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'hours',
     label: 'Day starts and ends',
     tab: 'settings',
+    group: 'Dates and hours',
     keywords: 'hours opening closing earliest latest time grid top bottom',
     anchor: 'when',
   },
@@ -99,6 +113,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'week-rail',
     label: 'Group days into weeks past',
     tab: 'settings',
+    group: 'Dates and hours',
     keywords: 'weeks rail long event day tabs strip',
     anchor: 'week-rail',
   },
@@ -106,6 +121,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'default-view',
     label: 'Default view',
     tab: 'settings',
+    group: 'Schedule display',
     keywords: 'opens in list calendar grid landing first view',
     anchor: 'default-view',
   },
@@ -113,6 +129,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'design',
     label: 'Design',
     tab: 'settings',
+    group: 'Schedule display',
     keywords: 'look template theme font style appearance',
     anchor: 'design',
   },
@@ -120,6 +137,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'design-own-choice',
     label: 'Own choice of design',
     tab: 'settings',
+    group: 'Schedule display',
     keywords: 'override pick different look personal lock everyone same',
     anchor: 'design-own-choice',
   },
@@ -127,6 +145,7 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'official-badge',
     label: 'Mark the official programme',
     tab: 'settings',
+    group: 'Schedule display',
     keywords: 'official badge tag programme open sessions distinguish',
     anchor: 'official-badge',
   },
@@ -134,20 +153,15 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'pitches',
     label: 'Pitch board',
     tab: 'settings',
+    group: 'Participation',
     keywords: 'pitches proposals unconference propose suggest board interest',
     anchor: 'pitches',
-  },
-  {
-    id: 'audit-keep',
-    label: 'Audit entries to keep',
-    tab: 'settings',
-    keywords: 'log retention history prune how long trim',
-    anchor: 'audit-keep',
   },
   {
     id: 'role-label',
     label: 'What you call your participants',
     tab: 'settings',
+    group: 'Participation',
     keywords: 'attendee participant member delegate role label wording',
     anchor: 'role-label',
   },
@@ -155,8 +169,17 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     id: 'passwords',
     label: 'Passwords',
     tab: 'settings',
+    group: 'Passwords',
     keywords: 'password viewer user admin sign in access code entry login page',
     anchor: 'passwords',
+  },
+  {
+    id: 'audit-keep',
+    label: 'Audit entries to keep',
+    tab: 'settings',
+    group: 'Audit log',
+    keywords: 'log retention history prune how long trim',
+    anchor: 'audit-keep',
   },
   {
     id: 'invite',

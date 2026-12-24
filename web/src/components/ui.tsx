@@ -21,6 +21,7 @@ import {
   type NumberFieldSpec,
 } from '../lib/numberField';
 import { Link, type LinkProps } from 'react-router-dom';
+import { FieldInfo } from './FieldInfo';
 import { ArrowLeftIcon, HideIcon, UnhideIcon } from './icons';
 
 /*
@@ -149,12 +150,17 @@ export const useFieldContext = (): FieldContextValue | null => useContext(FieldC
 export function Field({
   label,
   hint,
+  info,
   error,
   htmlFor,
   action,
   children,
 }: {
   label: string;
+  /** The longer explanation, behind an ⓘ beside the label. For what does not
+   *  fit the one line a hint gets: what the setting does and what changing it
+   *  costs. */
+  info?: ReactNode;
   /** Something small beside the label — an ⓘ, a "why?" — for a field whose
    *  name cannot carry the whole explanation and whose hint should not try.
    *  Absent, the label renders exactly as it always did. */
@@ -175,11 +181,12 @@ export function Field({
   return (
     <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error) }}>
       <div className="min-w-0">
-        {action ? (
+        {action || info ? (
           <div className="mb-1 flex items-center gap-1">
             <label htmlFor={id} className="text-xs font-medium text-stone-600 dark:text-stone-300">
               {label}
             </label>
+            {info && <FieldInfo label={`About ${label}`}>{info}</FieldInfo>}
             {action}
           </div>
         ) : (
@@ -508,6 +515,7 @@ export function InlineForm({
 export function NumberField({
   label,
   hint,
+  info,
   spec,
   value,
   onChange,
@@ -517,6 +525,7 @@ export function NumberField({
 }: {
   label: string;
   hint?: string;
+  info?: ReactNode;
   spec: NumberFieldSpec;
   value: string;
   onChange: (next: string) => void;
@@ -542,7 +551,12 @@ export function NumberField({
   // wrap into a heap. `ControlAdornment` is for the short in-field kind (a ↵, a
   // real unit), which arrives with the inline-create control later.
   return (
-    <Field label={label} hint={hint} error={shown ? numberFieldMessage(shown) : undefined}>
+    <Field
+      label={label}
+      hint={hint}
+      info={info}
+      error={shown ? numberFieldMessage(shown) : undefined}
+    >
       <div className="flex items-center gap-2">
         <ControlShell className={className}>
           <TextInput
@@ -1090,21 +1104,29 @@ export function FormError({
  *  reads as three or four things you are being asked, not as a wall. */
 export function FieldGroup({
   title,
+  description,
   children,
   className = '',
 }: {
   /** Optional: a group whose contents say what they are needs no heading, and
    *  an empty one would still cost the space above the first field. */
   title?: string;
+  /** One line under the title, for what holds for every field in the group. */
+  description?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={className}>
       {title && (
-        <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+        <h3
+          className={`text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400 ${description ? 'mb-1' : 'mb-2'}`}
+        >
           {title}
         </h3>
+      )}
+      {description && (
+        <p className="mb-2 text-xs text-stone-500 dark:text-stone-400">{description}</p>
       )}
       <FormStack>{children}</FormStack>
     </section>

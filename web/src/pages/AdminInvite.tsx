@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { Role } from '@shared/types';
 import { ApiError, api } from '../lib/api';
 import { buildInviteUrl, normalizeBaseUrl, readLinkBase, writeLinkBase } from '../lib/inviteLink';
+import { SETTINGS_INFO } from '../lib/settingsInfo';
 import { QrCode } from '../components/QrCode';
 import {
   ControlShell,
@@ -140,7 +141,8 @@ export function AdminInvite({ slug, userRoleLabel }: { slug: string; userRoleLab
         <InlineForm className="contents" onSubmit={() => void check()}>
           <Field
             label="Password to encode"
-            hint="Type the viewer, attendee or organiser password. The role is whichever one it turns out to be — this event stores only hashes, so it has to be checked rather than looked up."
+            hint="The viewer, attendee or organiser password."
+            info={SETTINGS_INFO.invitePassword}
           >
             <ControlShell>
               <TextInput
@@ -197,7 +199,7 @@ export function AdminInvite({ slug, userRoleLabel }: { slug: string; userRoleLab
 
             <Field
               label="Link"
-              hint="Select and copy if you'd rather send the link than print the code."
+              hint="Copy this to send the link instead of printing the code."
             >
               <ControlShell>
                 <TextInput ref={linkRef} readOnly value={url} className="font-mono text-xs" />
@@ -209,7 +211,8 @@ export function AdminInvite({ slug, userRoleLabel }: { slug: string; userRoleLab
 
             <Field
               label="Address the code points at"
-              hint="Remembered on this device. Change it when the address you're browsing from isn't the one attendees will use — a forwarded dev port, or a laptop on the local network."
+              hint="Remembered on this device."
+              info={SETTINGS_INFO.inviteAddress}
             >
               <ControlShell>
                 <TextInput
