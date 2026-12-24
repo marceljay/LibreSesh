@@ -665,6 +665,14 @@ export function SchedulePage() {
             }),
           onAdd: (roomId: number, startMin: number, durMin: number) =>
             setEditing({ at: { roomId, startMin, durMin } }),
+          pending:
+            editing?.at && !editing.session
+              ? {
+                  columnId: editing.at.roomId,
+                  startMin: editing.at.startMin,
+                  durMin: editing.at.durMin,
+                }
+              : undefined,
         }
       : undefined;
   const canStar = canStarSessions(viewer);

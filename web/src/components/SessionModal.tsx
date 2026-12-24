@@ -200,6 +200,10 @@ export function SessionModal({
   const [customDur, setCustomDur] = useState(
     () => opensAtDur !== null && !(DURATION_CHOICES as readonly number[]).includes(opensAtDur),
   );
+  // The typed field takes the focus only when "Other…" was just picked. A
+  // form that opens on an unlisted length shows the field too, and focusing
+  // it there took the caret from Title and scrolled the form down to it.
+  const [focusCustomDur, setFocusCustomDur] = useState(false);
   const [tagIds, setTagIds] = useState<number[]>(session?.tagIds ?? []);
   const [formatId, setFormatId] = useState<number | null>(session?.formatId ?? null);
   const [typeHelp, setTypeHelp] = useState(false);
@@ -799,6 +803,7 @@ export function SessionModal({
                 onValueChange={(v) => {
                   if (v === 'other') {
                     setCustomDur(true);
+                    setFocusCustomDur(true);
                     return;
                   }
                   if (v != null) {
@@ -843,7 +848,7 @@ export function SessionModal({
                       max={MAX_DURATION_MINUTES}
                       step={SNAP_MINUTES}
                       aria-label="Duration in minutes"
-                      autoFocus
+                      autoFocus={focusCustomDur}
                       disabled={!canMove}
                     />
                   </ControlShell>
