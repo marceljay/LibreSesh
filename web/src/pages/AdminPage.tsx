@@ -791,19 +791,21 @@ export function AdminPage() {
                     </Select>
                   </Field>
                   {pitchVoting === 'quadratic' && (
-                    <NumberField
-                      label="Credits per person"
-                      hint="What each person may spend across the board. Lowering it takes no votes away: anyone left over the new budget can only lower their votes until they are back under it."
-                      spec={voteCreditsField}
-                      value={pitchVoteCredits}
-                      onChange={setPitchVoteCredits}
-                      className="w-32"
-                      suffix={
-                        parsedVoteCredits.value === null
-                          ? 'credits'
-                          : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), { one: 'vote', other: 'votes' })} on one pitch`
-                      }
-                    />
+                    <div className="mt-4">
+                      <NumberField
+                        label="Credits per person"
+                        hint="What each person may spend across the board. Lowering it takes no votes away: anyone left over the new budget can only lower their votes until they are back under it."
+                        spec={voteCreditsField}
+                        value={pitchVoteCredits}
+                        onChange={setPitchVoteCredits}
+                        className="w-32"
+                        suffix={
+                          parsedVoteCredits.value === null
+                            ? 'credits'
+                            : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), { one: 'vote', other: 'votes' })} on one pitch`
+                        }
+                      />
+                    </div>
                   )}
                 </SettingAnchor>
                 <SettingAnchor id="audit-keep" flashed={flashed}>
