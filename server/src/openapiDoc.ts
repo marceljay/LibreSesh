@@ -193,6 +193,8 @@ export const SUMMARIES: Record<string, string> = {
   'DELETE /api/e/{slug}/proposals/{id}': 'Withdraw a pitch',
   'PUT /api/e/{slug}/proposals/{id}/interest': 'Register interest in a pitch (private)',
   'DELETE /api/e/{slug}/proposals/{id}/interest': 'Withdraw that interest',
+  'PUT /api/e/{slug}/proposals/{id}/votes':
+    'Quadratic voting: set your votes on a pitch (private). n votes cost n² credits',
   'GET /api/e/{slug}/proposals/{id}/comments': 'The discussion under a pitch',
   'POST /api/e/{slug}/proposals/{id}/comments': 'Add a comment to a pitch’s discussion',
   'DELETE /api/e/{slug}/proposal-comments/{id}': 'Delete a comment on a pitch',

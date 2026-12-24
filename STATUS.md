@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -37,6 +37,34 @@ that is where these break.
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
 ### Look at these (browser)
+
+**R44 · Quadratic voting on the pitch board (D12).** [LIB-147] On
+`feat/pitch-discussions-and-voting` (worktree
+`.claude/worktrees/pitch-discussions`), not merged. Manage Event → Settings →
+**Voting on pitches**: pick *Quadratic*, and **Credits per person** appears
+(25 by default); save. On the board a strip says "25 of 25 credits left", and
+each pitch has a − n + stepper in place of the interest button. Press + three
+times on one pitch: the strip goes 24, 21, 16, and the line under the stepper
+reads "3 votes · yours cost 9". The + greys out when the next vote costs more
+than is left. Place the pitch and the credits come back. Switch the setting
+back to *Interest* and the old button and counts return untouched. Walked by
+`tests/pitchQuadraticVoting.test.ts` and, under jsdom, by
+`tests/pitchBoardVoting.test.tsx`. **Never opened in a browser**: the
+container this was built in has no Chromium and the download is blocked. What
+needs eyes is everything visual — the stepper and the strip, in both themes
+and on a phone, and the two new Settings fields.
+
+**R43 · A discussion under each pitch.** Same branch; no Linear issue filed
+yet. On the board, a pitch has **Discuss this pitch** under it; open it,
+write a comment, send. The row then reads "1 comment". As the pitcher, the
+bell rings for someone else's comment. As organiser, the eye icon hides a
+comment and the row's count drops. Place the pitch: the thread stays readable
+and the box is replaced by a line pointing at the session. Settings →
+**Discussions on pitches** off: the row is gone from every pitch; on again,
+the comments are back. Permissions has a new line, *Take part in the
+discussion under a pitch*. Walked by `tests/pitchDiscussions.test.ts` and
+`tests/pitchBoardVoting.test.tsx`; **never opened in a browser**, for the
+reason above.
 
 **R41 · Event invite links (D9).** On `feat/event-invites` (worktree
 `.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
@@ -389,6 +417,19 @@ reused number would repoint a filename and every link to it. Rule recorded in
   403 while the board is off, because hiding a form does not stop a tab that was
   open before the switch. Everything else on the board — reading, interest,
   placing what is already there — is untouched. Keep the guard, or drop it?
+
+- **D12 · How quadratic voting behaves.** [LIB-147] You asked for it without
+  saying how, so these are my choices, each cheap to change before it ships:
+  (a) it is a **mode per event**, off by default, and replaces the interest
+  button while on — the two are never shown together; (b) the budget is **25
+  credits**, settable 1–1000; (c) votes are **positive only**, in keeping with
+  the 2026-08-31 decision that interest stays one-way; (d) credits are held
+  only by pitches still waiting for a slot, so they **come back** when a pitch
+  is placed or withdrawn; (e) switching mode **deletes nothing** — interest
+  and votes are stored apart; (f) lowering the budget takes no votes away,
+  and a person over it can only lower theirs; (g) viewers may vote, as they
+  may register interest, and a second identity gets a second budget
+  (SECURITY.md, accepted). Say which, if any, should be otherwise.
 
 - **D5 · Should a speaker code keep working after its first use?** [LIB-102] Today it
   does: the code, and the link that carries it, redeem any number of times
@@ -1159,10 +1200,15 @@ w-48`, the other `w-full` — so they are exempted by name in
   rather than building them keeps the current answer honest: repetition is an
   authoring convenience and it stops at the door.
 
-- **Quadratic voting on pitches.** [LIB-147] Floated 2026-08-31 for a future instance,
-  explicitly not for this one: it changes what a vote _is_ (a budget spent
-  across pitches, not a click per pitch), so it wants its own schema and its
-  own thinking rather than a column bolted onto `proposal_interest`.
+- **A pitch on the stream carries the actor's own `interested`.** No Linear
+  issue filed yet. `proposal.updated` after an interest click, an edit or a
+  placement is built with `dtoFor(row, req.identity.id)`
+  (`routes/proposals.ts`), so every listener is sent `interested: true` or
+  `false` as the person who acted has it. No identity is named and the web
+  client does not read these frames, so nothing is attributed; but a stream
+  consumer would take the field for its own. Found by reading the code on
+  2026-12-24, not measured on a stream. `myVotes` is already zeroed on these
+  frames (`forRoom`); `interested` wants the same.
 
 - **A one-line reset for the local database.** [LIB-148] Wiping a dev instance is
   currently three commands: stop the api, `rm -f data/app.db data/app.db-wal
@@ -1245,9 +1291,11 @@ against the code on 2026-08-30:
 `proposal.vote` capability (`server/src/shared/capabilities.ts`) is granted to
 every role by default, viewers included; `proposal_interest` stores it and the
 board sorts by the count. Up/down votes were queued to replace that one-way
-interest and were **dropped on 2026-08-31** — interest stays as it is, and
-quadratic voting is parked under Low Priority for a future instance. The
-hot/new split is still queued, under High Priority.
+interest and were **dropped on 2026-08-31** — interest stays as it is.
+Quadratic voting was asked for on 2026-12-23 and is built as a second mode an
+event can choose (`events.pitch_voting`, `proposal_votes`), awaiting review
+as R44 with its open choices under D12. The hot/new split is still queued,
+under High Priority.
 
 What stays out is voting on the **programme**: nobody votes a scheduled session
 up or down. The board/programme line is the whole of the distinction, and it is

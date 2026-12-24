@@ -149,7 +149,8 @@ export function settingsRoutes(ctx: Ctx): Router {
                     day_end_min = ?, week_rail_from = ?, viewer_pw_hash = ?, user_pw_hash = ?, admin_pw_hash = ?,
                     archived = ?, user_role_label = ?, audit_keep = ?, default_view = ?,
                     show_official_badge = ?, pitches_enabled = ?,
-                    pitch_discussions_enabled = ?, design = ?, design_overridable = ?
+                    pitch_discussions_enabled = ?, pitch_voting = ?, pitch_vote_credits = ?,
+                    design = ?, design_overridable = ?
               WHERE id = ?`,
           )
           .run(
@@ -181,6 +182,8 @@ export function settingsRoutes(ctx: Ctx): Router {
               : body.pitchDiscussionsEnabled
                 ? 1
                 : 0,
+            body.pitchVoting ?? current.pitch_voting,
+            body.pitchVoteCredits ?? current.pitch_vote_credits,
             body.design ?? current.design,
             body.designOverridable === undefined
               ? current.design_overridable

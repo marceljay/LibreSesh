@@ -37,6 +37,7 @@ import { resolveEventPasswords } from './eventPasswords.js';
 import { setPermissions, type PermissionMatrix } from './permissions.js';
 import { isCapability } from './shared/capabilities.js';
 import { parseDesign } from './shared/designs.js';
+import { DEFAULT_VOTE_CREDITS, PITCH_VOTING_MODES } from './shared/pitchVoting.js';
 import { assertValidTimes } from './sessionRules.js';
 import { describeRepeat, repeatDays, repeatSchema } from './repeat.js';
 import { slugTaken } from './slugs.js';
@@ -59,6 +60,7 @@ import {
   slugSchema,
   timezoneSchema,
   trimmed,
+  voteCreditsSchema,
   weekRailFromSchema,
 } from './validation.js';
 
@@ -246,6 +248,8 @@ export const eventImportSchema = z
         showOfficialBadge: z.boolean().optional(),
         pitchesEnabled: z.boolean().optional(),
         pitchDiscussionsEnabled: z.boolean().optional(),
+        pitchVoting: z.enum(PITCH_VOTING_MODES).optional(),
+        pitchVoteCredits: voteCreditsSchema.optional(),
         // Lenient where Settings is strict: a document from a version with a
         // design this one lacks still imports, in the standard design.
         design: z.string().max(40).optional(),
@@ -456,9 +460,9 @@ export function importEvent(
             (slug, name, timezone, start_date, end_date, day_start_min, day_end_min,
              viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, user_role_label,
              default_view, week_rail_from, audit_keep, show_official_badge,
-             pitches_enabled, pitch_discussions_enabled, design, design_overridable,
-             created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             pitches_enabled, pitch_discussions_enabled, pitch_voting, pitch_vote_credits,
+             design, design_overridable, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           doc.event.slug,
@@ -480,6 +484,8 @@ export function importEvent(
           doc.event.showOfficialBadge ? 1 : 0,
           (doc.event.pitchesEnabled ?? true) ? 1 : 0,
           (doc.event.pitchDiscussionsEnabled ?? true) ? 1 : 0,
+          doc.event.pitchVoting ?? 'interest',
+          doc.event.pitchVoteCredits ?? DEFAULT_VOTE_CREDITS,
           parseDesign(doc.event.design),
           (doc.event.designOverridable ?? true) ? 1 : 0,
           now,

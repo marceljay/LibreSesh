@@ -35,6 +35,8 @@ import type {
 
 import { NameResolver } from './eventIdentity.js';
 import { parseDesign } from './shared/designs.js';
+import { parsePitchVoting } from './shared/pitchVoting.js';
+import { voteCounts, votesBy } from './pitchVotes.js';
 import { naddrBySession } from './nostr/badge.js';
 
 export const toEventSummary = (e: EventRow): EventSummary => ({
@@ -58,6 +60,8 @@ export const toEventDto = (e: EventRow): EventDto => ({
   defaultView: e.default_view === 'cal' ? 'cal' : 'list',
   pitchesEnabled: e.pitches_enabled === 1,
   pitchDiscussionsEnabled: e.pitch_discussions_enabled === 1,
+  pitchVoting: parsePitchVoting(e.pitch_voting),
+  pitchVoteCredits: e.pitch_vote_credits,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
   nostrEnabled: e.nostr_enabled === 1,
@@ -84,6 +88,8 @@ export const SETTINGS_FIELDS = [
   'showOfficialBadge',
   'pitchesEnabled',
   'pitchDiscussionsEnabled',
+  'pitchVoting',
+  'pitchVoteCredits',
   'design',
   'designOverridable',
   'archived',
@@ -118,6 +124,8 @@ export const settingsReading = (e: EventRow): Record<SettingsField, AuditValue> 
   showOfficialBadge: e.show_official_badge === 1,
   pitchesEnabled: e.pitches_enabled === 1,
   pitchDiscussionsEnabled: e.pitch_discussions_enabled === 1,
+  pitchVoting: parsePitchVoting(e.pitch_voting),
+  pitchVoteCredits: e.pitch_vote_credits,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
   archived: e.archived === 1,
@@ -450,6 +458,8 @@ export function loadProposalDtos(db: Db, eventId: number, viewerIdentityId: numb
   );
 
   const comments = proposalCommentCounts(db, eventId);
+  const votes = voteCounts(db, eventId);
+  const myVotes = votesBy(db, eventId, viewerIdentityId);
 
   return rows.map((row) =>
     toProposalDto(row, {
@@ -459,6 +469,8 @@ export function loadProposalDtos(db: Db, eventId: number, viewerIdentityId: numb
       interestCount: counts.get(row.id) ?? 0,
       interested: mine.has(row.id),
       commentCount: comments.get(row.id) ?? 0,
+      voteCount: votes.get(row.id) ?? 0,
+      myVotes: myVotes.get(row.id) ?? 0,
     }),
   );
 }
@@ -505,6 +517,8 @@ export function toProposalDto(
     interestCount: number;
     interested: boolean;
     commentCount: number;
+    voteCount: number;
+    myVotes: number;
   },
 ): ProposalDto {
   return {
@@ -523,6 +537,8 @@ export function toProposalDto(
     placedSessionId: row.placed_session_id,
     interestCount: extra.interestCount,
     interested: extra.interested,
+    voteCount: extra.voteCount,
+    myVotes: extra.myVotes,
     commentCount: extra.commentCount,
     nostrOptOut: row.nostr_optout === 1,
     createdAt: row.created_at,

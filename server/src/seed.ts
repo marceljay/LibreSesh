@@ -265,6 +265,9 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
         'DELETE FROM proposal_comments WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
       ).run(prior.id);
       db.prepare(
+        'DELETE FROM proposal_votes WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
+      ).run(prior.id);
+      db.prepare(
         'DELETE FROM proposal_interest WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
       ).run(prior.id);
       db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);

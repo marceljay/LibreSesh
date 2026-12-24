@@ -12,11 +12,13 @@ import {
   type Viewer,
 } from '../lib/sessionPerms';
 import type { BundleDto, ProposalCommentDto, ProposalDto } from '@shared/types';
+import { voteCost } from '@shared/pitchVoting';
 import { durationLabel } from '@shared/sessionLimits';
 import { dateRange } from '@shared/time';
 import { ApiError, api, type PlaceWrite, type ProposalWrite } from '../lib/api';
 import { dayLabel, fmtMin, todayInZone } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
+import { plural } from '../lib/plural';
 import { useMe } from '../lib/useMe';
 import { useEventDesign } from '../lib/useDesign';
 import { EventBar } from './EventBar';
@@ -34,6 +36,8 @@ import {
   useConfirm,
   useToast,
 } from './ui';
+
+const CREDITS = { one: 'credit', other: 'credits' };
 
 type Status = 'loading' | 'login page' | 'error' | 'ready';
 
@@ -99,7 +103,10 @@ export function ProposalBoard() {
     return bundle.proposals.slice().sort((a, b) => {
       const aPlaced = a.placedSessionId !== null ? 1 : 0;
       const bPlaced = b.placedSessionId !== null ? 1 : 0;
-      return aPlaced - bPlaced || b.interestCount - a.interestCount || a.id - b.id;
+      // Ranked by whichever signal the event is collecting.
+      const weight = (p: ProposalDto): number =>
+        bundle.event.pitchVoting === 'quadratic' ? p.voteCount : p.interestCount;
+      return aPlaced - bPlaced || weight(b) - weight(a) || a.id - b.id;
     });
   }, [bundle]);
 
@@ -152,6 +159,33 @@ export function ProposalBoard() {
     [busyInterest, patchProposal, slug, toast],
   );
 
+  /** Quadratic voting: set this person's votes on one pitch. Not optimistic,
+   *  unlike interest — the server decides whether the budget covers it, and a
+   *  count that jumps and then jumps back reads as a vote that was lost. */
+  const setVotes = useCallback(
+    async (proposal: ProposalDto, votes: number) => {
+      if (busyInterest !== null) return;
+      setBusyInterest(proposal.id);
+      try {
+        const res = await api.setProposalVotes(slug, proposal.id, votes);
+        setBundle((prev) =>
+          prev
+            ? {
+                ...prev,
+                voteCredits: res.voteCredits,
+                proposals: prev.proposals.map((p) => (p.id === res.proposal.id ? res.proposal : p)),
+              }
+            : prev,
+        );
+      } catch (err) {
+        toast.show(errorText(err));
+      } finally {
+        setBusyInterest(null);
+      }
+    },
+    [busyInterest, slug, toast],
+  );
+
   const saveProposal = useCallback(
     async (body: ProposalWrite) => {
       setSaving(true);
@@ -178,7 +212,7 @@ export function ProposalBoard() {
     async (proposal: ProposalDto) => {
       const ok = await confirm({
         title: `Withdraw “${proposal.title}”?`,
-        body: 'The pitch goes together with the interest people registered in it and its discussion, and the bin does not hold pitches. This cannot be undone.',
+        body: 'The pitch goes together with the interest and votes people gave it and its discussion, and the bin does not hold pitches. This cannot be undone.',
         confirmLabel: 'Withdraw',
       });
       if (!ok) return;
@@ -266,6 +300,10 @@ export function ProposalBoard() {
   const mayVote = canVote(viewer);
   const mayManage = (proposal: ProposalDto): boolean =>
     canManageProposal(proposal, viewer, event.archived);
+  const quadratic = event.pitchVoting === 'quadratic';
+  // Can be negative: a budget lowered, or two people merged, after voting.
+  const creditsLeft = Math.max(0, bundle.voteCredits.total - bundle.voteCredits.spent);
+  const overBudget = bundle.voteCredits.spent > bundle.voteCredits.total;
 
   return (
     <div className="min-h-screen bg-stone-100 dark:bg-stone-950 text-stone-900 dark:text-stone-100">
@@ -293,6 +331,26 @@ export function ProposalBoard() {
           ones on the grid.
         </p>
 
+        {quadratic && (
+          <div
+            className="mb-4 rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm dark:border-stone-700 dark:bg-stone-900"
+            aria-live="polite"
+          >
+            <p className="font-semibold">
+              {mayVote
+                ? `${creditsLeft} of ${bundle.voteCredits.total} credits left`
+                : 'This board is voted on with credits'}
+            </p>
+            <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+              Each person has {bundle.voteCredits.total} credits to spread over the pitches. One
+              vote on a pitch costs 1 credit, two cost 4, three cost 9. Credits come back when a
+              pitch is placed or withdrawn.
+              {overBudget &&
+                ' The budget is now smaller than what you have spent: lower some votes to add any.'}
+            </p>
+          </div>
+        )}
+
         {sorted.length === 0 ? (
           <EmptyState>No pitches yet.{mayPitch ? ' Be the first to pitch one.' : ''}</EmptyState>
         ) : (
@@ -310,6 +368,9 @@ export function ProposalBoard() {
                 canPlace={role === 'admin' && !event.archived}
                 canManage={mayManage(proposal)}
                 onToggleInterest={() => void toggleInterest(proposal)}
+                quadratic={quadratic}
+                creditsLeft={creditsLeft}
+                onSetVotes={(votes) => void setVotes(proposal, votes)}
                 onEdit={() => setEditing({ proposal })}
                 onWithdraw={() => void withdrawProposal(proposal)}
                 onPlace={() => setPlacing(proposal)}
@@ -391,6 +452,11 @@ interface ProposalCardProps {
   canPlace: boolean;
   canManage: boolean;
   onToggleInterest: () => void;
+  /** The event votes with credits: the card shows a stepper, not a toggle. */
+  quadratic: boolean;
+  /** Credits this person still has, across the whole board. */
+  creditsLeft: number;
+  onSetVotes: (votes: number) => void;
   onEdit: () => void;
   onWithdraw: () => void;
   onPlace: () => void;
@@ -409,11 +475,18 @@ function ProposalCard({
   canPlace,
   canManage,
   onToggleInterest,
+  quadratic,
+  creditsLeft,
+  onSetVotes,
   onEdit,
   onWithdraw,
   onPlace,
   discussion,
 }: ProposalCardProps) {
+  // What one more vote here would cost on top of what this pitch already
+  // holds: (n + 1)² − n².
+  const nextCost = voteCost(proposal.myVotes + 1) - voteCost(proposal.myVotes);
+  const count = quadratic ? proposal.voteCount : proposal.interestCount;
   const placed = proposal.placedSessionId !== null;
   const format = formats.find((f) => f.id === proposal.formatId);
   // What the pitcher asked for, in the order a slot is read: how long, which
@@ -457,13 +530,62 @@ function ProposalCard({
         {!placed && !canVote && (
           <span
             className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400"
-            title="Registering interest is closed for your role in this event"
+            title={
+              quadratic
+                ? 'Voting is closed for your role in this event'
+                : 'Registering interest is closed for your role in this event'
+            }
           >
             <span aria-hidden="true">△</span>
-            {proposal.interestCount}
+            {count}
           </span>
         )}
-        {!placed && canVote && (
+        {!placed && canVote && quadratic && (
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <div
+              role="group"
+              aria-label={`Your votes on ${proposal.title}`}
+              className={`flex items-center rounded-lg border text-xs font-semibold ${
+                proposal.myVotes > 0
+                  ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                  : 'border-stone-300 bg-white text-stone-600 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onSetVotes(proposal.myVotes - 1)}
+                disabled={interestBusy || proposal.myVotes === 0}
+                aria-label="Take one vote back"
+                title="Take one vote back"
+                className="grid h-8 w-8 place-items-center rounded-s-lg hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
+              >
+                −
+              </button>
+              <span className="min-w-6 px-1 text-center tabular-nums" aria-live="polite">
+                {proposal.myVotes}
+              </span>
+              <button
+                type="button"
+                onClick={() => onSetVotes(proposal.myVotes + 1)}
+                disabled={interestBusy || nextCost > creditsLeft}
+                aria-label={`Add a vote, for ${plural(nextCost, CREDITS)}`}
+                title={
+                  nextCost > creditsLeft
+                    ? `One more vote here costs ${plural(nextCost, CREDITS)}; you have ${creditsLeft}`
+                    : `Add a vote, for ${plural(nextCost, CREDITS)}`
+                }
+                className="grid h-8 w-8 place-items-center rounded-e-lg hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
+              >
+                +
+              </button>
+            </div>
+            <span className="text-xs text-stone-500 dark:text-stone-400">
+              {plural(proposal.voteCount, { one: 'vote', other: 'votes' })}
+              {proposal.myVotes > 0 && ` · yours cost ${voteCost(proposal.myVotes)}`}
+            </span>
+          </div>
+        )}
+        {!placed && canVote && !quadratic && (
           <button
             type="button"
             onClick={onToggleInterest}

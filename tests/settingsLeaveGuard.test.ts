@@ -28,6 +28,8 @@ const saved: EventDto = {
   defaultView: 'list',
   pitchesEnabled: true,
   pitchDiscussionsEnabled: true,
+  pitchVoting: 'interest',
+  pitchVoteCredits: 25,
 };
 
 const clean: SettingsDraft = {
@@ -43,6 +45,8 @@ const clean: SettingsDraft = {
   showOfficialBadge: false,
   pitchesEnabled: true,
   pitchDiscussionsEnabled: true,
+  pitchVoting: 'interest',
+  pitchVoteCredits: '25',
   userRoleLabel: 'attendee',
   viewerPassword: '',
   userPassword: '',
@@ -68,6 +72,8 @@ describe('whether the settings form holds unsaved edits', () => {
       { showOfficialBadge: true },
       { pitchesEnabled: false },
       { pitchDiscussionsEnabled: false },
+      { pitchVoting: 'quadratic' },
+      { pitchVoteCredits: '100' },
       { userRoleLabel: 'participant' },
     ];
     for (const edit of edits) {

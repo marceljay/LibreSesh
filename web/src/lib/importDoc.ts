@@ -192,6 +192,8 @@ const SETTINGS_KEYS = [
   'showOfficialBadge',
   'pitchesEnabled',
   'pitchDiscussionsEnabled',
+  'pitchVoting',
+  'pitchVoteCredits',
   'design',
   'designOverridable',
 ] as const;

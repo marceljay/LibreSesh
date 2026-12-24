@@ -81,6 +81,7 @@ rows, open the database file in a read-only viewer (a copy for production:
 | `contributions` | Notes, links, questions; `hidden` for moderation |
 | `proposal_comments` | The discussion under a pitch: plain-text comments, `hidden` for moderation, soft-deleted with no bin. Read and written only while `events.pitch_discussions_enabled` is on; off is a hide (migration 034) |
 | `stars`, `proposal_interest` | Private per-identity interest |
+| `proposal_votes` | Quadratic votes: one row per identity and pitch, `votes` ≥ 1, used where `events.pitch_voting` is `quadratic`. n votes cost n² of `events.pitch_vote_credits`. The spend is computed on read over pitches that are neither placed nor withdrawn, never stored, so a placed or withdrawn pitch returns its credits with no bookkeeping. Private like interest: only sums leave the server (migration 035) |
 | `audit` | Append-only log of every write. `label` is what the thing was called when the row was written, so a rename does not rewrite the lines before it (migration 030); `changes` itemises an edit to the event's settings or permissions, field by field with the value before and after (migration 029); never a password |
 | `nostr_published` | The Nostr publish queue: one row per session, plus the calendar and the profile, per event that has ever been enabled. Marks (`dirty_since`, `touched_at`), the relays still to accept the latest version (`pending`), backoff, and whether the last version sent was a deletion (§Publishing to Nostr) |
 

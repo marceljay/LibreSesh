@@ -40,6 +40,8 @@ const SETTING_LABELS: Record<string, string> = {
   showOfficialBadge: 'Mark the official programme',
   pitchesEnabled: 'Pitch board',
   pitchDiscussionsEnabled: 'Discussions on pitches',
+  pitchVoting: 'Voting on pitches',
+  pitchVoteCredits: 'Credits per person',
   design: 'Design',
   designOverridable: 'People can pick their own design',
   archived: 'Archived',
@@ -70,6 +72,12 @@ function settingValue(field: string, value: AuditValue): string {
       return typeof value === 'number' ? `${value} days` : String(value);
     case 'defaultView':
       return value === 'cal' ? 'Calendar' : value === 'list' ? 'List' : String(value);
+    case 'pitchVoting':
+      return value === 'quadratic'
+        ? 'Quadratic'
+        : value === 'interest'
+          ? 'Interest'
+          : String(value);
     case 'design':
       return typeof value === 'string' ? designLabel(parseDesign(value)) : String(value);
     case 'auditKeep':

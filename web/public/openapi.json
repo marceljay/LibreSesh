@@ -2512,6 +2512,58 @@
         }
       }
     },
+    "/api/e/{slug}/proposals/{id}/votes": {
+      "put": {
+        "operationId": "putEventProposalsByIdVotes",
+        "summary": "Quadratic voting: set your votes on a pitch (private). n votes cost n² credits",
+        "tags": [
+          "Proposals"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalVotes"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quadratic voting: set your votes on a pitch (private). n votes cost n² credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/e/{slug}/rooms": {
       "post": {
         "operationId": "postEventRooms",
@@ -4962,6 +5014,20 @@
         ],
         "additionalProperties": false
       },
+      "ProposalVotes": {
+        "type": "object",
+        "properties": {
+          "votes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          }
+        },
+        "required": [
+          "votes"
+        ],
+        "additionalProperties": false
+      },
       "Rename": {
         "type": "object",
         "properties": {
@@ -5411,6 +5477,18 @@
           },
           "pitchDiscussionsEnabled": {
             "type": "boolean"
+          },
+          "pitchVoting": {
+            "type": "string",
+            "enum": [
+              "interest",
+              "quadratic"
+            ]
+          },
+          "pitchVoteCredits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
           },
           "design": {
             "type": "string",

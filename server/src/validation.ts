@@ -4,6 +4,12 @@ import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
 import { DESIGN_IDS } from './shared/designs.js';
 import {
+  MAX_VOTE_CREDITS,
+  MIN_VOTE_CREDITS,
+  PITCH_VOTING_MODES,
+  maxVotes,
+} from './shared/pitchVoting.js';
+import {
   MAX_DURATION_MINUTES,
   MIN_DURATION_MINUTES,
   SNAP_MINUTES,
@@ -27,6 +33,19 @@ export const displayNameSchema = trimmed(40);
 /** Day count at which the schedule switches to a week rail. One would mean
  *  every event gets one; beyond a quarter the rail is unusable either way. */
 export const weekRailFromSchema = z.coerce.number().int().min(1).max(90);
+
+/** Credits each person has in the quadratic voting mode. */
+export const voteCreditsSchema = z.coerce
+  .number()
+  .int()
+  .min(MIN_VOTE_CREDITS)
+  .max(MAX_VOTE_CREDITS);
+
+/** Votes one person puts on one pitch; 0 withdraws them. The ceiling is the
+ *  most the largest budget could buy, the real limit being the budget. */
+export const proposalVotesSchema = z.object({
+  votes: z.number().int().min(0).max(maxVotes(MAX_VOTE_CREDITS)),
+});
 
 /** Where a schedule opens for a reader who has not picked a view. */
 export const defaultViewSchema = z.enum(['cal', 'list']);
@@ -554,6 +573,8 @@ export const settingsSchema = z
     showOfficialBadge: z.boolean().optional(),
     pitchesEnabled: z.boolean().optional(),
     pitchDiscussionsEnabled: z.boolean().optional(),
+    pitchVoting: z.enum(PITCH_VOTING_MODES).optional(),
+    pitchVoteCredits: voteCreditsSchema.optional(),
     design: designSchema.optional(),
     designOverridable: z.boolean().optional(),
     archived: z.boolean().optional(),

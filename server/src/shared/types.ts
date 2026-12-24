@@ -2,6 +2,7 @@
 
 import type { PermissionMatrix } from './capabilities.js';
 import type { Design } from './designs.js';
+import type { PitchVoting, VoteCredits } from './pitchVoting.js';
 
 export type Role = 'viewer' | 'user' | 'speaker' | 'admin';
 export type SessionType = 'official' | 'open';
@@ -154,6 +155,11 @@ export interface EventDto extends EventSummary {
    * the comments already written come back when it is turned on again.
    */
   pitchDiscussionsEnabled: boolean;
+  /** How the board is voted on — see `shared/pitchVoting.ts`. */
+  pitchVoting: PitchVoting;
+  /** Credits each person has in the quadratic mode. Kept while the mode is
+   *  `interest`, so switching back finds the number the organiser chose. */
+  pitchVoteCredits: number;
   /** The design everyone sees this event in. Chosen by an organiser. */
   design: Design;
   /** Whether a person may pick another design for themselves, in their own
@@ -394,6 +400,13 @@ export interface ProposalDto {
   interestCount: number;
   /** Whether the requesting identity is one of them. */
   interested: boolean;
+  /** Quadratic votes cast on it by everyone. Read it where the event's
+   *  `pitchVoting` is `quadratic`; in the other mode it is whatever was cast
+   *  while the event was in this one. */
+  voteCount: number;
+  /** The requesting identity's own votes on it. Always 0 on a broadcast:
+   *  a stream frame is built for nobody in particular. */
+  myVotes: number;
   /** Comments in its discussion, not counting any an organiser has hidden.
    *  Always 0 while the event has discussions off. */
   commentCount: number;
@@ -484,6 +497,9 @@ export interface BundleDto {
   people: PersonDto[];
   /** Pitches waiting for a slot, plus those already placed. */
   proposals: ProposalDto[];
+  /** This identity's quadratic-voting budget: the event's credits and what
+   *  their votes on pitches still waiting for a slot have cost. */
+  voteCredits: VoteCredits;
   /** Sessions this identity has starred for their personal agenda. */
   starredSessionIds: number[];
   /** sessionId -> how many people starred it. An interest signal for
@@ -539,6 +555,8 @@ export interface EventExport {
     showOfficialBadge?: boolean;
     pitchesEnabled?: boolean;
     pitchDiscussionsEnabled?: boolean;
+    pitchVoting?: PitchVoting;
+    pitchVoteCredits?: number;
     design?: Design;
     designOverridable?: boolean;
   };
@@ -632,6 +650,8 @@ export interface EventExport {
     createdAt: string;
     updatedAt: string;
     interestCount: number;
+    /** Quadratic votes cast on it; 0 on an event that never used the mode. */
+    voteCount: number;
     nostrOptOut?: true;
     /** The pitch's discussion, oldest first; absent when it has none. A
      *  record only: an import does not recreate pitches or their comments. */

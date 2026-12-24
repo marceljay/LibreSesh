@@ -1,3 +1,5 @@
+import { MAX_VOTE_CREDITS, MIN_VOTE_CREDITS } from '@shared/pitchVoting';
+
 /**
  * The one numeric input in the app.
  *
@@ -146,6 +148,13 @@ export const auditKeepField: NumberFieldSpec = {
   max: 1_000_000,
   alsoAllow: [0],
   unit: 'entries',
+};
+
+/** Mirrors `voteCreditsSchema`. */
+export const voteCreditsField: NumberFieldSpec = {
+  min: MIN_VOTE_CREDITS,
+  max: MAX_VOTE_CREDITS,
+  unit: 'credits',
 };
 
 /** Mirrors the server's lead-time bounds in `routes/telegram.ts`. */

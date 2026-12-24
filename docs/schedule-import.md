@@ -102,6 +102,8 @@ Unknown top-level keys are refused rather than ignored, so `"session"` for
 | `showOfficialBadge` | | Whether the grid and list badge official sessions. Default `false` |
 | `pitchesEnabled` | | Whether the event runs a pitch board. Default `true` |
 | `pitchDiscussionsEnabled` | | Whether each pitch carries a discussion. Default `true` |
+| `pitchVoting` | | How the board is voted on: `interest` (one click per pitch) or `quadratic` (a budget of credits, n votes on a pitch costing n²). Default `interest` |
+| `pitchVoteCredits` | | Credits each person has in the quadratic mode, 1–1000. Default `25` |
 | `viewerPassword`, `userPassword`, `adminPassword` | | Leave any out and a four-word phrase is generated for it and returned once. All three must differ |
 
 The importer does **not** become an organiser by virtue of importing. Roles are
