@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoomDto, SessionDto } from '../server/src/shared/types';
@@ -15,7 +16,12 @@ import { installBrowserShims } from './dom';
  */
 
 const DAY = '2026-06-01';
-const room = { id: 1, name: 'Open Room', openBooking: true, sortOrder: 0 } as RoomDto;
+const room = {
+  id: 1,
+  name: 'Open Room',
+  booking: bookingFromOpenFlag(true),
+  sortOrder: 0,
+} as RoomDto;
 const parked: SessionDto = {
   id: 7,
   roomId: 1,

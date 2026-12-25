@@ -1,3 +1,4 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   DAY_ONE,
@@ -182,13 +183,17 @@ describe('rooms and tags', () => {
       .post('/api/e/testconf/rooms')
       .send({ name: 'Hall', capacity: 100, openBooking: true })
       .expect(201);
-    expect(created.body).toMatchObject({ name: 'Hall', capacity: 100, openBooking: true });
+    expect(created.body).toMatchObject({
+      name: 'Hall',
+      capacity: 100,
+      booking: bookingFromOpenFlag(true),
+    });
 
     const patched = await admin
       .patch(`/api/e/testconf/rooms/${created.body.id}`)
       .send({ openBooking: false })
       .expect(200);
-    expect(patched.body.openBooking).toBe(false);
+    expect(patched.body.booking).toEqual(bookingFromOpenFlag(false));
 
     await admin.delete(`/api/e/testconf/rooms/${created.body.id}`).expect(204);
     const bundle = await admin.get('/api/e/testconf/bundle').expect(200);
@@ -269,7 +274,7 @@ describe('rooms and tags', () => {
       name: 'Hall B',
       capacity: 80,
       description: 'Upstairs',
-      openBooking: true,
+      booking: bookingFromOpenFlag(true),
     });
   });
 

@@ -1,10 +1,11 @@
 import type { Role } from './shared/types.js';
-import { atLeast } from './auth.js';
 import { can, type PermissionMatrix } from './permissions.js';
 import type { Db, EventRow, RoomRow, SessionRow, TrackRow } from './db.js';
 import { badRequest, conflict, forbidden, notFound } from './errors.js';
 import { durationMinutes, localDate, localMinuteOfDay } from './shared/time.js';
 import { trackWindows, windowLabel, windowOn } from './trackHours.js';
+import { roomBooking } from './roomBooking.js';
+import { bookingFor, bookingRoleOf } from './shared/roomBooking.js';
 import {
   MAX_DURATION_MINUTES,
   MIN_DURATION_MINUTES,
@@ -261,15 +262,15 @@ export function findBlockingSession(
 }
 
 /**
- * Refuse an attendee's placement that would run against a session holding the
- * floor.
+ * Refuse a placement that would run against a session holding the floor.
  *
- * Speakers and organisers pass. A speaker with a talk to give is part of the
- * programme rather than someone the programme is being protected from, and the
- * cases where one legitimately runs alongside a plenary — a workshop that has
- * to start before the closing remarks end — are real. What they place is
- * badged as competing on the schedule instead, which is the honest outcome:
- * visible to everyone, refused to nobody who ought to be able to do it.
+ * Only organisers pass. Speakers passed too until D10: a speaker with a talk
+ * to give was treated as part of the programme, and what they placed was
+ * badged as competing. That made "everyone should be at this" true for
+ * attendees only, and it was the one thing the speaker role could do that the
+ * attendee role could not — a right nobody had asked for by name. A session
+ * that has to run alongside a plenary is now the organiser's to place, as the
+ * plenary is. Sessions already on the grid stay where they are, still badged.
  */
 export function assertNotBlocked(
   db: Db,
@@ -278,7 +279,7 @@ export function assertNotBlocked(
   window: TimeWindow,
   excludeSessionId?: number,
 ): void {
-  if (atLeast(role, 'speaker')) return;
+  if (role === 'admin') return;
   const blocker = findBlockingSession(db, eventId, window, excludeSessionId);
   if (!blocker) return;
   throw conflict(
@@ -291,8 +292,13 @@ export function assertNotBlocked(
 /**
  * Who may create a session of this type in this room (SPEC §3.2, §5.1).
  * Which roles hold `session.create_open` is per-event policy; the rest —
- * official sessions are organiser-only, open sessions need an open-track room
- * — is structural and not configurable.
+ * official sessions are organiser-only, an open session needs a room its
+ * author's role may book — is structural and not configurable.
+ *
+ * The room says who per role, and the two switches are independent: a speaker
+ * is asked the speaker question only. *When* the role may book is a separate
+ * rule, {@link assertWithinRoomHours}, because it needs the slot and this
+ * does not.
  */
 export function assertMayPlace(
   matrix: PermissionMatrix,
@@ -303,7 +309,43 @@ export function assertMayPlace(
   if (role === 'admin') return;
   if (!can(matrix, role, 'session.create_open')) throw forbidden('You cannot add sessions');
   if (type !== 'open') throw forbidden('Only organisers can add official sessions');
-  if (room.open_booking !== 1) throw forbidden('That room is not open for booking');
+  const open = bookingRoleOf(role) === 'speaker' ? room.book_speaker : room.book_user;
+  if (open !== 1) throw forbidden('That room is not open for booking');
+}
+
+/**
+ * Hold a booking to the hours the room gives the author's role (D10).
+ *
+ * The same resolution a track's hours get — a day with its own row replaces
+ * the role's hours for that date — and the same exemption: organisers pass,
+ * because the grid is theirs and the hours are theirs to state. A role with
+ * no hours on the room books at any hour, and a role that may not book the
+ * room at all is {@link assertMayPlace}'s to refuse, not this rule's: a
+ * session placed while the switch was on can still be retimed after it goes
+ * off, as it always could in a room that was closed afterwards.
+ */
+export function assertWithinRoomHours(
+  db: Db,
+  event: EventRow,
+  role: Role,
+  room: RoomRow,
+  window: TimeWindow,
+): void {
+  if (role === 'admin') return;
+  const booking = bookingFor({ booking: roomBooking(db, room) }, role);
+  if (!booking) return;
+  const startDate = localDate(window.startsAt, event.timezone);
+  const hours = windowOn(booking, startDate);
+  if (!hours) return;
+
+  const startMin = localMinuteOfDay(window.startsAt, event.timezone);
+  let endMin = localMinuteOfDay(window.endsAt, event.timezone);
+  // As in assertWithinTrackHours: an end exactly at local midnight closes the
+  // day it belongs to rather than opening the next one.
+  if (endMin === 0 && localDate(window.endsAt, event.timezone) > startDate) endMin = 1440;
+  if (startMin < hours.startMin || endMin > hours.endMin) {
+    throw badRequest(`“${room.name}” can only be booked between ${windowLabel(hours)}`);
+  }
 }
 
 /**

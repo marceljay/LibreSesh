@@ -227,7 +227,13 @@ export function SchedulePage() {
           id: room.id,
           name: room.name,
           color: room.color,
-          info: roomHasInfo(room) ? <RoomInfo room={room} /> : undefined,
+          info: roomHasInfo(room) ? (
+            <RoomInfo
+              room={room}
+              day={day}
+              attendeeLabel={bundle?.event.userRoleLabel ?? 'attendee'}
+            />
+          ) : undefined,
         };
       });
     }
@@ -266,7 +272,15 @@ export function SchedulePage() {
       });
     }
     return cols;
-  }, [axis, bundle?.rooms, bundle?.tracks, bundle?.sessions, day, slug]);
+  }, [
+    axis,
+    bundle?.rooms,
+    bundle?.tracks,
+    bundle?.sessions,
+    bundle?.event.userRoleLabel,
+    day,
+    slug,
+  ]);
 
   const columnOf = useCallback(
     (session: SessionDto) => (axis === 'room' ? session.roomId : (session.trackId ?? UNTRACKED)),
@@ -662,6 +676,7 @@ export function SchedulePage() {
             bookableRun({
               viewer,
               room: bundle.rooms.find((r) => r.id === roomId),
+              day,
               startMin,
               dayEndMin: event.dayEndMin,
               claims: slotClaims,

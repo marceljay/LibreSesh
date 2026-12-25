@@ -1,10 +1,19 @@
 import { useState } from 'react';
-import type { RoomDto } from '@shared/types';
+import type {
+  BookingRole,
+  RoomBookingDto,
+  RoomBookingHoursDto,
+  RoomDto,
+  TrackWindowDto,
+} from '@shared/types';
+import { BOOKING_ROLES } from '@shared/roomBooking';
 import { ROOM_COLORS } from '@shared/roomColors';
 
 import { ColorPicker } from '../components/ColorPicker';
 import { capacityField, parseNumberField } from '../lib/numberField';
+import { fmtMin, minutesOf, snapMinute } from '../lib/format';
 import { plural } from '../lib/plural';
+import { TrackHoursFields } from './AdminEditors';
 import {
   ControlShell,
   DangerButton,
@@ -25,6 +34,13 @@ import {
 
 export interface AdminRoomsProps {
   rooms: RoomDto[];
+  /** Every date the event runs, for a day whose booking hours differ. */
+  days: string[];
+  /** The event's day: booking hours cannot reach outside it. */
+  dayStartMin: number;
+  dayEndMin: number;
+  /** What this event calls the attendee role, singular and lower-case. */
+  attendeeLabel: string;
   reordering: boolean;
   onCreate: (draft: RoomDraft) => Promise<void>;
   onPatch: (room: RoomDto, patch: Partial<RoomDto>) => Promise<void>;
@@ -36,7 +52,146 @@ export interface RoomDraft {
   name: string;
   capacity: number | null;
   description: string;
-  openBooking: boolean;
+  booking: RoomBookingDto;
+}
+
+/** One role's half of the booking form, as the fields hold it. */
+interface RoleDraft {
+  /** The role may book the room. */
+  on: boolean;
+  /** …but only between `start` and `end`, and on the days in `windows`. */
+  limited: boolean;
+  start: string;
+  end: string;
+  windows: TrackWindowDto[];
+}
+type BookingDraft = Record<BookingRole, RoleDraft>;
+
+const roleDraftOf = (hours: RoomBookingHoursDto | null): RoleDraft => ({
+  on: hours !== null,
+  // A day that differs is a limit too, even with no everyday hours behind it.
+  limited: hours !== null && (hours.startMin !== null || hours.windows.length > 0),
+  start: fmtMin(hours?.startMin ?? 9 * 60),
+  end: fmtMin(hours?.endMin ?? 18 * 60),
+  windows: hours?.windows ?? [],
+});
+
+const bookingDraftOf = (booking: RoomBookingDto): BookingDraft => ({
+  user: roleDraftOf(booking.user),
+  speaker: roleDraftOf(booking.speaker),
+});
+
+/** What the fields say, as the API takes it. Hours and overrides are dropped
+ *  with the switch that showed them, so nothing hidden is ever saved. */
+const roleBookingOf = (draft: RoleDraft): RoomBookingHoursDto | null => {
+  if (!draft.on) return null;
+  if (!draft.limited) return { startMin: null, endMin: null, windows: [] };
+  return {
+    startMin: snapMinute(minutesOf(draft.start)),
+    endMin: snapMinute(minutesOf(draft.end)),
+    windows: draft.windows,
+  };
+};
+
+const bookingOf = (draft: BookingDraft): RoomBookingDto => ({
+  user: roleBookingOf(draft.user),
+  speaker: roleBookingOf(draft.speaker),
+});
+
+const bookingValid = (draft: BookingDraft): boolean =>
+  BOOKING_ROLES.every((role) => {
+    const d = draft[role];
+    return !d.on || !d.limited || minutesOf(d.end) > minutesOf(d.start);
+  });
+
+/** "attendees" / "speakers", for a sentence. The attendee role is whatever
+ *  the event calls it; speakers are always speakers. */
+const roleNoun = (role: BookingRole, attendeeLabel: string): string =>
+  role === 'speaker' ? 'speakers' : `${attendeeLabel}s`;
+
+const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Attendees and speakers may book this room", or '' when only organisers
+ *  may — the summary line under a room's name. */
+export const bookingSummary = (booking: RoomBookingDto, attendeeLabel: string): string => {
+  const who = BOOKING_ROLES.filter((role) => booking[role] !== null).map((role) =>
+    roleNoun(role, attendeeLabel),
+  );
+  return who.length === 0 ? '' : `${capitalised(who.join(' and '))} may book this room`;
+};
+
+/**
+ * Who may book the room, one switch per role, and under a switch that is on
+ * the hours that narrow it.
+ *
+ * The hours are asked for only once the role may book at all, and only once
+ * someone says they are limited: most rooms are open or closed and nothing
+ * more, and two rows of time fields under every room said otherwise. With
+ * both switches off the room is the organisers' alone, which needs no third
+ * control to say.
+ */
+function RoomBookingFields({
+  draft,
+  onChange,
+  days,
+  dayStartMin,
+  dayEndMin,
+  attendeeLabel,
+}: {
+  draft: BookingDraft;
+  onChange: (next: BookingDraft) => void;
+  days: string[];
+  dayStartMin: number;
+  dayEndMin: number;
+  attendeeLabel: string;
+}) {
+  const set = (role: BookingRole, patch: Partial<RoleDraft>) =>
+    onChange({ ...draft, [role]: { ...draft[role], ...patch } });
+
+  return (
+    <div className="space-y-3">
+      {BOOKING_ROLES.map((role) => {
+        const d = draft[role];
+        const noun = roleNoun(role, attendeeLabel);
+        return (
+          <div key={role} className="space-y-2">
+            <Toggle
+              checked={d.on}
+              onChange={(on) => set(role, { on })}
+              label={`${capitalised(noun)} may book this room`}
+            />
+            {d.on && (
+              <div className="ms-6 space-y-2">
+                <Toggle
+                  checked={d.limited}
+                  onChange={(limited) => set(role, { limited })}
+                  label={`Only at certain hours`}
+                />
+                {d.limited && (
+                  <TrackHoursFields
+                    start={d.start}
+                    end={d.end}
+                    windows={d.windows}
+                    days={days}
+                    dayStartMin={dayStartMin}
+                    dayEndMin={dayEndMin}
+                    onStart={(start) => set(role, { start })}
+                    onEnd={(end) => set(role, { end })}
+                    onWindows={(windows) => set(role, { windows })}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      {!draft.user.on && !draft.speaker.on && (
+        <p className="text-xs text-stone-500 dark:text-stone-400">
+          Only organisers can place sessions in this room.
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** '' means "no capacity", which is a real state distinct from 0 — so a blank
@@ -62,6 +217,10 @@ function RoomRow({
   room,
   index,
   total,
+  days,
+  dayStartMin,
+  dayEndMin,
+  attendeeLabel,
   reordering,
   onPatch,
   onMove,
@@ -70,6 +229,10 @@ function RoomRow({
   room: RoomDto;
   index: number;
   total: number;
+  days: string[];
+  dayStartMin: number;
+  dayEndMin: number;
+  attendeeLabel: string;
   reordering: boolean;
   onPatch: (room: RoomDto, patch: Partial<RoomDto>) => Promise<void>;
   onMove: (index: number, direction: -1 | 1) => Promise<void>;
@@ -80,7 +243,7 @@ function RoomRow({
   const [capacity, setCapacity] = useState(room.capacity === null ? '' : String(room.capacity));
   const [description, setDescription] = useState(room.description);
   const [color, setColor] = useState(room.color);
-  const [openBooking, setOpenBooking] = useState(room.openBooking);
+  const [booking, setBooking] = useState(() => bookingDraftOf(room.booking));
   const [saving, setSaving] = useState(false);
 
   const reset = () => {
@@ -88,7 +251,7 @@ function RoomRow({
     setCapacity(room.capacity === null ? '' : String(room.capacity));
     setDescription(room.description);
     setColor(room.color);
-    setOpenBooking(room.openBooking);
+    setBooking(bookingDraftOf(room.booking));
   };
 
   const parsedCapacity = parseCapacity(capacity);
@@ -98,10 +261,10 @@ function RoomRow({
     parsedCapacity.value !== room.capacity ||
     description.trim() !== room.description ||
     color !== room.color ||
-    openBooking !== room.openBooking;
+    JSON.stringify(bookingOf(booking)) !== JSON.stringify(room.booking);
 
   const save = async () => {
-    if (!name.trim() || parsedCapacity.error || saving) return;
+    if (!name.trim() || parsedCapacity.error || !bookingValid(booking) || saving) return;
     setSaving(true);
     try {
       await onPatch(room, {
@@ -109,7 +272,7 @@ function RoomRow({
         capacity: parsedCapacity.value,
         description: description.trim(),
         color,
-        openBooking,
+        booking: bookingOf(booking),
       });
       setOpen(false);
     } finally {
@@ -146,9 +309,9 @@ function RoomRow({
         <div className="min-w-32 flex-1">
           <p className="truncate text-sm font-medium">{room.name}</p>
           <p className="truncate text-xs text-stone-500 dark:text-stone-400">
-            {room.openBooking && (
+            {bookingSummary(room.booking, attendeeLabel) && (
               <span className="font-medium text-stone-600 dark:text-stone-300">
-                Attendees may book this room ·{' '}
+                {bookingSummary(room.booking, attendeeLabel)} ·{' '}
               </span>
             )}
             {capacityLabel(room.capacity)}
@@ -208,16 +371,25 @@ function RoomRow({
               label="Room colour"
             />
 
-            <Toggle
-              checked={openBooking}
-              onChange={setOpenBooking}
-              label="Attendees may book this room"
+            <RoomBookingFields
+              draft={booking}
+              onChange={setBooking}
+              days={days}
+              dayStartMin={dayStartMin}
+              dayEndMin={dayEndMin}
+              attendeeLabel={attendeeLabel}
             />
 
             <FormRow className="mt-1">
               <PrimaryButton
                 onClick={() => void save()}
-                disabled={!dirty || !name.trim() || parsedCapacity.error !== null || saving}
+                disabled={
+                  !dirty ||
+                  !name.trim() ||
+                  parsedCapacity.error !== null ||
+                  !bookingValid(booking) ||
+                  saving
+                }
               >
                 {saving ? 'Saving…' : 'Save room'}
               </PrimaryButton>
@@ -243,6 +415,10 @@ function RoomRow({
 /** Rooms — create, edit, reorder, delete. */
 export function AdminRooms({
   rooms,
+  days,
+  dayStartMin,
+  dayEndMin,
+  attendeeLabel,
   reordering,
   onCreate,
   onPatch,
@@ -254,7 +430,10 @@ export function AdminRooms({
   // Most rooms never get one, so the field is asked for rather than always sat
   // there taking width off the name.
   const [capacityOpen, setCapacityOpen] = useState(false);
-  const [openBooking, setOpenBooking] = useState(false);
+  // Hours are set from the room's own form once it exists: the line that adds
+  // a room asks who, and leaves when for the editor that has space for it.
+  const [forAttendees, setForAttendees] = useState(false);
+  const [forSpeakers, setForSpeakers] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const parsedCapacity = parseCapacity(capacity);
@@ -267,12 +446,16 @@ export function AdminRooms({
         name: name.trim(),
         capacity: parsedCapacity.value,
         description: '',
-        openBooking,
+        booking: {
+          user: forAttendees ? { startMin: null, endMin: null, windows: [] } : null,
+          speaker: forSpeakers ? { startMin: null, endMin: null, windows: [] } : null,
+        },
       });
       setName('');
       setCapacity('');
       setCapacityOpen(false);
-      setOpenBooking(false);
+      setForAttendees(false);
+      setForSpeakers(false);
     } finally {
       setBusy(false);
     }
@@ -291,6 +474,10 @@ export function AdminRooms({
             room={room}
             index={index}
             total={rooms.length}
+            days={days}
+            dayStartMin={dayStartMin}
+            dayEndMin={dayEndMin}
+            attendeeLabel={attendeeLabel}
             reordering={reordering}
             onPatch={onPatch}
             onMove={onMove}
@@ -341,11 +528,16 @@ export function AdminRooms({
 
         {/* Sits against the name field it qualifies, not floating in the gap
             between two form rows. */}
-        <div className="mt-1.5">
+        <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1.5">
           <Toggle
-            checked={openBooking}
-            onChange={setOpenBooking}
-            label="Attendees may book this room"
+            checked={forAttendees}
+            onChange={setForAttendees}
+            label={`${capitalised(roleNoun('user', attendeeLabel))} may book this room`}
+          />
+          <Toggle
+            checked={forSpeakers}
+            onChange={setForSpeakers}
+            label="Speakers may book this room"
           />
         </div>
       </InlineForm>

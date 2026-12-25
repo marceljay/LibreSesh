@@ -1,10 +1,11 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { describe, expect, it } from 'vitest';
 import { roomHasInfo, roomNote, seatsLabel, type RoomFactsInput } from '../web/src/lib/rooms.js';
 
 const room = (over: Partial<RoomFactsInput> = {}): RoomFactsInput => ({
   capacity: null,
   description: '',
-  openBooking: false,
+  booking: bookingFromOpenFlag(false),
   ...over,
 });
 
@@ -52,7 +53,7 @@ describe('roomHasInfo', () => {
     // is in the app and reachable from nowhere.
     expect(roomHasInfo(room({ description: 'Past the café' }))).toBe(true);
     expect(roomHasInfo(room({ capacity: 40 }))).toBe(true);
-    expect(roomHasInfo(room({ openBooking: true }))).toBe(true);
+    expect(roomHasInfo(room({ booking: bookingFromOpenFlag(true) }))).toBe(true);
   });
 
   it('counts a deliberate zero capacity, which is a real thing to say', () => {

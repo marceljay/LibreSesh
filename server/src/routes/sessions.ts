@@ -26,6 +26,7 @@ import {
   assertTrackBelongs,
   assertValidTimes,
   assertWithinEventWindow,
+  assertWithinRoomHours,
   assertWithinTrackHours,
   getRoom,
   getSession,
@@ -129,7 +130,10 @@ export function sessionRoutes(ctx: Ctx): Router {
     assertTagsBelong(ctx.db, req.event.id, tagIds);
     const trackId = body.trackId ?? null;
     assertTrackBelongs(ctx.db, req.event.id, trackId);
-    if (!draft) assertWithinTrackHours(ctx.db, req.event, req.role, trackId, window);
+    if (!draft) {
+      assertWithinTrackHours(ctx.db, req.event, req.role, trackId, window);
+      assertWithinRoomHours(ctx.db, req.event, req.role, room, window);
+    }
     const formatId = body.formatId ?? null;
     assertFormatBelongs(ctx.db, req.event.id, formatId);
 
@@ -282,6 +286,7 @@ export function sessionRoutes(ctx: Ctx): Router {
             assertNoOverlap(ctx.db, req.event.id, room.id, window);
             assertNotBlocked(ctx.db, req.event.id, req.role, window);
             assertWithinTrackHours(ctx.db, req.event, req.role, trackId, window);
+            assertWithinRoomHours(ctx.db, req.event, req.role, room, window);
           }
         }
       } catch (err) {
@@ -488,6 +493,16 @@ export function sessionRoutes(ctx: Ctx): Router {
     if (!nextDraft && (replaced || publishing)) {
       assertWithinTrackHours(ctx.db, req.event, req.role, nextTrackId, window);
     }
+    // The room's hours, on the same terms: a booking that moves — to another
+    // room, to another time, or out of draft — is one being made, and a title
+    // fixed on a session the hours were narrowed around is not.
+    const rebooked =
+      roomChanged ||
+      window.startsAt.toISOString() !== existing.starts_at ||
+      window.endsAt.toISOString() !== existing.ends_at;
+    if (!nextDraft && (rebooked || publishing)) {
+      assertWithinRoomHours(ctx.db, req.event, req.role, room, window);
+    }
     // `undefined` leaves the format alone; an explicit `null` clears it. It is
     // a description of the session rather than a claim on the grid, so anyone
     // who may edit the session may change it — no placement rule applies.
@@ -523,7 +538,10 @@ export function sessionRoutes(ctx: Ctx): Router {
         // Each sibling keeps its own draft flag, and one that is a draft
         // collides with nothing, as the anchor would not.
         if (req.role !== 'admin' && t.draft === 0) {
-          if (roomMoves) assertNoOverlap(ctx.db, req.event.id, room.id, tWindow, t.id);
+          if (roomMoves) {
+            assertNoOverlap(ctx.db, req.event.id, room.id, tWindow, t.id);
+            assertWithinRoomHours(ctx.db, req.event, req.role, room, tWindow);
+          }
           if (nextTrackId !== t.track_id) {
             assertWithinTrackHours(ctx.db, req.event, req.role, nextTrackId, tWindow);
           }

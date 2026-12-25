@@ -171,10 +171,33 @@ export interface RoomDto {
   capacity: number | null;
   /** Hex, from the ROOM_COLORS palette by default but free-form. */
   color: string;
-  /** Attendees may schedule their own sessions in this room. */
-  openBooking: boolean;
+  /** Who besides organisers may book this room, and when. */
+  booking: RoomBookingDto;
   sortOrder: number;
 }
+
+/** The two roles a room's booking is set for. `user` is the attendee role; a
+ *  viewer whose event lets viewers create sessions books on the attendee
+ *  setting. Organisers book any room at any hour and have no entry. */
+export type BookingRole = 'user' | 'speaker';
+
+/**
+ * The hours one role may book a room between: local minutes in the event's
+ * timezone, the same shape a track's hours have. Both null means any hour;
+ * `windows` are single days that replace the pair for that date.
+ */
+export interface RoomBookingHoursDto {
+  startMin: number | null;
+  endMin: number | null;
+  windows: TrackWindowDto[];
+}
+
+/**
+ * One entry per role: null when that role may not book the room, the hours it
+ * may book it between when it may. Both null is a room only organisers place
+ * sessions in.
+ */
+export type RoomBookingDto = Record<BookingRole, RoomBookingHoursDto | null>;
 
 export interface TagDto {
   id: number;
@@ -532,7 +555,7 @@ export interface EventExport {
     description: string;
     capacity: number | null;
     color: string;
-    openBooking: boolean;
+    booking: RoomBookingDto;
     sortOrder: number;
   }[];
   tracks?: {

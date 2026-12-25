@@ -176,9 +176,10 @@ conference — must not close the second on its own speakers.
 ### Sessions that hold the floor
 
 `sessions.blocks_open_booking` marks a session as the only thing happening:
-while it runs, the `user` role may place nothing anywhere in the event.
+while it runs, nobody but an organiser may place anything anywhere in the
+event.
 `assertNotBlocked` in `sessionRules.ts` is the whole rule, and it is applied on
-every path an attendee can reach — create, and the retime half of PATCH.
+every path a non-organiser can reach — create, and the retime half of PATCH.
 
 Three decisions in it are easy to get wrong later:
 
@@ -196,13 +197,44 @@ Three decisions in it are easy to get wrong later:
   hour stays where it is when the mark goes on, and its owner can still edit
   it — PATCH re-checks only when the window actually moves. Refusing a title
   fix would punish an attendee for a decision the organiser made afterwards.
-  Such sessions, and anything a speaker or organiser places against a hold, are
+  Such sessions, and anything an organiser places against a hold, are
   badged *competing* by `competingIds` in `Calendar.tsx`; the badge is a
   property of the overlap, computed on the client from the day's sessions,
   which is why it is not on the DTO.
 
-Speakers pass the rule (`atLeast(role, 'speaker')`). A speaker with a talk to
-give is part of the programme, not someone it is being protected from.
+Only organisers pass the rule. Speakers passed it until D10: it was the one hard-coded thing the speaker role could do that the
+attendee role could not, and it made "everyone should be at this" true for
+attendees only. A session that has to run beside a plenary is the organiser's
+to place.
+
+### Who may book a room
+
+A room carries one switch per role — `rooms.book_user` (attendees) and
+`rooms.book_speaker` — and, for a role whose switch is on, optional hours
+(`user_start_min`/`user_end_min`, `speaker_…`) with per-date overrides in
+`room_windows`. Migration 033 made them out of the single `open_booking`
+column; an open room became both switches on. The API speaks it as
+`RoomDto.booking`: per role, `null` or the hours.
+
+- **The switches are independent, not a ladder.** `bookingRoleOf` in
+  `shared/roomBooking.ts` maps a speaker to the speaker switch only, so
+  "speakers and not attendees" and "attendees and not speakers" are both
+  sayable. A viewer has no switch and books on the attendee one, where the
+  event's matrix lets viewers create sessions at all.
+- **Who and when are two rules.** `assertMayPlace` asks the switch and runs
+  when a session is created or changes room; `assertWithinRoomHours` asks
+  the hours and runs wherever `assertWithinTrackHours` does — create, each
+  occurrence of a repeat, a PATCH that moves the session or publishes a
+  draft, and a series edit that changes the room. Organisers pass both.
+- **Hours are a track's hours.** Same shape, same resolution (`windowOn`: a
+  day's row replaces the default), same refusal of a session that starts
+  inside and runs past. Narrowing them leaves existing sessions alone.
+- **The grid asks the same question.** `bookableRun` in `web/src/lib/gridAdd.ts`
+  reads the same shared helper, so a slot is offered only where the save
+  would pass.
+- **`openBooking` is still read on input** — rooms POST/PATCH and the import
+  document — as both roles at any hour, so an older export or script keeps
+  working. It is no longer written anywhere.
 
 ### Drafts
 
