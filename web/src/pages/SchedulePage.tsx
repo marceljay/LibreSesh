@@ -1233,6 +1233,9 @@ export function SchedulePage() {
             </div>
           ) : (
             <ListView
+              tracks={bundle.tracks}
+              formats={bundle.formats}
+              colorSetting={bundle.event.sessionColor}
               rooms={bundle.rooms}
               tags={bundle.tags}
               showOfficialBadge={event.showOfficialBadge}

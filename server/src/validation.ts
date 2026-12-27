@@ -3,6 +3,7 @@ import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
 import { DESIGN_IDS } from './shared/designs.js';
+import { SESSION_COLOR_IDS } from './shared/sessionColor.js';
 import {
   MAX_DURATION_MINUTES,
   MIN_DURATION_MINUTES,
@@ -578,6 +579,7 @@ export const settingsSchema = z
     pitchesEnabled: z.boolean().optional(),
     design: designSchema.optional(),
     designOverridable: z.boolean().optional(),
+    sessionColor: z.enum(SESSION_COLOR_IDS).optional(),
     archived: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })

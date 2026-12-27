@@ -142,6 +142,14 @@ export const ADMIN_SETTINGS: AdminSetting[] = [
     anchor: 'design-own-choice',
   },
   {
+    id: 'session-color',
+    label: 'Session colours',
+    tab: 'settings',
+    group: 'Schedule display',
+    keywords: 'color colour list time room track format background',
+    anchor: 'session-color',
+  },
+  {
     id: 'official-badge',
     label: 'Mark the official programme',
     tab: 'settings',

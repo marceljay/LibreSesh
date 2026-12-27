@@ -1,4 +1,5 @@
 import type { Design } from '@shared/designs';
+import type { SessionColor } from '@shared/sessionColor';
 import type {
   BreakDto,
   AuditPageDto,
@@ -628,5 +629,7 @@ export interface SettingsWrite {
   design?: Design;
   /** Whether a person may pick another design for themselves. */
   designOverridable?: boolean;
+  /** Where the list view takes the colour of a session's time from. */
+  sessionColor?: SessionColor;
   archived?: boolean;
 }

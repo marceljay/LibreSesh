@@ -38,6 +38,9 @@ export interface EventRow {
   design: string;
   /** 1 = a person may pick another design for themselves. */
   design_overridable: number;
+  /** Where the list view takes a session's colour from; read through
+   *  `parseSessionColor`. See migration 035. */
+  session_color: string;
   created_at: string;
   /** The Telegram group this event announces into, or null. TEXT because a
    *  supergroup id is a large negative number — see migration 023. */

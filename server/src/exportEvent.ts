@@ -14,6 +14,7 @@ import { NameResolver } from './eventIdentity.js';
 import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './mappers.js';
 import { getPermissions } from './permissions.js';
 import { parseDesign } from './shared/designs.js';
+import { parseSessionColor } from './shared/sessionColor.js';
 import { trackWindowsFor } from './trackHours.js';
 import { roomWindowsFor, toRoomBooking } from './roomBooking.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
@@ -72,6 +73,7 @@ export function exportEvent(
             pitchesEnabled: event.pitches_enabled === 1,
             design: parseDesign(event.design),
             designOverridable: event.design_overridable === 1,
+            sessionColor: parseSessionColor(event.session_color),
           }
         : {}),
     },

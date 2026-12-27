@@ -152,6 +152,7 @@ const EVENT_KEYS = [
   'pitchesEnabled',
   'design',
   'designOverridable',
+  'sessionColor',
 ] as const;
 
 /** Copy the keys that are set: the importer's optional fields want an absent

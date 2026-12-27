@@ -25,6 +25,8 @@ export const SETTINGS_INFO = {
     'How this event looks to everyone who opens it. The design applies inside the event only. The login page and the events list are outside the event, so they keep the standard design whichever one you choose here.',
   designOwnChoice:
     'On by default. People can pick a different design for themselves in their profile menu. A person’s choice is kept in their own browser and changes nothing for anyone else. Turn this off to have everyone see the design chosen above.',
+  sessionColor:
+    'In the list view each session’s time stands on a colour. It can be the colour of the session’s room, its track or its format, as you set them in Manage Event. A session without a track or format is grey. If the event has no tracks or no formats at all, room colours are used.',
   officialBadge:
     'Off by default. Turn it on where the schedule mixes an organiser’s programme with sessions attendees put up themselves, and the difference is worth seeing at a glance. Where everything is official the tag says nothing, and on an open floor it is noise. A session’s own panel always says which it is, either way.',
   pitches:

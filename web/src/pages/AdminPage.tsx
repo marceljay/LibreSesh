@@ -3,6 +3,14 @@ import { errorText } from '../lib/errorText';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_DESIGN, type Design, DESIGNS, designLabel, parseDesign } from '@shared/designs';
+import {
+  DEFAULT_SESSION_COLOR,
+  effectiveSessionColor,
+  parseSessionColor,
+  SESSION_COLORS,
+  type SessionColor,
+  sessionColorLabel,
+} from '@shared/sessionColor';
 import type { ViewMode } from '@shared/types';
 
 import { api } from '../lib/api';
@@ -146,6 +154,7 @@ export function AdminPage() {
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [designOverridable, setDesignOverridable] = useState(true);
+  const [sessionColor, setSessionColor] = useState<SessionColor>(DEFAULT_SESSION_COLOR);
   const [userRoleLabel, setUserRoleLabel] = useState('');
   const [viewerPassword, setViewerPassword] = useState('');
   const [userPassword, setUserPassword] = useState('');
@@ -190,11 +199,19 @@ export function AdminPage() {
     setPitchesEnabled(saved.pitchesEnabled);
     setDesign(saved.design);
     setDesignOverridable(saved.designOverridable);
+    setSessionColor(saved.sessionColor);
     setUserRoleLabel(saved.userRoleLabel);
     setViewerPassword('');
     setUserPassword('');
     setAdminPassword('');
   }, []);
+
+  /** Tracks or formats chosen for the colour, and none defined. */
+  const colorFallsBack =
+    effectiveSessionColor(sessionColor, {
+      tracks: bundle?.tracks.length ?? 0,
+      formats: bundle?.formats.length ?? 0,
+    }) !== sessionColor;
 
   /**
    * Edits on the Settings tab that no Save has sent. Everything else on this
@@ -220,6 +237,7 @@ export function AdminPage() {
         pitchesEnabled,
         design,
         designOverridable,
+        sessionColor,
         userRoleLabel,
         viewerPassword,
         userPassword,
@@ -408,6 +426,7 @@ export function AdminPage() {
         pitchesEnabled,
         design,
         designOverridable,
+        sessionColor,
         ...(userRoleLabel.trim() ? { userRoleLabel: userRoleLabel.trim() } : {}),
         ...(viewerPassword ? { viewerPassword } : {}),
         ...(userPassword ? { userPassword } : {}),
@@ -691,6 +710,35 @@ export function AdminPage() {
                         onChange={setDesignOverridable}
                         label="Let people pick a different design for themselves, in their profile menu"
                       />
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="session-color" flashed={flashed}>
+                    <Field
+                      label="Session colours"
+                      hint={
+                        colorFallsBack
+                          ? `No ${sessionColor}s yet, so rooms are used until you add some.`
+                          : 'The colour behind the time in the list view.'
+                      }
+                      info={SETTINGS_INFO.sessionColor}
+                    >
+                      <Select
+                        value={sessionColor}
+                        onValueChange={(v) => setSessionColor(parseSessionColor(v))}
+                      >
+                        <SelectTrigger aria-label="Session colours" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) => sessionColorLabel(parseSessionColor(v))}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SESSION_COLORS.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                   </SettingAnchor>
                   <SettingAnchor id="official-badge" flashed={flashed}>

@@ -614,7 +614,8 @@ export function RoleBadge({ role, userLabel }: { role: Role; userLabel?: string 
 /** A stored colour is free text (an organiser may type one), so anything that
  *  is not a hex literal must not reach `color-mix` — an invalid argument
  *  invalidates the whole declaration and takes the chip's shape with it. */
-const isHex = (value: string): boolean => /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6,8})$/i.test(value.trim());
+export const isHex = (value: string): boolean =>
+  /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6,8})$/i.test(value.trim());
 
 /**
  * A tag as it appears on the schedule: its colour as a pale wash and a

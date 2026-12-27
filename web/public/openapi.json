@@ -5501,6 +5501,14 @@
           "designOverridable": {
             "type": "boolean"
           },
+          "sessionColor": {
+            "type": "string",
+            "enum": [
+              "room",
+              "track",
+              "format"
+            ]
+          },
           "archived": {
             "type": "boolean"
           }
