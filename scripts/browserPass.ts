@@ -143,6 +143,15 @@ await step('schedule', async () => {
   await go(`/e/${SLUG}`);
   await page.getByText('Anonymous identity, real names').first().waitFor();
 });
+await step('list view scrolls no further than its own end', async () => {
+  // The list scrolls inside <main>; the document itself must not scroll.
+  await go(`/e/${SLUG}?view=list`);
+  await page.getByText('Anonymous identity, real names').first().waitFor();
+  const past = await page.evaluate(
+    'document.documentElement.scrollHeight - document.documentElement.clientHeight',
+  );
+  if (past !== 0) throw new Error(`the document scrolls ${String(past)}px past the schedule`);
+});
 await step('session detail opens over the schedule', async () => {
   await page.getByText('Anonymous identity, real names').first().click();
   await page.waitForURL(/\/s\/\d+/);
