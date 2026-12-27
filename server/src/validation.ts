@@ -267,14 +267,41 @@ export const trackOrderSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(60),
 });
 
-export const roomSchema = z.object({
+/**
+ * The hours one role may book a room between, or null when it may not book it.
+ * The same shape and the same checks as a track's hours: both ends or neither,
+ * five-minute steps, one override per day.
+ */
+const roomBookingHoursSchema = z
+  .object({
+    startMin: minuteOfDaySchema.nullable().optional(),
+    endMin: minuteOfDaySchema.nullable().optional(),
+    windows: z.array(trackWindowSchema).max(60).optional(),
+  })
+  .superRefine(checkTrackHours)
+  .nullable();
+
+/** A role left out is a role left as it is, so a PATCH can move one switch. */
+export const roomBookingSchema = z.object({
+  user: roomBookingHoursSchema.optional(),
+  speaker: roomBookingHoursSchema.optional(),
+});
+
+const roomShape = {
   name: trimmed(80),
   description: optionalTrimmed(500).optional(),
   capacity: z.number().int().min(0).max(100000).nullable().optional(),
   color: colorSchema.optional(),
+  booking: roomBookingSchema.optional(),
+  /**
+   * The switch rooms had before booking was set per role: true is both roles
+   * at any hour, false is neither. Still read so an older client or script
+   * keeps working; `booking` wins when both are sent.
+   */
   openBooking: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
-});
+};
+export const roomSchema = z.object(roomShape);
 export const roomPatchSchema = roomSchema.partial();
 
 export const tagSchema = z.object({

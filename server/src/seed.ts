@@ -267,6 +267,9 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM sessions WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM people WHERE event_id = ?').run(prior.id);
+      db.prepare(
+        'DELETE FROM room_windows WHERE room_id IN (SELECT id FROM rooms WHERE event_id = ?)',
+      ).run(prior.id);
       db.prepare('DELETE FROM rooms WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM tags WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM tracks WHERE event_id = ?').run(prior.id);
@@ -308,7 +311,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       Number(
         db
           .prepare(
-            'INSERT INTO rooms (event_id, name, description, capacity, color, open_booking, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO rooms (event_id, name, description, capacity, color, book_user, book_speaker, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
           )
           .run(
             eventId,
@@ -316,6 +319,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
             room.description,
             room.capacity,
             ROOM_COLORS[i % ROOM_COLORS.length],
+            room.openBooking,
             room.openBooking,
             i,
           ).lastInsertRowid,

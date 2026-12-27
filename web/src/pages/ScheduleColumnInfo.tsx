@@ -1,6 +1,6 @@
 import type { RoomDto, TrackDto } from '@shared/types';
 import { windowLabel, type DayWindow } from '@shared/trackHours';
-import { roomNote, seatsLabel } from '../lib/rooms';
+import { bookingLines, roomNote, seatsLabel } from '../lib/rooms';
 
 /**
  * Everything about a room, in one place: the organiser's directions first,
@@ -13,14 +13,26 @@ import { roomNote, seatsLabel } from '../lib/rooms';
  * the schedule. The card is a name now, and everything about the room is
  * behind the ⓘ.
  */
-export function RoomInfo({ room }: { room: RoomDto }) {
+export function RoomInfo({
+  room,
+  day,
+  attendeeLabel,
+}: {
+  room: RoomDto;
+  /** The date in view: a room's booking hours can differ by day. */
+  day: string;
+  /** What this event calls the attendee role. */
+  attendeeLabel: string;
+}) {
   const note = roomNote(room);
   const seats = seatsLabel(room.capacity);
   return (
     <div className="space-y-1.5">
       {note && <p className="whitespace-pre-line">{note}</p>}
       {seats && <p>{seats}</p>}
-      {room.openBooking && <p>Attendees may schedule their own sessions here.</p>}
+      {bookingLines(room, day, attendeeLabel).map((line) => (
+        <p key={line}>{line}</p>
+      ))}
     </div>
   );
 }

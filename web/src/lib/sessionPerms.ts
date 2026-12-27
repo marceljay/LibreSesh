@@ -1,3 +1,4 @@
+import { mayBook } from '@shared/roomBooking';
 import type {
   ContributionDto,
   PersonDto,
@@ -93,15 +94,15 @@ export const canRemoveContribution = (
     (can(v.permissions, v.role, 'contribution.delete_own') && c.createdBy === v.identityId));
 
 /** An organiser places anywhere; anyone else needs the capability *and* a
- *  room that is open for booking, or the form would offer no room at all. */
+ *  room their role may book, or the form would offer no room at all. */
 export const canCreateSession = (
   v: Viewer,
-  rooms: readonly Pick<RoomDto, 'openBooking'>[],
+  rooms: readonly Pick<RoomDto, 'booking'>[],
   archived: boolean,
 ): boolean =>
   !archived &&
   can(v.permissions, v.role, 'session.create_open') &&
-  (v.role === 'admin' || rooms.some((r) => r.openBooking));
+  (v.role === 'admin' || rooms.some((r) => mayBook(r, v.role)));
 
 export const canPitch = (v: Viewer, archived: boolean): boolean =>
   !archived && can(v.permissions, v.role, 'proposal.create');

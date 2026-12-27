@@ -15,6 +15,7 @@ import { parseLinks, speakerNames, speakersBySession, tagIdsBySession } from './
 import { getPermissions } from './permissions.js';
 import { parseDesign } from './shared/designs.js';
 import { trackWindowsFor } from './trackHours.js';
+import { roomWindowsFor, toRoomBooking } from './roomBooking.js';
 import { EXPORT_PARTS, type ExportPart } from './shared/exportParts.js';
 import type { EventExport } from './shared/types.js';
 
@@ -88,13 +89,17 @@ export function exportEvent(
         'SELECT * FROM rooms WHERE event_id = ? AND deleted_at IS NULL ORDER BY sort_order, id',
       )
       .all(eventId);
+    const roomWindows = roomWindowsFor(
+      db,
+      rooms.map((r) => r.id),
+    );
     dump.rooms = rooms.map((r) => ({
       id: r.id,
       name: r.name,
       description: r.description,
       capacity: r.capacity,
       color: r.color,
-      openBooking: r.open_booking === 1,
+      booking: toRoomBooking(r, roomWindows.get(r.id)),
       sortOrder: r.sort_order,
     }));
   }

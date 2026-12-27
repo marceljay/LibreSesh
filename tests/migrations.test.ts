@@ -42,7 +42,10 @@ describe('migrations', () => {
       .prepare<[], { name: string }>('PRAGMA table_info(rooms)')
       .all()
       .map((c) => c.name);
-    expect(columns).toContain('open_booking');
+    // Migration 033 gave the switch to the attendee role by name and added
+    // one for speakers.
+    expect(columns).toContain('book_user');
+    expect(columns).toContain('book_speaker');
     expect(columns).not.toContain('open_track');
   });
 

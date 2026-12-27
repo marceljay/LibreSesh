@@ -1,5 +1,6 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { Role } from '../server/src/shared/types.js';
+import type { Role, RoomDto } from '../server/src/shared/types.js';
 import type { Capability } from '../server/src/shared/capabilities.js';
 import {
   canContribute,
@@ -52,7 +53,7 @@ interface Ctx {
   admin: Agent;
   sessionId: number;
   openRoom: number;
-  rooms: { openBooking: boolean }[];
+  rooms: Pick<RoomDto, 'booking'>[];
   /** A contribution the actor made while allowed to, for the delete case. */
   own: Map<number, number>;
   /** The profile each actor holds, made while allowed to. */
@@ -209,7 +210,7 @@ describe('the page and the server agree on every capability', () => {
       admin,
       sessionId: session.body.id,
       openRoom,
-      rooms: [{ openBooking: false }, { openBooking: true }],
+      rooms: [{ booking: bookingFromOpenFlag(false) }, { booking: bookingFromOpenFlag(true) }],
       own: new Map(),
       profile: new Map(),
       proposalId: proposal.body.id,

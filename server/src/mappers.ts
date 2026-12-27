@@ -1,3 +1,4 @@
+import { toRoomBooking, type RoomWindows } from './roomBooking.js';
 import type {
   BreakDto,
   CodeState,
@@ -118,13 +119,13 @@ export const settingsReading = (e: EventRow): Record<SettingsField, AuditValue> 
   archived: e.archived === 1,
 });
 
-export const toRoomDto = (r: RoomRow): RoomDto => ({
+export const toRoomDto = (r: RoomRow, windows?: RoomWindows): RoomDto => ({
   id: r.id,
   name: r.name,
   description: r.description,
   capacity: r.capacity,
   color: r.color,
-  openBooking: r.open_booking === 1,
+  booking: toRoomBooking(r, windows),
   sortOrder: r.sort_order,
 });
 

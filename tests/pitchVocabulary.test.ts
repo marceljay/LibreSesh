@@ -46,7 +46,7 @@ describe('adding a session does not call itself proposing', () => {
   });
 
   it('describes what an attendee adds without the word', () => {
-    expect(sessionModal).toContain('What you add lives in a room anyone may book');
+    expect(sessionModal).toContain('What you add lives in a room you may book');
     expect(sessionModal).not.toContain('What you propose');
   });
 });
