@@ -175,9 +175,8 @@ export interface CalendarColumn {
   id: number;
   name: string;
   color: string;
-  /** Where the name goes when pressed — a track's own page, every day of it as
-   *  a list. Rooms leave this unset: a room card is its name and nothing more.
-   *  The card itself is not the link, because the ⓘ lives inside it. */
+  /** Where the name goes when pressed — the room's or the track's own page,
+   *  every day of it as a list. The card itself is not the link, because the ⓘ lives inside it. */
   href?: string;
   /** Everything the card does not say. Present only when there is something to
    *  say; the info button appears with it and is absent without it. The card
@@ -257,7 +256,7 @@ function ColumnCard({ column, width }: { column: CalendarColumn; width: number }
             {column.href ? (
               <Link
                 to={column.href}
-                title={`Every session on ${column.name}`}
+                title={`Open ${column.name}`}
                 className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
               >
                 {column.name}

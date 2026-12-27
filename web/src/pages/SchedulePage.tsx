@@ -219,7 +219,7 @@ export function SchedulePage() {
   const columns = useMemo(() => {
     if (axis === 'room') {
       return (bundle?.rooms ?? []).map((room) => {
-        // The card is the room's name and nothing else. Seats, the booking
+        // The card is the room's name, and the name opens the room's page. Seats, the booking
         // permission and the directions are all the same kind of thing — facts
         // about a room — so they live together behind the ⓘ rather than being
         // split across a truncating second line and a panel.
@@ -227,6 +227,7 @@ export function SchedulePage() {
           id: room.id,
           name: room.name,
           color: room.color,
+          href: `/e/${slug}/r/${room.id}`,
           info: roomHasInfo(room) ? (
             <RoomInfo
               room={room}

@@ -1176,6 +1176,11 @@ composer stays reachable; the page is where you go to read the rest, so it
 collapses nothing. Keeping one component for both is what stops a new field or
 a new permission rule landing in one presentation and not the other.
 
+A column card on the grid opens a page of its own: `/e/:slug/t/:id` for a track
+and `/e/:slug/r/:id` for a room, both listing their sessions across every day
+through `components/SessionDays.tsx`. The room's page leaves drafts out, since a
+draft does not occupy its room (§Drafts).
+
 Markdown is rendered by escaping raw HTML **before** parsing
 (`web/src/lib/markdown.ts`), not by sanitising after. Nothing an author writes
 can produce markup. Link hrefs are additionally restricted to http/https/mailto.

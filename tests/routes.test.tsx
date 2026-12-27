@@ -203,6 +203,40 @@ describe('event pages', () => {
     expect(await screen.findByText(/No such track/)).toBeTruthy();
   });
 
+  it('/e/:slug/r/:roomId shows the room and its sessions', async () => {
+    const room = await admin
+      .post(`/api/e/${SLUG}/rooms`)
+      .send({ name: 'Loft', capacity: 12, description: 'Up the back stairs' })
+      .expect(201);
+    await admin
+      .patch(`/api/e/${SLUG}/sessions/${sessionId}`)
+      .send({ roomId: room.body.id })
+      .expect(200);
+    await viewer();
+    open(`/e/${SLUG}/r/${room.body.id}`);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Loft' })).toBeTruthy();
+    expect(screen.getByText('Up the back stairs')).toBeTruthy();
+    expect(screen.getByText('1 session · 12 seats')).toBeTruthy();
+    expect(screen.getByText('Keynote')).toBeTruthy();
+  });
+
+  it('/e/:slug/r/:roomId leaves a draft out: it does not occupy the room', async () => {
+    const { roomId } = harness.db
+      .prepare('SELECT room_id AS roomId FROM sessions WHERE id = ?')
+      .get(sessionId) as { roomId: number };
+    await admin.patch(`/api/e/${SLUG}/sessions/${sessionId}`).send({ draft: true }).expect(200);
+    // As the organiser, whose bundle does carry the draft.
+    routeFetchTo(admin);
+    open(`/e/${SLUG}/r/${roomId}`);
+    expect(await screen.findByText(/Nothing is on in this room yet/)).toBeTruthy();
+  });
+
+  it('/e/:slug/r/:roomId says so when the room is gone', async () => {
+    await viewer();
+    open(`/e/${SLUG}/r/999`);
+    expect(await screen.findByText(/No such room/)).toBeTruthy();
+  });
+
   it('shows a viewer the composer once the organiser grants contribution.create', async () => {
     // The production bug: the composer was gated on the role's name, so the
     // grant the organiser made in the Permissions tab changed nothing on the
