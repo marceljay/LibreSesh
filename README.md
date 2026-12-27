@@ -198,6 +198,9 @@ In Docker the build stage passes `--ignore-scripts=false`, so this is handled.
 | `npm run typecheck`      | Just the TypeScript projects                      |
 | `npm run rebuild:native` | Rebuilds `better-sqlite3` against the local Node  |
 
+Every pull request, and every push to `dev` or `main`, runs lint, the tests, the
+build and the browser pass on GitHub (`.github/workflows/checks.yml`).
+
 ## Tech stack
 
 | Layer    | Choice                                                |
