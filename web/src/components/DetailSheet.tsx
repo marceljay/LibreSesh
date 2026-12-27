@@ -8,6 +8,7 @@ import type {
   SessionDto,
   FormatDto,
   TagDto,
+  TrackDto,
 } from '@shared/types';
 import { CloseIcon, ExpandIcon } from './icons';
 import { COLLAPSED_COUNT, SessionDetail } from './SessionDetail';
@@ -17,6 +18,7 @@ export interface DetailSheetProps {
   slug: string;
   rooms: RoomDto[];
   tags: TagDto[];
+  tracks: TrackDto[];
   formats: FormatDto[];
   people: PersonDto[];
   contributions: ContributionDto[] | undefined;

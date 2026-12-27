@@ -71,3 +71,30 @@ export function bookingLines(
       `${capitalised(roles.map((r) => roleNoun(r, attendeeLabel)).join(' and '))} may schedule their own sessions here${when}.`,
   );
 }
+
+/**
+ * The same permission for a page that is not about one day: the everyday hours
+ * per role, then each date that keeps its own. "Attendees may schedule their
+ * own sessions here, 14:00–18:00. Sat 2 May: 09:00–12:00."
+ */
+export function bookingRules(
+  room: Pick<RoomDto, 'booking'>,
+  attendeeLabel: string,
+  dateLabel: (date: string) => string,
+): string[] {
+  const byHours = new Map<string, BookingRole[]>();
+  for (const role of BOOKING_ROLES) {
+    const booking = room.booking[role];
+    if (!booking) continue;
+    const { startMin, endMin, windows } = booking;
+    const usual =
+      startMin !== null && endMin !== null ? `, ${windowLabel({ startMin, endMin })}` : '';
+    const days = windows.map((w) => ` ${dateLabel(w.date)}: ${windowLabel(w)}.`).join('');
+    const when = `${usual}.${days}`;
+    byHours.set(when, [...(byHours.get(when) ?? []), role]);
+  }
+  return [...byHours].map(
+    ([when, roles]) =>
+      `${capitalised(roles.map((r) => roleNoun(r, attendeeLabel)).join(' and '))} may schedule their own sessions here${when}`,
+  );
+}

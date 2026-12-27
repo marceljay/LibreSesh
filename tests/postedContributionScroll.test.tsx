@@ -51,6 +51,7 @@ const tree = (contributions: ContributionDto[], onAdd: SessionDetailProps['onAdd
       slug="testconf"
       rooms={[{ id: 1, name: 'Open Room' } as SessionDetailProps['rooms'][number]]}
       tags={[]}
+      tracks={[]}
       formats={[]}
       people={[]}
       contributions={contributions}

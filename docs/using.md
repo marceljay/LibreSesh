@@ -104,6 +104,12 @@ Organisers can still place sessions against it, and the grid badges those as
 **competing**. Sessions booked before the mark went on stay exactly where they
 are, badged the same way.
 
+## A room's page
+
+On the calendar grid, pressing a room's name opens the room's own page: where
+it is, how many it seats, who may book it, and every session in it, day by
+day. A track's name opens the same kind of page.
+
 ## Who may book a room
 
 Each room has two switches, set by an organiser in Manage Event → Programme:

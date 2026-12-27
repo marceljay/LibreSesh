@@ -48,6 +48,7 @@ const detail = (over: Partial<SessionDetailProps> = {}) =>
         slug="testconf"
         rooms={[{ id: 1, name: 'Open Room' } as SessionDetailProps['rooms'][number]]}
         tags={[]}
+        tracks={[]}
         formats={[]}
         people={[ada]}
         contributions={[]}
@@ -107,5 +108,30 @@ describe('the history line', () => {
     cleanup();
     detail({ layout: 'sheet', isAdmin: true });
     expect(historyLine()).toMatch(/^Created by @ada /);
+  });
+});
+
+describe('the room and the track', () => {
+  const tracks = [{ id: 4, name: 'Build', color: '#BFD7E8' }] as SessionDetailProps['tracks'];
+  const onTrack = { ...session, trackId: 4 };
+
+  it.each(['sheet', 'page'] as const)('is named on the %s, linking to its page', (layout) => {
+    detail({ layout, tracks, session: onTrack });
+    expect(screen.getByRole('link', { name: 'Build' }).getAttribute('href')).toBe(
+      '/e/testconf/t/4',
+    );
+  });
+
+  it.each(['sheet', 'page'] as const)('links the room to its page on the %s', (layout) => {
+    detail({ layout });
+    expect(screen.getByRole('link', { name: 'Open Room' }).getAttribute('href')).toBe(
+      '/e/testconf/r/1',
+    );
+  });
+
+  it('says nothing for a session on no track', () => {
+    detail({ tracks, session: { ...session, trackId: null } });
+    expect(screen.queryByText('Track')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Build' })).toBeNull();
   });
 });
