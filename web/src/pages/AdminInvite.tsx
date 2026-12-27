@@ -197,10 +197,7 @@ export function AdminInvite({ slug, userRoleLabel }: { slug: string; userRoleLab
               </div>
             </div>
 
-            <Field
-              label="Link"
-              hint="Copy this to send the link instead of printing the code."
-            >
+            <Field label="Link" hint="Copy this to send the link instead of printing the code.">
               <ControlShell>
                 <TextInput ref={linkRef} readOnly value={url} className="font-mono text-xs" />
               </ControlShell>
