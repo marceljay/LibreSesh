@@ -271,12 +271,12 @@ function ColumnCard({ column, width }: { column: CalendarColumn; width: number }
               type="button"
               aria-label={`About ${column.name}`}
               aria-expanded={open}
-              className="relative z-10 -m-1 shrink-0 rounded-full p-1 text-stone-600 hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500"
+              className="relative z-10 -m-1 shrink-0 rounded-full p-1 text-stone-900/65 transition-colors hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500"
               // The tap, and only the tap: hover, focus and every way of
               // dismissing this belong to `usePopover`.
               {...getReferenceProps({ onClick: () => setOpen((v) => !v) })}
             >
-              <InfoIcon className="h-3.5 w-3.5" />
+              <InfoIcon className="h-4 w-4" />
             </button>
           )}
         </div>

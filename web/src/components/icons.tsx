@@ -6,7 +6,7 @@
  *  them keeps one optical size and inherits `currentColor`, so a button's hover
  *  and disabled states carry the icon with them.
  *
- *  All are 16×16 with a 1.6 stroke, sized by the caller through `className`
+ *  All are 16×16 with a 1.6 stroke (`InfoIcon` alone is filled), sized by the caller through `className`
  *  (default `h-4 w-4`). They are decorative: the accessible name belongs on the
  *  button, as an `aria-label`.
  */
@@ -154,13 +154,18 @@ export function PitchIcon({ className }: { className?: string }) {
   );
 }
 
-export function InfoIcon({ className }: { className?: string }) {
+/** A solid disc with the "i" cut out of it. The one icon here that is filled:
+ *  as an outline it put a ring, a stem and a dot into 14 pixels, and none of
+ *  the three came out clean. The cut-out is a hole rather than white, so it
+ *  shows whatever is behind it — a room's colour, a form, either theme. */
+export function InfoIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
-    <Icon className={className}>
-      <circle cx="8" cy="8" r="6.25" />
-      <path d="M8 7.25v3.75" />
-      <path d="M8 5.1v.05" />
-    </Icon>
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="currentColor">
+      <path
+        fillRule="evenodd"
+        d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 2.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM8 7a1 1 0 0 1 1 1v3.25a1 1 0 0 1-2 0V8a1 1 0 0 1 1-1Z"
+      />
+    </svg>
   );
 }
 
@@ -207,6 +212,17 @@ export function ChevronUpIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>
       <path d="M3.5 10 8 5.5l4.5 4.5" />
+    </Icon>
+  );
+}
+
+/** A chair from the front: backrest, seat, legs — how many a room seats. */
+export function SeatIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4.75 8.25v-4.5a1.5 1.5 0 0 1 1.5-1.5h3.5a1.5 1.5 0 0 1 1.5 1.5v4.5" />
+      <rect x="2.75" y="8.25" width="10.5" height="3" rx="1" />
+      <path d="M4.5 11.25V14M11.5 11.25V14" />
     </Icon>
   );
 }
