@@ -33,6 +33,7 @@ import type {
 
 import { NameResolver } from './eventIdentity.js';
 import { parseDesign } from './shared/designs.js';
+import { parseSessionColor } from './shared/sessionColor.js';
 import { naddrBySession } from './nostr/badge.js';
 
 export const toEventSummary = (e: EventRow): EventSummary => ({
@@ -57,6 +58,7 @@ export const toEventDto = (e: EventRow): EventDto => ({
   pitchesEnabled: e.pitches_enabled === 1,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
+  sessionColor: parseSessionColor(e.session_color),
   nostrEnabled: e.nostr_enabled === 1,
 });
 
@@ -82,6 +84,7 @@ export const SETTINGS_FIELDS = [
   'pitchesEnabled',
   'design',
   'designOverridable',
+  'sessionColor',
   'archived',
 ] as const;
 
@@ -115,6 +118,7 @@ export const settingsReading = (e: EventRow): Record<SettingsField, AuditValue> 
   pitchesEnabled: e.pitches_enabled === 1,
   design: parseDesign(e.design),
   designOverridable: e.design_overridable === 1,
+  sessionColor: parseSessionColor(e.session_color),
   archived: e.archived === 1,
 });
 

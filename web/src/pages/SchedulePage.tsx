@@ -1219,7 +1219,8 @@ export function SchedulePage() {
           ) : (
             <ListView
               tracks={bundle.tracks}
-              colorBy={axis}
+              formats={bundle.formats}
+              colorSetting={bundle.event.sessionColor}
               rooms={bundle.rooms}
               tags={bundle.tags}
               showOfficialBadge={event.showOfficialBadge}

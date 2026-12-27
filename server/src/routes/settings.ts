@@ -149,7 +149,7 @@ export function settingsRoutes(ctx: Ctx): Router {
                     day_end_min = ?, week_rail_from = ?, viewer_pw_hash = ?, user_pw_hash = ?, admin_pw_hash = ?,
                     archived = ?, user_role_label = ?, audit_keep = ?, default_view = ?,
                     show_official_badge = ?, pitches_enabled = ?, design = ?,
-                    design_overridable = ?
+                    design_overridable = ?, session_color = ?
               WHERE id = ?`,
           )
           .run(
@@ -182,6 +182,7 @@ export function settingsRoutes(ctx: Ctx): Router {
               : body.designOverridable
                 ? 1
                 : 0,
+            body.sessionColor ?? current.session_color,
             current.id,
           );
       })();

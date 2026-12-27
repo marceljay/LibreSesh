@@ -1,6 +1,7 @@
 import { plural } from '../lib/plural';
 import { type ReactNode, useMemo } from 'react';
-import type { BreakDto, RoomDto, SessionDto, TagDto, TrackDto } from '@shared/types';
+import { effectiveSessionColor, type SessionColor } from '@shared/sessionColor';
+import type { BreakDto, FormatDto, RoomDto, SessionDto, TagDto, TrackDto } from '@shared/types';
 import { dayFullLabel, fmtMin, place, speakerLine } from '../lib/format';
 import { nowLineIndex } from '../lib/nowLine';
 import { StarTally } from './StarTally';
@@ -10,9 +11,9 @@ import { TagChip } from './ui';
 export interface ListViewProps {
   rooms: RoomDto[];
   tracks: TrackDto[];
-  /** Whose colour a card's time stands on: the columns the reader last laid
-   *  the grid out by, so a colour means the same thing in both views. */
-  colorBy: 'room' | 'track';
+  formats: FormatDto[];
+  /** Whose colour a card's time stands on: the organiser's setting. */
+  colorSetting: SessionColor;
   tags: TagDto[];
   /** Mark the official programme on the card; see Calendar. */
   showOfficialBadge: boolean;
@@ -43,7 +44,8 @@ export interface ListViewProps {
 export function ListView({
   rooms,
   tracks,
-  colorBy,
+  formats,
+  colorSetting,
   tags,
   showOfficialBadge,
   sessions,
@@ -62,6 +64,11 @@ export function ListView({
 }: ListViewProps) {
   const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
   const trackById = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
+  const formatById = useMemo(() => new Map(formats.map((f) => [f.id, f])), [formats]);
+  const colorBy = effectiveSessionColor(colorSetting, {
+    tracks: tracks.length,
+    formats: formats.length,
+  });
   const tagById = useMemo(() => new Map(tags.map((t) => [t.id, t])), [tags]);
 
   const groups = useMemo(() => {
@@ -171,6 +178,9 @@ export function ListView({
                   const room = roomById.get(session.roomId);
                   const track =
                     session.trackId === null ? undefined : trackById.get(session.trackId);
+                  const format =
+                    session.formatId === null ? undefined : formatById.get(session.formatId);
+                  const colorOf = { room, track, format }[colorBy];
                   // The signal an organiser acts on: more interest than seats.
                   const overCapacity = room?.capacity != null && stars > room.capacity;
                   const clashes = clashingIds.has(session.id);
@@ -203,7 +213,7 @@ export function ListView({
                       <TimeRail
                         start={fmtMin(startMin)}
                         end={fmtMin(endMin)}
-                        color={(colorBy === 'track' ? track : room)?.color}
+                        color={colorOf?.color}
                       />
                       <div className="min-w-0 flex-1 p-3">
                         <div className="flex items-start gap-2">
@@ -211,7 +221,7 @@ export function ListView({
                             <div className="truncate text-sm font-semibold">{session.title}</div>
                             <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
                               {/* The name behind the colour comes first. */}
-                              {colorBy === 'track' && `${track?.name ?? 'No track'} · `}
+                              {colorBy !== 'room' && colorOf && `${colorOf.name} · `}
                               {room?.name ?? '—'}
                               {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
                             </div>

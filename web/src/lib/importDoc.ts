@@ -193,6 +193,7 @@ const SETTINGS_KEYS = [
   'pitchesEnabled',
   'design',
   'designOverridable',
+  'sessionColor',
 ] as const;
 
 /** What a session row says about a part, in either spelling: the authoring

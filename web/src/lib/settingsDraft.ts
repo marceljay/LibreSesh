@@ -1,4 +1,5 @@
 import type { Design } from '@shared/designs';
+import type { SessionColor } from '@shared/sessionColor';
 import type { EventDto, ViewMode } from '@shared/types';
 import { fmtMin } from './format';
 
@@ -17,6 +18,7 @@ export interface SettingsDraft {
   pitchesEnabled: boolean;
   design: Design;
   designOverridable: boolean;
+  sessionColor: SessionColor;
   userRoleLabel: string;
   viewerPassword: string;
   userPassword: string;
@@ -48,6 +50,7 @@ export function settingsChanged(draft: SettingsDraft, event: EventDto): boolean 
     draft.pitchesEnabled !== event.pitchesEnabled ||
     draft.design !== event.design ||
     draft.designOverridable !== event.designOverridable ||
+    draft.sessionColor !== event.sessionColor ||
     draft.userRoleLabel.trim() !== event.userRoleLabel ||
     draft.viewerPassword !== '' ||
     draft.userPassword !== '' ||

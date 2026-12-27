@@ -37,6 +37,7 @@ import { resolveEventPasswords } from './eventPasswords.js';
 import { setPermissions, type PermissionMatrix } from './permissions.js';
 import { isCapability } from './shared/capabilities.js';
 import { parseDesign } from './shared/designs.js';
+import { parseSessionColor } from './shared/sessionColor.js';
 import { assertValidTimes } from './sessionRules.js';
 import { describeRepeat, repeatDays, repeatSchema } from './repeat.js';
 import { slugTaken } from './slugs.js';
@@ -249,6 +250,8 @@ export const eventImportSchema = z
         // design this one lacks still imports, in the standard design.
         design: z.string().max(40).optional(),
         designOverridable: z.boolean().optional(),
+        // Loose for the same reason as `design`.
+        sessionColor: z.string().max(40).optional(),
         // Blank fields are filled in and handed back once, exactly as when an
         // event is created by hand — nobody transcribing a schedule should
         // have to invent three passwords to get it in.
@@ -455,8 +458,8 @@ export function importEvent(
             (slug, name, timezone, start_date, end_date, day_start_min, day_end_min,
              viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, user_role_label,
              default_view, week_rail_from, audit_keep, show_official_badge,
-             pitches_enabled, design, design_overridable, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             pitches_enabled, design, design_overridable, session_color, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           doc.event.slug,
@@ -479,6 +482,7 @@ export function importEvent(
           (doc.event.pitchesEnabled ?? true) ? 1 : 0,
           parseDesign(doc.event.design),
           (doc.event.designOverridable ?? true) ? 1 : 0,
+          parseSessionColor(doc.event.sessionColor),
           now,
         ).lastInsertRowid,
     );

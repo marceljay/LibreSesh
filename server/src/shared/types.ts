@@ -2,6 +2,7 @@
 
 import type { PermissionMatrix } from './capabilities.js';
 import type { Design } from './designs.js';
+import type { SessionColor } from './sessionColor.js';
 
 export type Role = 'viewer' | 'user' | 'speaker' | 'admin';
 export type SessionType = 'official' | 'open';
@@ -153,6 +154,8 @@ export interface EventDto extends EventSummary {
   /** Whether a person may pick another design for themselves, in their own
    *  browser. Off, everyone sees `design`. */
   designOverridable: boolean;
+  /** Where the list view takes the colour of a session's time from. */
+  sessionColor: SessionColor;
   /** The programme is published to Nostr: the forms say so and offer the opt-out. */
   nostrEnabled: boolean;
 }
@@ -518,6 +521,7 @@ export interface EventExport {
     pitchesEnabled?: boolean;
     design?: Design;
     designOverridable?: boolean;
+    sessionColor?: SessionColor;
   };
   /**
    * Who may do what, as the effective matrix — every capability, with the

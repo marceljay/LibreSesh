@@ -112,6 +112,7 @@ erDiagram
     TEXT telegram_template "default '{title}[, by {speakers}]'"
     TEXT design "default 'standard'"
     INTEGER design_overridable "default 1"
+    TEXT session_color "default 'room'"
   }
   identities {
     INTEGER id PK
