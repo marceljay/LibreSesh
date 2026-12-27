@@ -210,11 +210,7 @@ export function ListView({
                           anchor={session.id === firstLiveId}
                         />
                       )}
-                      <TimeRail
-                        start={fmtMin(startMin)}
-                        end={fmtMin(endMin)}
-                        color={colorOf?.color}
-                      />
+                      <TimeRail startMin={startMin} endMin={endMin} color={colorOf?.color} />
                       <div className="min-w-0 flex-1 p-3">
                         <div className="flex items-start gap-2">
                           <div className="min-w-0 flex-1">

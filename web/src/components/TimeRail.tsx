@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 
 import { readableInk } from '@shared/tagColors';
 
+import { fmtMin, slotDuration } from '../lib/format';
 import { isHex } from './ui';
 
 /** The rail's width, shared with rows that carry a time but no colour, so
@@ -9,7 +10,7 @@ import { isHex } from './ui';
 export const TIME_RAIL_W = 'w-16';
 
 /**
- * When a session runs, down the leading edge of its card, on the colour of its
+ * When a session runs and for how long, down the leading edge of its card, on the colour of its
  * room, track or format (the event's **Session colours** setting).
  *
  * The colour is the whole fill, the same in both themes, with whichever of
@@ -19,7 +20,15 @@ export const TIME_RAIL_W = 'w-16';
  * line (`-z-10`) crosses it. The card has to be `relative isolate
  * overflow-hidden` and the rail its first flex child.
  */
-export function TimeRail({ start, end, color }: { start: string; end: string; color?: string }) {
+export function TimeRail({
+  startMin,
+  endMin,
+  color,
+}: {
+  startMin: number;
+  endMin: number;
+  color?: string;
+}) {
   const known = color !== undefined && isHex(color);
   const vars = known
     ? ({ '--rail': color.trim(), '--rail-ink': readableInk(color.trim()) } as CSSProperties)
@@ -37,9 +46,13 @@ export function TimeRail({ start, end, color }: { start: string; end: string; co
           known ? 'bg-(--rail)' : 'bg-stone-200 dark:bg-stone-800'
         }`}
       />
-      <div className="text-sm font-bold leading-5">{start}</div>
+      <div className="text-sm font-bold leading-5">{fmtMin(startMin)}</div>
       <span className="sr-only"> to </span>
-      <div className="text-xs leading-4">{end}</div>
+      <div className="text-xs leading-4">{fmtMin(endMin)}</div>
+      <span className="sr-only">, </span>
+      <div className="mt-1 whitespace-nowrap text-[11px] leading-4 tracking-tight">
+        {slotDuration(endMin - startMin)}
+      </div>
     </div>
   );
 }

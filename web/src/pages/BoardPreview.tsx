@@ -1,5 +1,6 @@
 import { TimeRail } from '../components/TimeRail';
 import { TagChip } from '../components/ui';
+import { minutesOf } from '../lib/format';
 import { ROOM_COLORS } from '@shared/roomColors';
 
 /**
@@ -93,7 +94,11 @@ function Card({ slot }: { slot: Slot }) {
           : 'border-stone-200 dark:border-stone-700'
       } ${slot.live ? 'ring-2 ring-stone-900/10 dark:ring-stone-100/10' : ''}`}
     >
-      <TimeRail start={slot.start} end={slot.end} color={ROOM_COLOR[slot.where]} />
+      <TimeRail
+        startMin={minutesOf(slot.start)}
+        endMin={minutesOf(slot.end)}
+        color={ROOM_COLOR[slot.where]}
+      />
       <div className="min-w-0 flex-1 p-3">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
