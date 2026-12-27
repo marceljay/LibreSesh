@@ -1,13 +1,18 @@
 import { plural } from '../lib/plural';
 import { type ReactNode, useMemo } from 'react';
-import type { BreakDto, RoomDto, SessionDto, TagDto } from '@shared/types';
+import type { BreakDto, RoomDto, SessionDto, TagDto, TrackDto } from '@shared/types';
 import { dayFullLabel, fmtMin, place, speakerLine } from '../lib/format';
 import { nowLineIndex } from '../lib/nowLine';
 import { StarTally } from './StarTally';
+import { TIME_RAIL_W, TimeRail } from './TimeRail';
 import { TagChip } from './ui';
 
 export interface ListViewProps {
   rooms: RoomDto[];
+  tracks: TrackDto[];
+  /** Whose colour a card's time stands on: the columns the reader last laid
+   *  the grid out by, so a colour means the same thing in both views. */
+  colorBy: 'room' | 'track';
   tags: TagDto[];
   /** Mark the official programme on the card; see Calendar. */
   showOfficialBadge: boolean;
@@ -37,6 +42,8 @@ export interface ListViewProps {
 /** Chronological agenda for one day, grouped by start time (SPEC §7.2). */
 export function ListView({
   rooms,
+  tracks,
+  colorBy,
   tags,
   showOfficialBadge,
   sessions,
@@ -54,6 +61,7 @@ export function ListView({
   onGoToDay,
 }: ListViewProps) {
   const roomById = useMemo(() => new Map(rooms.map((r) => [r.id, r])), [rooms]);
+  const trackById = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
   const tagById = useMemo(() => new Map(tags.map((t) => [t.id, t])), [tags]);
 
   const groups = useMemo(() => {
@@ -122,7 +130,7 @@ export function ListView({
     nowLine === null ? items : [...items.slice(0, nowAt), nowLine, ...items.slice(nowAt)];
 
   /** The first row that is a time rather than a break — a day that opens with
-   *  lunch would otherwise never say its name, because breaks carry no time
+   *  lunch would otherwise never say its name, because breaks carry no
    *  heading to hang it on. */
   const firstGroupIndex = rows.findIndex((r) => r.kind !== 'break');
 
@@ -133,29 +141,27 @@ export function ListView({
           row.kind === 'break' ? (
             <div
               key={`break-${row.item.id}`}
-              className="mb-4 rounded-xl border border-dashed border-stone-200 bg-stone-100/70 px-3 py-2 text-xs font-semibold text-stone-500 dark:border-stone-700 dark:bg-stone-800/50 dark:text-stone-400"
+              className="mb-4 flex items-center rounded-xl border border-dashed border-stone-200 bg-stone-100/70 py-2 pe-3 text-xs font-semibold text-stone-500 dark:border-stone-700 dark:bg-stone-800/50 dark:text-stone-400"
             >
-              {row.item.label}
-              <span className="ms-1.5 font-normal">
-                {fmtMin(row.item.startMin)}–{fmtMin(row.item.endMin)}
-              </span>
+              <div className={`${TIME_RAIL_W} shrink-0 text-center tabular-nums`}>
+                <div>{fmtMin(row.item.startMin)}</div>
+                <span className="sr-only"> to </span>
+                <div className="font-normal">{fmtMin(row.item.endMin)}</div>
+              </div>
+              <span className="min-w-0 flex-1 ps-3">{row.item.label}</span>
             </div>
           ) : (
             <div key={row.group.start} className="mb-4">
-              <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
-                {fmtMin(row.group.start)}
-                {/* The day, on the first time of the list rather than in a
-                    heading of its own: this row is already here, so saying it
-                    costs no height. The day picker folds away as soon as you
-                    scroll into the day, and after that nothing else on screen
-                    named the day — a screenshot of a list said nothing either.
-                    The grid says it the same way, beside its first hour. */}
-                {rowIndex === firstGroupIndex && (
-                  <span className="font-normal text-stone-400 dark:text-stone-500">
-                    {dayFullLabel(day)}
-                  </span>
-                )}
-              </div>
+              {/* The day, above the first time of the list. The day picker
+                  folds away as soon as you scroll into the day, and after that
+                  nothing else on screen named the day. The grid says it the
+                  same way, beside its first hour. The times themselves are on
+                  the cards; the gap between groups is what separates them. */}
+              {rowIndex === firstGroupIndex && (
+                <div className="mb-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400">
+                  {dayFullLabel(day)}
+                </div>
+              )}
               <div className="space-y-2">
                 {row.group.items.map(({ session, startMin, endMin }) => {
                   const live = nowMin !== null && nowMin >= startMin && nowMin < endMin;
@@ -163,6 +169,8 @@ export function ListView({
                   const starred = starredIds.has(session.id);
                   const stars = starCounts[session.id] ?? 0;
                   const room = roomById.get(session.roomId);
+                  const track =
+                    session.trackId === null ? undefined : trackById.get(session.trackId);
                   // The signal an organiser acts on: more interest than seats.
                   const overCapacity = room?.capacity != null && stars > room.capacity;
                   const clashes = clashingIds.has(session.id);
@@ -179,11 +187,11 @@ export function ListView({
                           onOpen(session.id);
                         }
                       }}
-                      className={`block w-full cursor-pointer rounded-xl border bg-white dark:bg-stone-900 p-3 text-start shadow-xs hover:shadow-sm ${
+                      className={`relative isolate flex w-full cursor-pointer overflow-hidden rounded-xl border bg-white dark:bg-stone-900 text-start shadow-xs hover:shadow-sm ${
                         session.type === 'open'
                           ? 'border-dashed border-emerald-400 dark:border-emerald-500'
                           : 'border-stone-200 dark:border-stone-700'
-                      } ${live ? 'relative isolate overflow-hidden ring-2 ring-stone-900/10 dark:ring-stone-100/10' : ''}`}
+                      } ${live ? 'ring-2 ring-stone-900/10 dark:ring-stone-100/10' : ''}`}
                     >
                       {live && (
                         <NowLine
@@ -192,67 +200,76 @@ export function ListView({
                           anchor={session.id === firstLiveId}
                         />
                       )}
-                      <div className="flex items-start gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-semibold">{session.title}</div>
-                          <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
-                            {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? '—'}
-                            {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
+                      <TimeRail
+                        start={fmtMin(startMin)}
+                        end={fmtMin(endMin)}
+                        color={(colorBy === 'track' ? track : room)?.color}
+                      />
+                      <div className="min-w-0 flex-1 p-3">
+                        <div className="flex items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-semibold">{session.title}</div>
+                            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+                              {/* The name behind the colour comes first. */}
+                              {colorBy === 'track' && `${track?.name ?? 'No track'} · `}
+                              {room?.name ?? '—'}
+                              {session.speakers.length > 0 && ` · ${speakerLine(session.speakers)}`}
+                            </div>
                           </div>
-                        </div>
-                        {live && (
-                          <span className="shrink-0 rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-bold text-stone-900">
-                            now
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {session.tagIds.map((id) => {
-                          const tag = tagById.get(id);
-                          if (!tag) return null;
-                          return (
-                            <TagChip key={id} color={tag.color}>
-                              {tag.name}
-                            </TagChip>
-                          );
-                        })}
-                        {session.draft && (
-                          <span
-                            title="Off the schedule: only the organisers and the people behind it can see it"
-                            className="rounded-full border border-dashed border-stone-400 dark:border-stone-500 px-2 py-0.5 text-xs font-medium text-stone-600 dark:text-stone-300"
-                          >
-                            draft
-                          </span>
-                        )}
-                        {/* See Calendar: the programme is what gets marked, and
-                        only when the organiser asks for it. */}
-                        {showOfficialBadge && session.type === 'official' && (
-                          <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-medium text-stone-600 dark:text-stone-300">
-                            Official
-                          </span>
-                        )}
-                        {clashes && (
-                          <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-                            clashes
-                          </span>
-                        )}
-                        {/* The card's one star, in the corner furthest from the
-                        title. It was a toggle up beside the title and a count
-                        down here, two stars saying two halves of one fact. */}
-                        <span className="ms-auto flex items-center gap-2 text-xs">
-                          {count > 0 && (
-                            <span className="text-stone-400 dark:text-stone-500">
-                              {plural(count, { one: 'contribution', other: 'contributions' })}
+                          {live && (
+                            <span className="shrink-0 rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-bold text-stone-900">
+                              now
                             </span>
                           )}
-                          <StarTally
-                            starred={starred}
-                            count={stars}
-                            overCapacity={overCapacity}
-                            sessionTitle={session.title}
-                            onToggle={onToggleStar ? () => onToggleStar(session) : undefined}
-                          />
-                        </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {session.tagIds.map((id) => {
+                            const tag = tagById.get(id);
+                            if (!tag) return null;
+                            return (
+                              <TagChip key={id} color={tag.color}>
+                                {tag.name}
+                              </TagChip>
+                            );
+                          })}
+                          {session.draft && (
+                            <span
+                              title="Off the schedule: only the organisers and the people behind it can see it"
+                              className="rounded-full border border-dashed border-stone-400 dark:border-stone-500 px-2 py-0.5 text-xs font-medium text-stone-600 dark:text-stone-300"
+                            >
+                              draft
+                            </span>
+                          )}
+                          {/* See Calendar: the programme is what gets marked, and
+                        only when the organiser asks for it. */}
+                          {showOfficialBadge && session.type === 'official' && (
+                            <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-xs font-medium text-stone-600 dark:text-stone-300">
+                              Official
+                            </span>
+                          )}
+                          {clashes && (
+                            <span className="rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                              clashes
+                            </span>
+                          )}
+                          {/* The card's one star, in the corner furthest from the
+                        title. It was a toggle up beside the title and a count
+                        down here, two stars saying two halves of one fact. */}
+                          <span className="ms-auto flex items-center gap-2 text-xs">
+                            {count > 0 && (
+                              <span className="text-stone-400 dark:text-stone-500">
+                                {plural(count, { one: 'contribution', other: 'contributions' })}
+                              </span>
+                            )}
+                            <StarTally
+                              starred={starred}
+                              count={stars}
+                              overCapacity={overCapacity}
+                              sessionTitle={session.title}
+                              onToggle={onToggleStar ? () => onToggleStar(session) : undefined}
+                            />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   );
