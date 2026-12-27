@@ -1124,6 +1124,7 @@ export function SchedulePage() {
               slug={slug}
               rooms={bundle.rooms}
               tags={bundle.tags}
+              tracks={bundle.tracks}
               formats={bundle.formats}
               people={bundle.people}
               contributions={data.contributions[selected.id]}
@@ -1308,6 +1309,7 @@ export function SchedulePage() {
           slug={slug}
           rooms={bundle.rooms}
           tags={bundle.tags}
+          tracks={bundle.tracks}
           formats={bundle.formats}
           people={bundle.people}
           contributions={data.contributions[selected.id]}
