@@ -44,7 +44,7 @@ export function DraftsModal({
       onClose={onClose}
     >
       {drafts.length === 0 ? (
-        <p className="text-xs text-stone-500 dark:text-stone-400">No drafts left.</p>
+        <p className="text-xs text-muted-foreground">No drafts left.</p>
       ) : (
         <ul className="-mx-2 space-y-0.5">
           {drafts.map((s) => {
@@ -57,7 +57,7 @@ export function DraftsModal({
                   className="flex w-full flex-col items-start gap-0.5 rounded-lg px-2 py-2 text-start hover:bg-stone-100 dark:hover:bg-stone-800"
                 >
                   <span className="text-sm font-semibold">{s.title}</span>
-                  <span className="text-xs text-stone-500 dark:text-stone-400">
+                  <span className="text-xs text-muted-foreground">
                     {dayFullLabel(at.date)} · {fmtMin(at.startMin)}–{fmtMin(at.endMin)} ·{' '}
                     {roomName.get(s.roomId) ?? '—'}
                     {` · by @${s.createdByName}`}

@@ -182,7 +182,7 @@ export function SearchPage() {
         </h1>
 
         {!asked ? (
-          <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mt-2 text-xs text-muted-foreground">
             Type above to search every session in this event by title, speaker or description — or
             use Filter to see every session on a tag, a room or your agenda, across all days.
           </p>
@@ -198,7 +198,7 @@ export function SearchPage() {
               const label = dayLabel(date, today);
               return (
                 <section key={date}>
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {label.top} {label.sub}
                     <span className="ms-1.5 font-normal normal-case tracking-normal">
                       · {plural(sessions.length, noun)}

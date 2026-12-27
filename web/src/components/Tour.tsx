@@ -257,7 +257,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
           onClick={finish}
           aria-label="Close tour"
           title="Close tour"
-          className="absolute end-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-stone-500 dark:text-stone-400 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+          className="absolute end-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-200"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -268,7 +268,7 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
           {step.body}
         </p>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-stone-400 dark:text-stone-500">
+          <span className="text-xs text-muted-foreground">
             Step {index + 1} of {resolved.length}
           </span>
           <div className="flex items-center gap-2">

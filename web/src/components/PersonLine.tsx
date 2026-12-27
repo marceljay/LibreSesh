@@ -31,7 +31,7 @@ export function PersonStatusBadge({
       {status.kind === 'unclaimed' && (
         <span
           title="Nobody holds this profile. An organiser added the name, or a session credited it, and that person has not entered under it yet."
-          className="rounded-full border border-dashed border-stone-300 px-2 py-0.5 text-xs text-stone-500 dark:border-stone-600 dark:text-stone-400"
+          className="rounded-full border border-dashed border-stone-300 px-2 py-0.5 text-xs text-muted-foreground dark:border-stone-600"
         >
           unclaimed
         </span>
@@ -94,14 +94,14 @@ export function PersonLine({
 
       <span
         title={person.username === null ? 'Nobody holds this profile yet' : 'Their username here'}
-        className="w-24 shrink-0 truncate text-xs text-stone-500 dark:text-stone-400"
+        className="w-24 shrink-0 truncate text-xs text-muted-foreground"
       >
         {person.username === null ? '—' : `@${person.username}`}
       </span>
 
       <span
         title="Identity holding this profile — the same at every event on this instance"
-        className="hidden w-24 shrink-0 font-mono text-xs text-stone-400 sm:block dark:text-stone-500"
+        className="hidden w-24 shrink-0 font-mono text-xs text-muted-foreground sm:block"
       >
         {person.holderUid == null ? '—' : uid(person.holderUid)}
       </span>
@@ -110,13 +110,13 @@ export function PersonLine({
         <PersonStatusBadge person={person} userLabel={userLabel} />
       </span>
 
-      <span className="hidden w-20 shrink-0 text-xs tabular-nums text-stone-500 sm:block dark:text-stone-400">
+      <span className="hidden w-20 shrink-0 text-xs tabular-nums text-muted-foreground sm:block">
         {sessions === 0 ? '—' : plural(sessions, { one: 'session', other: 'sessions' })}
       </span>
 
       <span
         title={person.lastSeenAt == null ? undefined : new Date(person.lastSeenAt).toLocaleString()}
-        className="hidden w-24 shrink-0 text-xs text-stone-400 sm:block dark:text-stone-500"
+        className="hidden w-24 shrink-0 text-xs text-muted-foreground sm:block"
       >
         {person.lastSeenAt == null ? '—' : `seen ${relativeTime(person.lastSeenAt)}`}
       </span>

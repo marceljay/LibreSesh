@@ -166,7 +166,7 @@ export function TrackPage() {
               const label = dayLabel(date, today);
               return (
                 <section key={date}>
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {label.top} {label.sub}
                     <span className="ms-1.5 font-normal normal-case tracking-normal">
                       · {plural(sessions.length, SESSIONS)}

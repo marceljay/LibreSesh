@@ -494,12 +494,12 @@ export function AdminTelegram({
                 other setting here can be checked by looking; this one used to
                 need a save, a wait, and then a group of strangers. */}
               <div className="rounded-lg bg-stone-100 px-3 py-2 dark:bg-stone-800">
-                <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                   {usingRealData ? 'This event’s next session' : 'A stand-in session'}
                 </p>
                 <p className="text-sm leading-relaxed text-stone-800 dark:text-stone-100">
                   {templateProblem ? (
-                    <span className="text-stone-500 dark:text-stone-400">—</span>
+                    <span className="text-muted-foreground">—</span>
                   ) : (
                     <Line row={row} template={template} />
                   )}
@@ -507,7 +507,7 @@ export function AdminTelegram({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-stone-500 dark:text-stone-400">Start from:</span>
+                <span className="text-xs text-muted-foreground">Start from:</span>
                 {PRESETS.map((preset) => (
                   <button
                     key={preset.label}

@@ -207,7 +207,7 @@ const FOR_ORGANISERS: Feature[] = [
 function FeatureGroup({ heading, features }: { heading: string; features: Feature[] }) {
   return (
     <div className="flex flex-col gap-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         {heading}
       </h3>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -323,7 +323,7 @@ export function LandingPage() {
           {/* Most people who load this page were handed a link to one event and
               nothing else. Tell them they are already done rather than making
               them hunt for their event in a list they have no business in. */}
-          <p className="max-w-[46ch] text-sm leading-6 text-stone-500 dark:text-stone-400">
+          <p className="max-w-[46ch] text-sm leading-6 text-muted-foreground">
             Holding a link to an event? Open it — that link is the whole way in. You will be asked
             for the event&rsquo;s password once, and nothing else.
           </p>
@@ -374,7 +374,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-muted-foreground dark:border-stone-700">
         <span>Two links, two roles: viewers read the board, attendees add sessions.</span>
         {/* The licence and the source, together, at the bottom — where a
             project's provenance is looked for. The mark rather than the word

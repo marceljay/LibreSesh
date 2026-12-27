@@ -112,11 +112,9 @@ export function LinkSessionsModal({
         </>
       }
     >
-      {candidates === null && (
-        <p className="text-sm text-stone-500 dark:text-stone-400">Finding matches…</p>
-      )}
+      {candidates === null && <p className="text-sm text-muted-foreground">Finding matches…</p>}
       {candidates !== null && candidates.length === 0 && (
-        <p className="text-sm text-stone-500 dark:text-stone-400">
+        <p className="text-sm text-muted-foreground">
           No other session of yours shares this title yet. Place another under the same name and it
           will show up here.
         </p>

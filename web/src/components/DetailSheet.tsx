@@ -50,7 +50,7 @@ export interface DetailSheetProps {
 /** Both header controls share one 36px square target — big enough to hit on a
  *  touch screen, and equal so the pair reads as a pair. */
 const headerButtonClass =
-  'grid h-9 w-9 place-items-center rounded-full text-stone-400 dark:text-stone-500 ' +
+  'grid h-9 w-9 place-items-center rounded-full text-muted-foreground ' +
   'hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-800 dark:hover:text-stone-300';
 
 /** Bottom sheet on mobile, side panel from `sm` up (SPEC §7.4). The panel is

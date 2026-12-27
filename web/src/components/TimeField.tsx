@@ -221,7 +221,7 @@ export function TimeField({
             // `-my-0.5`: the 28px button is taller than the 24px line the shell
             // is built around, and without the negative margin it stretches
             // this field to 42px beside 38px neighbours in the same row.
-            className="-my-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md text-stone-500 outline-hidden hover:bg-stone-200 hover:text-stone-700 focus-visible:ring-2 focus-visible:ring-stone-500 disabled:opacity-50 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200 dark:focus-visible:ring-stone-400"
+            className="-my-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted-foreground outline-hidden hover:bg-stone-200 hover:text-stone-700 focus-visible:ring-2 focus-visible:ring-stone-500 disabled:opacity-50 dark:hover:bg-stone-800 dark:hover:text-stone-200 dark:focus-visible:ring-stone-400"
           >
             <ChevronDown className="h-4 w-4" />
           </BaseSelect.Trigger>

@@ -181,7 +181,7 @@ export function FeaturesPage() {
         ))}
       </div>
 
-      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-stone-500 dark:border-stone-700 dark:text-stone-400">
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-stone-200 pt-5 text-xs text-muted-foreground dark:border-stone-700">
         <Link to="/" className={`${linkClass} font-medium no-underline hover:underline`}>
           &larr; Back to the start page
         </Link>

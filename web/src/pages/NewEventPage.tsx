@@ -117,7 +117,7 @@ export function NewEventPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-10">
         <h1 className="mb-1 text-lg font-semibold tracking-tight">Event created</h1>
-        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mb-5 text-sm text-muted-foreground">
           You are its admin already. These passwords were generated for the roles you left blank —{' '}
           <strong>write them down now</strong>. They are stored hashed, so this screen is the only
           place they can be read.
@@ -147,14 +147,14 @@ export function NewEventPage() {
       <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Create an event</h1>
       {invite.state === 'none' ? (
-        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mb-5 text-sm text-muted-foreground">
           Two different kinds of password are involved. The <strong>instance password</strong>{' '}
           belongs to this server and lets you create an event at all. The three{' '}
           <strong>event passwords</strong> are the ones you hand out afterwards, and they decide
           what each person can do inside your event.
         </p>
       ) : (
-        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mb-5 text-sm text-muted-foreground">
           The three <strong>event passwords</strong> below are the ones you hand out afterwards, and
           they decide what each person can do inside your event.
         </p>
@@ -245,10 +245,10 @@ export function NewEventPage() {
             </ControlShell>
           </Field>
 
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Event passwords
           </p>
-          <p className="-mt-2 text-xs text-stone-500 dark:text-stone-400">
+          <p className="-mt-2 text-xs text-muted-foreground">
             One password per role: whoever types it gets that role. {BLANK_GENERATES} All three must
             differ — they are what tell the roles apart.
           </p>
@@ -273,7 +273,7 @@ export function NewEventPage() {
             </ControlShell>
             <PasswordNote password={adminPassword} name={name} slug={slug} />
           </Field>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-muted-foreground">
             There is a fourth role, <strong>Speaker</strong>, and it has no password here. An admin
             invites each speaker personally from their profile in the event, with a four-word code
             or the link or QR code that carries it.
@@ -290,7 +290,7 @@ export function NewEventPage() {
         </PrimaryButton>
       </div>
 
-      <p className="mt-4 text-xs text-stone-500 dark:text-stone-400">
+      <p className="mt-4 text-xs text-muted-foreground">
         Already have the programme written down?{' '}
         <Link to="/import" className="underline">
           Import a schedule
@@ -298,7 +298,7 @@ export function NewEventPage() {
         instead — it builds the rooms, tracks and sessions in one go.
       </p>
       {invite.state === 'none' && (
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-muted-foreground">
           Hosting this instance and want someone else to create an event?{' '}
           <Link to="/host" className="underline">
             Send them an invite link

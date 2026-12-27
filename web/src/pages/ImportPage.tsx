@@ -211,7 +211,7 @@ export function ImportPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-10">
         <h1 className="mb-1 text-lg font-semibold tracking-tight">Schedule imported</h1>
-        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mb-5 text-sm text-muted-foreground">
           You are its admin already. These passwords were generated for the roles the document left
           blank — <strong>write them down now</strong>. They are stored hashed, so this screen is
           the only place they can be read.
@@ -240,7 +240,7 @@ export function ImportPage() {
     <div className="mx-auto max-w-2xl px-4 py-10">
       <BackLink to="/events">Back to all events</BackLink>
       <h1 className="mb-1 mt-3 text-lg font-semibold tracking-tight">Import a schedule</h1>
-      <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+      <p className="mb-5 text-sm text-muted-foreground">
         Builds a whole event — rooms, tracks, breaks and a full grid of sessions — from one JSON
         document. The document is written the way a schedule is <em>printed</em>: room names and
         wall-clock times, no ids. An export from another event's Manage Event → Backup works here
@@ -275,7 +275,7 @@ export function ImportPage() {
             </span>
             <span className="flex items-center gap-3">
               {fileName && (
-                <span className="text-xs text-stone-500 dark:text-stone-400">
+                <span className="text-xs text-muted-foreground">
                   {fileName} · {asKb(bytes)}
                 </span>
               )}
@@ -444,14 +444,14 @@ export function ImportPage() {
             {busy === 'import' ? 'Importing…' : 'Import'}
           </PrimaryButton>
           {!rehearsal && parsed.ok && !oversize && (
-            <span className="text-xs text-stone-500 dark:text-stone-400">
+            <span className="text-xs text-muted-foreground">
               Check it first — nothing is written until then.
             </span>
           )}
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-stone-500 dark:text-stone-400">
+      <p className="mt-4 text-xs text-muted-foreground">
         Rather create an empty event and fill it in by hand?{' '}
         <Link to="/new" className={`${linkClass} underline`}>
           Create an event
@@ -480,7 +480,7 @@ function Summary({ summary, overrides }: { summary: DocSummary; overrides: DocOv
     ...(summary.speakers > 0 ? [plural(summary.speakers, NOUNS.speakers)] : []),
   ];
   return (
-    <div className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+    <div className="mt-2 text-xs text-muted-foreground">
       <span className="font-medium text-stone-700 dark:text-stone-200">{name ?? 'Untitled'}</span>
       {address && <span className="font-mono"> /e/{address}</span>}
       {start && end && (
@@ -575,7 +575,7 @@ function Rehearsal({
       <dl className={`mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6 ${stale ? 'opacity-50' : ''}`}>
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-[0.65rem] uppercase tracking-wide text-stone-400 dark:text-stone-500">
+            <dt className="text-[0.65rem] uppercase tracking-wide text-muted-foreground">
               {label}
             </dt>
             <dd className="text-sm font-semibold tabular-nums">{value}</dd>

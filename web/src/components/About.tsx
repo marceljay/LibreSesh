@@ -64,14 +64,14 @@ export function AboutModal({ demoEvent, onClose }: { demoEvent: boolean; onClose
         {/* `select-all`: the first thing anyone is asked for when they report
             something is which build they were on. */}
         <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-xs">
-          <dt className="text-stone-500 dark:text-stone-400">Version</dt>
+          <dt className="text-muted-foreground">Version</dt>
           <dd className="select-all font-mono">{tag}</dd>
-          <dt className="text-stone-500 dark:text-stone-400">Commit</dt>
+          <dt className="text-muted-foreground">Commit</dt>
           <dd className="select-all font-mono">{commit}</dd>
-          <dt className="text-stone-500 dark:text-stone-400">Built</dt>
+          <dt className="text-muted-foreground">Built</dt>
           <dd className="select-all font-mono">{built}</dd>
         </dl>
-        <p className="text-xs text-stone-500 dark:text-stone-400">
+        <p className="text-xs text-muted-foreground">
           MIT licensed ·{' '}
           {/* `noreferrer` with `noopener`: a link out of a schedule should not
               hand the destination the address of the event it came from. */}

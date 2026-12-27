@@ -72,7 +72,7 @@ export function CalendarExportModal({
       <div className="space-y-4 text-sm">
         <div ref={downloadRef}>
           <p className="font-medium text-stone-800 dark:text-stone-200">Download</p>
-          <p className="mb-2 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mb-2 text-xs text-muted-foreground">
             A one-off snapshot you can import into any calendar app.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -92,7 +92,7 @@ export function CalendarExportModal({
                 My agenda ({starredCount})
               </a>
             ) : (
-              <span className="rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-stone-400 dark:text-stone-500">
+              <span className="rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 px-3 py-2 text-xs font-semibold text-muted-foreground">
                 My agenda — star some sessions first
               </span>
             )}
@@ -101,7 +101,7 @@ export function CalendarExportModal({
 
         <div ref={subscribeRef} className="border-t border-stone-200 dark:border-stone-700 pt-4">
           <p className="font-medium text-stone-800 dark:text-stone-200">Subscribe</p>
-          <p className="mb-2 text-xs text-stone-500 dark:text-stone-400">
+          <p className="mb-2 text-xs text-muted-foreground">
             A live link your calendar app refreshes on its own. It is personal to you — anyone who
             has it can read the schedule.
           </p>

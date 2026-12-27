@@ -60,14 +60,14 @@ export function AdminTrash({ slug, data }: { slug: string; data: EventData }) {
         description="Deleted sessions and contributions. Restoring puts them back for everyone."
       >
         {trash === null ? (
-          <p className="text-sm text-stone-400 dark:text-stone-500">Loading…</p>
+          <p className="text-sm text-muted-foreground">Loading…</p>
         ) : trashEmpty ? (
-          <p className="text-sm text-stone-400 dark:text-stone-500">Nothing has been deleted.</p>
+          <p className="text-sm text-muted-foreground">Nothing has been deleted.</p>
         ) : (
           <div className="space-y-4">
             {trash.sessions.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Sessions
                 </h3>
                 <ul className="space-y-2">
@@ -77,7 +77,7 @@ export function AdminTrash({ slug, data }: { slug: string; data: EventData }) {
                       className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2"
                     >
                       <span className="min-w-32 flex-1 text-sm font-medium">{s.title}</span>
-                      <span className="text-xs text-stone-400 dark:text-stone-500">
+                      <span className="text-xs text-muted-foreground">
                         deleted {relativeTime(s.deletedAt)} · {s.deletedByName}
                       </span>
                       <SecondaryButton className="py-1" onClick={() => void restoreSession(s.id)}>
@@ -90,7 +90,7 @@ export function AdminTrash({ slug, data }: { slug: string; data: EventData }) {
             )}
             {trash.contributions.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Contributions
                 </h3>
                 <ul className="space-y-2">
@@ -100,10 +100,10 @@ export function AdminTrash({ slug, data }: { slug: string; data: EventData }) {
                       className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 dark:bg-stone-800 px-3 py-2"
                     >
                       <span className="min-w-32 flex-1 truncate text-sm">
-                        <span className="text-stone-400 dark:text-stone-500">{c.kind}: </span>
+                        <span className="text-muted-foreground">{c.kind}: </span>
                         {c.body}
                       </span>
-                      <span className="text-xs text-stone-400 dark:text-stone-500">
+                      <span className="text-xs text-muted-foreground">
                         deleted {relativeTime(c.deletedAt)} · {c.createdByName}
                       </span>
                       <SecondaryButton

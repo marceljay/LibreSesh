@@ -154,7 +154,7 @@ export function AdminBackup({ slug, eventName }: { slug: string; eventName: stri
                   <span className="block font-semibold text-stone-700 dark:text-stone-200">
                     {label}
                   </span>
-                  <span className="block text-stone-500 dark:text-stone-400">
+                  <span className="block text-muted-foreground">
                     {disabled ? NEEDS_HINT[id] : hint}
                   </span>
                 </span>
@@ -169,7 +169,7 @@ export function AdminBackup({ slug, eventName }: { slug: string; eventName: stri
         >
           Download {eventName} as JSON
         </a>
-        <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-3 text-xs text-muted-foreground">
           Deleted sessions and contributions are left out — they are still in Trash until you empty
           it. The file can be imported back as a new event from{' '}
           <Link to="/import" className={`${linkClass} underline`}>
@@ -178,7 +178,7 @@ export function AdminBackup({ slug, eventName }: { slug: string; eventName: stri
           : the settings, permissions and programme come across; people, pitches and contributions
           do not.
         </p>
-        <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-xs text-muted-foreground">
           <strong className="font-semibold text-stone-600 dark:text-stone-300">
             To run this event again
           </strong>
@@ -247,7 +247,7 @@ export function AdminBackup({ slug, eventName }: { slug: string; eventName: stri
           </div>
         </FormStack>
 
-        <p className="mt-4 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
           Lose the passphrase and the file is gone — there is no recovery, by design. To open one,
           run{' '}
           <code className="rounded-sm bg-stone-100 px-1 dark:bg-stone-800">

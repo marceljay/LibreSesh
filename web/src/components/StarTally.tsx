@@ -49,7 +49,7 @@ export function StarTally({
     ? 'text-amber-500 dark:text-amber-400'
     : overCapacity
       ? 'font-medium text-amber-700 dark:text-amber-400'
-      : 'text-stone-400 dark:text-stone-500';
+      : 'text-muted-foreground';
 
   if (onToggle === undefined) {
     return (

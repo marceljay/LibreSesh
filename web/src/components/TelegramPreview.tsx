@@ -191,7 +191,7 @@ export function sampleRow(
 function Bubble({ when, children }: { when: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">
+      <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {when}
       </p>
       <div className="max-w-md rounded-2xl rounded-bl-sm bg-stone-100 px-3.5 py-2.5 text-sm leading-relaxed text-stone-800 dark:bg-stone-800 dark:text-stone-100">
@@ -271,7 +271,7 @@ export function TelegramPreview({
         {sends.digest && (
           <Bubble when={`Each morning at ${digest}`}>
             <p className="font-semibold">📋 {slot.dayLabel}</p>
-            <p className="mt-1 text-[11px] italic text-stone-500 dark:text-stone-400">
+            <p className="mt-1 text-[11px] italic text-muted-foreground">
               Always one line a session, whatever your line says.
             </p>
             <div className="mt-2 space-y-0.5 font-mono text-xs">
@@ -326,7 +326,7 @@ export function TelegramPreview({
         )}
 
         {upNext && (
-          <p className="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Everything starting at the same time goes out in one message, however many rooms that is
             — so a busy slot is one notification, not five.
           </p>
