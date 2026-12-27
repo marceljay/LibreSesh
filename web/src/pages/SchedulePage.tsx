@@ -1106,8 +1106,9 @@ export function SchedulePage() {
       {fullPage && selected ? (
         /* The scroller is the full width and the column is inside it: with the
            width on <main> itself the scrollbar sat at the column's edge, in
-           the middle of a wide window. */
-        <main className="flex-1 overflow-y-auto">
+           the middle of a wide window. `relative` for the reason given on the
+           other <main>, below. */
+        <main className="relative flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">
             {/* The way back, and nothing beside it. The + Session control rode
               along here for a while; this page is for reading one session,
@@ -1154,7 +1155,11 @@ export function SchedulePage() {
       ) : (
         <main
           ref={mainRef}
-          className="mx-auto flex w-full min-h-0 max-w-6xl flex-1 flex-col overflow-y-auto px-0 sm:px-4"
+          // `relative` so that anything absolutely positioned in here, which
+          // includes every `sr-only` label, is contained by this scroller.
+          // Without it such an element is laid out against the document and
+          // stretches it, and the page scrolls on past the end of the day.
+          className="relative mx-auto flex w-full min-h-0 max-w-6xl flex-1 flex-col overflow-y-auto px-0 sm:px-4"
         >
           {showClashBanner && (
             <div className="mx-4 mt-2 shrink-0 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-100 dark:bg-amber-950/60 p-3 text-amber-900 dark:text-amber-200 sm:mx-0">
