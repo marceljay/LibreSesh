@@ -216,6 +216,17 @@ export function ChevronUpIcon({ className }: { className?: string }) {
   );
 }
 
+/** A chair from the front: backrest, seat, legs — how many a room seats. */
+export function SeatIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4.75 8.25v-4.5a1.5 1.5 0 0 1 1.5-1.5h3.5a1.5 1.5 0 0 1 1.5 1.5v4.5" />
+      <rect x="2.75" y="8.25" width="10.5" height="3" rx="1" />
+      <path d="M4.5 11.25V14M11.5 11.25V14" />
+    </Icon>
+  );
+}
+
 /** A month block — the day picker this button puts away and brings back. */
 export function CalendarIcon({ className }: { className?: string }) {
   return (
