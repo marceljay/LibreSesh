@@ -1,0 +1,88 @@
+# What has to hold before a pull request is merged. The unit suite has no
+# layout, so the browser job is the only one that can see a page that scrolls
+# too far or a control that is off the screen.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request makes the older run pointless. Runs on dev
+# and main are left to finish, so every merge has a result.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+# Actions are pinned by commit: a tag can be moved to different code.
+# `npm ci` keeps the repository's ignore-scripts=true. better-sqlite3 ships
+# its Linux binary in the package, so nothing here needs an install script.
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    name: Tests (${{ matrix.shard }}/2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.shard }}/2
+
+  browser:
+    name: Build and browser pass
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The runner image has Chrome installed. TMPDIR is where the script
+      # leaves its screenshots.
+      - name: Browser pass
+        run: |
+          mkdir -p "$TMPDIR"
+          npm run browser-pass
+        env:
+          CHROMIUM: /usr/bin/google-chrome
+          TMPDIR: ${{ runner.temp }}/browser-pass
+      - name: Keep the screenshots of a failed pass
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-pass-screenshots
+          path: ${{ runner.temp }}/browser-pass/**/shots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
