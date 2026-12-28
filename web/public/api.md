@@ -369,6 +369,7 @@ resolving, so a client written against the old name keeps working. Read
 | `POST /api/events/import` | Build a whole event from one document. `X-Instance-Key` or `X-Event-Invite`, `?dryRun=1` first |
 | `GET /api/demo-events` | Every generated demo event and the settings it was built with. `X-Instance-Key` |
 | `POST /api/demo-events` | Generate a demo event from `name`, `slug` and `settings`; `replace: true` wipes and rebuilds one, and is refused for any event that is not a generated demo. `X-Instance-Key` |
+| `PATCH /api/demo-events/:slug` | Archive a generated demo with `{"archived": true}`, or bring it back with `false`. `X-Instance-Key` |
 | `POST /api/event-invites` | Mint a single-use invite that creates one event. `X-Instance-Key` |
 | `GET /api/event-invites` | Every invite and whether it is open, used, revoked or expired. `X-Instance-Key` |
 | `DELETE /api/event-invites/:id` | Withdraw an unused invite. `X-Instance-Key` |

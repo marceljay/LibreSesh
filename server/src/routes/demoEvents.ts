@@ -6,12 +6,13 @@ import type { EventRow } from '../db.js';
 import { conflict, notFound } from '../errors.js';
 import { resolveEventPasswords } from '../eventPasswords.js';
 import { isAnonymous } from '../identity.js';
+import { toEventDto } from '../mappers.js';
 import { clearEventLimits, limit } from '../ratelimit.js';
 import { seedDemoEvent } from '../seed.js';
 import { DEFAULT_DEMO_SETTINGS, type DemoSettings } from '../shared/demoSettings.js';
 import type { DemoEventCreated, DemoEventDto } from '../shared/types.js';
 import { slugTaken } from '../slugs.js';
-import { demoEventSchema, demoSettingsSchema, parse } from '../validation.js';
+import { demoArchiveSchema, demoEventSchema, demoSettingsSchema, parse } from '../validation.js';
 
 /** Stored settings, or the defaults where a later version cannot read them. */
 function readDemoSettings(raw: string | null): DemoSettings {
@@ -104,6 +105,42 @@ export function demoEventRoutes(ctx: Ctx): Router {
     };
     res.status(201).json(dto);
   });
+
+  /**
+   * Archive a demo or bring it back, without having to enter it as organiser.
+   *
+   * The same switch as in the event's own Settings, and only for generated
+   * demos: a real event is its organisers' to close.
+   */
+  router.patch(
+    '/demo-events/:slug',
+    requireInstanceKey(ctx),
+    limit(ctx.limiter, 'write'),
+    (req, res) => {
+      const { archived } = parse(demoArchiveSchema, req.body);
+      const event = bySlug(String(req.params.slug));
+      if (!event) throw notFound('No such demo event');
+      if (event.demo_settings === null) {
+        throw conflict('That event is not a demo', 'not_a_demo');
+      }
+      if ((event.archived === 1) !== archived) {
+        ctx.db.transaction(() => {
+          ctx.db
+            .prepare('UPDATE events SET archived = ? WHERE id = ?')
+            .run(archived ? 1 : 0, event.id);
+          audit(ctx.db, {
+            identityId: isAnonymous(req.identity) ? null : req.identity.id,
+            eventId: event.id,
+            action: archived ? 'archive' : 'unarchive',
+            entity: 'event',
+            entityId: event.id,
+          });
+        })();
+        ctx.broker.publish(event.slug, 'event.updated', toEventDto(bySlug(event.slug) as EventRow));
+      }
+      res.json(toDto(bySlug(event.slug) as EventRow));
+    },
+  );
 
   return router;
 }

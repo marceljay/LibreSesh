@@ -174,6 +174,8 @@ export const demoEventSchema = z.object({
   replace: z.boolean().optional(),
 });
 
+export const demoArchiveSchema = z.object({ archived: z.boolean() });
+
 /** A host minting an event invite (D9). Everything is optional. */
 export const createEventInviteSchema = z.object({
   // The host's own label for who the link is for; never shown to its holder.

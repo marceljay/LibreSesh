@@ -155,6 +155,56 @@ describe('the demo routes', () => {
     expect(count(h.db, 'SELECT COUNT(*) AS n FROM rooms')).toBe(2);
   });
 
+  it('archive a demo and bring it back, but never a real event', async () => {
+    h = makeHarness();
+    seedEvent(h.db, { slug: 'realconf' });
+    seedDemoEvent(h.db, { slug: 'spring' });
+    const patch = (slug: string, archived: boolean, key = KEY) =>
+      agentFor(h).patch(`/api/demo-events/${slug}`).set(key).send({ archived });
+    const archivedOf = (slug: string) =>
+      count(h.db, 'SELECT archived AS n FROM events WHERE slug = ?', slug);
+
+    expect((await patch('spring', true, { 'X-Instance-Key': 'wrong' })).status).toBe(403);
+    expect((await patch('realconf', true)).body.error.code).toBe('not_a_demo');
+    expect((await patch('nowhere', true)).status).toBe(404);
+    expect([archivedOf('spring'), archivedOf('realconf')]).toEqual([0, 0]);
+
+    expect((await patch('spring', true)).body.archived).toBe(true);
+    expect((await patch('spring', true)).status).toBe(200);
+    expect(archivedOf('spring')).toBe(1);
+    expect((await patch('spring', false)).body.archived).toBe(false);
+    expect(archivedOf('spring')).toBe(0);
+    // The repeat changed nothing, so it left no line in the log.
+    expect(
+      h.db.prepare(`SELECT action FROM audit WHERE action LIKE '%archive' ORDER BY id`).all(),
+    ).toEqual([{ action: 'archive' }, { action: 'unarchive' }]);
+  });
+
+  it('sign people out of the rebuilt demo and of nothing else', async () => {
+    h = makeHarness({ demoMode: true });
+    seedEvent(h.db, { slug: 'testconf' });
+    seedDemoEvent(h.db, { slug: 'spring' });
+    const guest = agentFor(h);
+    for (const slug of ['spring', 'testconf'])
+      await guest
+        .post(`/api/e/${slug}/auth`)
+        .send({ role: 'user', displayName: 'guest' })
+        .expect(200);
+    const before = (await guest.get('/api/me')).body;
+
+    await agentFor(h)
+      .post('/api/demo-events')
+      .set(KEY)
+      .send({ name: 'Spring', slug: 'spring', settings, replace: true })
+      .expect(201);
+
+    const after = (await guest.get('/api/me')).body;
+    expect(after.uid).toBe(before.uid);
+    expect(after.roles).toEqual({ testconf: 'user' });
+    // The name they had is free again, so they can walk back in with it.
+    await guest.post('/api/e/spring/auth').send({ role: 'user', displayName: 'guest' }).expect(200);
+  });
+
   it('open a generated demo to anybody on a demo instance, and nothing else', async () => {
     h = makeHarness({ demoMode: true, demoEventSlugs: [] });
     seedEvent(h.db, { slug: 'realconf' });

@@ -25,6 +25,7 @@ import {
   Toggle,
   linkClass,
   useConfirm,
+  useToast,
 } from '../components/ui';
 import {
   Select,
@@ -101,6 +102,7 @@ function Choice<T extends string | number>({
  */
 export function DemoEventsPage() {
   const confirm = useConfirm();
+  const toast = useToast();
   const [instanceKey, setInstanceKey] = useState('');
   const [demos, setDemos] = useState<DemoEventDto[] | null>(null);
   /** The demo being regenerated; null while the form makes a new one. */
@@ -151,7 +153,7 @@ export function DemoEventsPage() {
     if (replacing) {
       const yes = await confirm({
         title: `Regenerate ${replacing.name}?`,
-        body: `Everything in /e/${replacing.slug} is deleted, including sessions, pitches and settings people added, and a new programme takes its place. Everyone has to enter it again.`,
+        body: `Everything in /e/${replacing.slug} is deleted, including sessions, pitches and settings people added, and a new programme takes its place. Existing users get logged out of this event.${replacing.archived ? ' It also comes out of the archive.' : ''}`,
         confirmLabel: 'Regenerate',
         danger: true,
       });
@@ -167,6 +169,22 @@ export function DemoEventsPage() {
       setMade(result);
       setDemos((list) => [...(list ?? []).filter((d) => d.slug !== result.slug), result]);
       startOver();
+    });
+  };
+
+  const setArchived = async (demo: DemoEventDto, archived: boolean) => {
+    if (archived) {
+      const yes = await confirm({
+        title: `Archive ${demo.name}?`,
+        body: 'It moves to the archived events and becomes read-only for everyone. Nothing is deleted, and you can bring it back here.',
+        confirmLabel: 'Archive',
+      });
+      if (!yes) return;
+    }
+    await guarded(async () => {
+      const updated = await api.archiveDemoEvent(instanceKey, demo.slug, archived);
+      setDemos((list) => (list ?? []).map((d) => (d.slug === updated.slug ? updated : d)));
+      toast.show(archived ? 'Event archived' : 'Event un-archived');
     });
   };
 
@@ -341,6 +359,13 @@ export function DemoEventsPage() {
                       aria-label={`Regenerate ${demo.name}`}
                     >
                       Regenerate…
+                    </SecondaryButton>
+                    <SecondaryButton
+                      onClick={() => void setArchived(demo, !demo.archived)}
+                      disabled={busy}
+                      aria-label={`${demo.archived ? 'Un-archive' : 'Archive'} ${demo.name}`}
+                    >
+                      {demo.archived ? 'Un-archive' : 'Archive'}
                     </SecondaryButton>
                   </li>
                 ))}

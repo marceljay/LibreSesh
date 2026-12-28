@@ -117,6 +117,55 @@
         ]
       }
     },
+    "/api/demo-events/{slug}": {
+      "patch": {
+        "operationId": "patchDemoEvents",
+        "summary": "Archive a generated demo event, or bring it back",
+        "tags": [
+          "DemoEvents"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoArchive"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive a generated demo event, or bring it back",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
     "/api/e/{slug}/audit": {
       "get": {
         "operationId": "getEventAudit",
@@ -4286,6 +4335,7 @@
                   "name_required",
                   "unauthorized",
                   "forbidden",
+                  "wrong_instance_password",
                   "not_found",
                   "name_taken",
                   "profile_exists",
@@ -4335,7 +4385,6 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 60
-                  "wrong_instance_password",
           },
           "startMin": {
             "type": "integer",
@@ -4521,6 +4570,18 @@
           "timezone",
           "startDate",
           "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "DemoArchive": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "archived"
         ],
         "additionalProperties": false
       },

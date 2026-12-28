@@ -163,6 +163,13 @@ export const api = {
   /** The host's generated demo events; both ask for the instance password. */
   listDemoEvents: (instanceKey: string) =>
     request<DemoEventDto[]>('GET', '/demo-events', undefined, { 'X-Instance-Key': instanceKey }),
+  archiveDemoEvent: (instanceKey: string, slug: string, archived: boolean) =>
+    request<DemoEventDto>(
+      'PATCH',
+      `/demo-events/${encodeURIComponent(slug)}`,
+      { archived },
+      { 'X-Instance-Key': instanceKey },
+    ),
   /** With `replace`, the demo at that slug is deleted and built again. */
   generateDemoEvent: (
     instanceKey: string,
