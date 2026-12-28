@@ -4335,6 +4335,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 60
+                  "wrong_instance_password",
           },
           "startMin": {
             "type": "integer",

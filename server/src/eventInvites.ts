@@ -5,7 +5,7 @@ import { audit } from './audit.js';
 import { tryInstanceKey } from './auth.js';
 import type { Config } from './config.js';
 import type { Db } from './db.js';
-import { HttpError, tooManyRequests } from './errors.js';
+import { HttpError, tooManyRequests, wrongInstancePassword } from './errors.js';
 import { isAnonymous } from './identity.js';
 import { keysFor, LIMITS, type RateLimiter } from './ratelimit.js';
 import type { EventInviteDto, EventInviteState } from './shared/types.js';
@@ -226,7 +226,7 @@ export function requireEventCreation(ctx: { db: Db; config: Config; limiter: Rat
       if (req.get('X-Instance-Key') === undefined && req.get(INVITE_HEADER) !== undefined) {
         req.eventInvite = tryInvite(ctx, req, res);
       } else if (!tryInstanceKey(ctx, req, res)) {
-        next(new HttpError(403, 'forbidden', 'Wrong instance password'));
+        next(wrongInstancePassword());
         return;
       }
     } catch (err) {

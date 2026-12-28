@@ -283,6 +283,7 @@ const ERROR_CODES = [
   'unauthorized',
   'forbidden',
   'not_found',
+  'wrong_instance_password',
   'name_taken',
   'profile_exists',
   'already_claimed',

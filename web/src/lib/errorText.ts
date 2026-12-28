@@ -116,6 +116,8 @@ function byCode(err: ApiError): string | null {
       return 'A track with that name already exists';
     case 'unauthorized':
       return 'This event needs a password';
+    case 'wrong_instance_password':
+      return 'That is not this instance’s password. Whoever hosts the server sets it.';
     case 'forbidden':
       return 'Your role does not allow that';
     case 'invite_unknown':

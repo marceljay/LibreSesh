@@ -303,6 +303,7 @@ change freely.
 | `name_required` | 400 | Entering an event without a display name |
 | `unauthorized` | 401 | No role here yet — send the password to `/auth` |
 | `forbidden` | 403 | Wrong password, or a role that is not enough |
+| `wrong_instance_password` | 403 | `X-Instance-Key` is missing or wrong |
 | `invite_unknown`, `invite_used`, `invite_revoked`, `invite_expired` | 403 | The event invite cannot be used, and why |
 | `invite_slug` | 403 | The invite is for a different event address; `details.slug` names it |
 | `not_found` | 404 | No such event, session, person… |

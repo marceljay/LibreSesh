@@ -64,3 +64,13 @@ it('generates a demo event, then asks before regenerating it', async () => {
   await screen.findByText('Summer Demo is ready');
   expect(event()).toHaveLength(1);
 });
+
+it('says that a wrong instance password is wrong, and not that a role is missing', async () => {
+  open('/host/demo');
+  fireEvent.change(await screen.findByLabelText('Instance password'), {
+    target: { value: 'nope' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText(/not this instance’s password/);
+  expect(screen.queryByText(/Your role/)).toBeNull();
+});
