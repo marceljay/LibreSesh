@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { App } from '../web/src/App';
+import { installBrowserShims, routeFetchTo, settled } from './dom';
+import { agentFor, makeHarness, type Harness } from './helpers';
+
+configure({ asyncUtilTimeout: 10_000 });
+vi.setConfig({ testTimeout: 20_000 });
+
+let harness: Harness;
+beforeEach(() => {
+  installBrowserShims();
+  harness = makeHarness();
+  routeFetchTo(agentFor(harness));
+});
+afterEach(async () => {
+  cleanup();
+  await settled();
+  harness.close();
+  vi.restoreAllMocks();
+});
+
+const open = (path: string) => {
+  window.history.pushState({}, '', path);
+  render(<App />);
+};
+
+it('generates a demo event, then asks before regenerating it', async () => {
+  open('/host/demo');
+  fireEvent.change(await screen.findByLabelText('Instance password'), {
+    target: { value: 'instance-pw' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+  fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Spring Demo' } });
+  fireEvent.click(screen.getByLabelText('Quadratic voting on pitches'));
+  fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
+  await screen.findByText('Spring Demo is ready');
+  expect(screen.getByText(/only time they are shown/)).toBeTruthy();
+  const event = () =>
+    harness.db
+      .prepare<[], { slug: string; pitch_voting: string; name: string }>(
+        'SELECT slug, pitch_voting, name FROM events',
+      )
+      .all();
+  expect(event()).toEqual([
+    { slug: 'spring-demo', pitch_voting: 'quadratic', name: 'Spring Demo' },
+  ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Regenerate Spring Demo' }));
+  // The settings it was made with are the starting point.
+  expect((screen.getByLabelText('Quadratic voting on pitches') as HTMLInputElement).checked).toBe(
+    true,
+  );
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Summer Demo' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(event()[0]!.name).toBe('Spring Demo');
+  fireEvent.click(
+    [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Regenerate')!,
+  );
+  await waitFor(() => expect(event()[0]!.name).toBe('Summer Demo'));
+  await screen.findByText('Summer Demo is ready');
+  expect(event()).toHaveLength(1);
+});

@@ -3,6 +3,7 @@
 import type { PermissionMatrix } from './capabilities.js';
 import type { Design } from './designs.js';
 import type { SessionColor } from './sessionColor.js';
+import type { DemoSettings } from './demoSettings.js';
 import type { PitchVoting, VoteCredits } from './pitchVoting.js';
 
 export type Role = 'viewer' | 'user' | 'speaker' | 'admin';
@@ -39,6 +40,23 @@ export interface Me {
    *  password. Everything else on a demo instance is a real event with real
    *  passwords. Empty unless the instance is in demo mode. */
   demoEventSlugs: string[];
+}
+
+/** A generated demo event, for the host's demo page. */
+export interface DemoEventDto {
+  slug: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  archived: boolean;
+  settings: DemoSettings;
+}
+
+/** A demo just built. Passwords are here once and never again; none on a demo
+ *  instance, where the login does not check them. */
+export interface DemoEventCreated extends DemoEventDto {
+  sessionCount: number;
+  generatedPasswords: GeneratedPasswords;
 }
 
 /** A short-lived phrase that lets another device adopt this identity. */

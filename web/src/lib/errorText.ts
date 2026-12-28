@@ -86,6 +86,8 @@ function byCode(err: ApiError): string | null {
       return 'Move or remove this room’s sessions first';
     case 'room_missing':
       return 'That session’s room is gone — recreate it first';
+    case 'not_a_demo':
+      return 'That event was not generated as a demo, so it cannot be regenerated.';
     case 'slug_taken':
       return 'That address is already taken';
     case 'stale':

@@ -3,6 +3,12 @@ import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
 import { DESIGN_IDS } from './shared/designs.js';
+import {
+  DEMO_DENSITIES,
+  DEMO_STARTS,
+  MAX_DEMO_DAYS,
+  MAX_DEMO_ROOMS,
+} from './shared/demoSettings.js';
 import { SESSION_COLOR_IDS } from './shared/sessionColor.js';
 import {
   MAX_VOTE_CREDITS,
@@ -149,6 +155,23 @@ export const sessionLinkSchema = z.object({
 /** Drop one session out of its series. */
 export const sessionUnlinkSchema = z.object({
   sessionId: z.number().int().positive(),
+});
+
+/** The host generating a demo event, or replacing one it generated. */
+export const demoSettingsSchema = z.object({
+  days: z.number().int().min(1).max(MAX_DEMO_DAYS),
+  density: z.enum(DEMO_DENSITIES),
+  rooms: z.number().int().min(1).max(MAX_DEMO_ROOMS),
+  tracks: z.boolean(),
+  quadraticVoting: z.boolean(),
+  starts: z.enum(DEMO_STARTS),
+});
+export const demoEventSchema = z.object({
+  name: trimmed(120),
+  slug: slugSchema,
+  settings: demoSettingsSchema,
+  // Said out loud, so a slug typed twice cannot wipe a demo by accident.
+  replace: z.boolean().optional(),
 });
 
 /** A host minting an event invite (D9). Everything is optional. */

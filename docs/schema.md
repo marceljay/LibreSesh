@@ -116,6 +116,7 @@ erDiagram
     TEXT session_color "default 'room'"
     TEXT pitch_voting "default 'interest'"
     INTEGER pitch_vote_credits "default 25"
+    TEXT demo_settings "nullable"
   }
   identities {
     INTEGER id PK

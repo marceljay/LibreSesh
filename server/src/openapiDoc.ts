@@ -34,6 +34,7 @@ const INSTANCE_ROUTERS = new Set([
   'eventRoutes',
   'importRoutes',
   'eventInviteRoutes',
+  'demoEventRoutes',
   'backupRoutes',
 ]);
 
@@ -124,6 +125,8 @@ export const SUMMARIES: Record<string, string> = {
   'POST /api/events/{slug}/organiser-password':
     'Replace an event’s organiser password with a generated one. Instance password',
   'GET /api/event-invites': 'Every event invite and its state. Instance password',
+  'GET /api/demo-events': 'Every generated demo event and its settings. Instance password',
+  'POST /api/demo-events': 'Generate a demo event, or wipe and rebuild one with `replace`',
   'POST /api/event-invites': 'Mint a single-use link that creates one event',
   'DELETE /api/event-invites/{id}': 'Withdraw an unused event invite',
   'GET /api/event-invites/current': 'Whether the invite in the header is still open',

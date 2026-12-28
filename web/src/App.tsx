@@ -26,6 +26,7 @@ const EventListPage = named(() => import('./pages/EventListPage'), 'EventListPag
 const NewEventPage = named(() => import('./pages/NewEventPage'), 'NewEventPage');
 const ImportPage = named(() => import('./pages/ImportPage'), 'ImportPage');
 const HostPage = named(() => import('./pages/HostPage'), 'HostPage');
+const DemoEventsPage = named(() => import('./pages/DemoEventsPage'), 'DemoEventsPage');
 const SchedulePage = named(() => import('./pages/SchedulePage'), 'SchedulePage');
 const SearchPage = named(() => import('./pages/SearchPage'), 'SearchPage');
 const AgendaPage = named(() => import('./pages/AgendaPage'), 'AgendaPage');
@@ -68,6 +69,7 @@ export function App() {
                   {/* The instance host's own page: invite links that let
                       someone create one event without the instance password. */}
                   <Route path="/host" element={<HostPage />} />
+                  <Route path="/host/demo" element={<DemoEventsPage />} />
                   <Route path="/e/:slug" element={<SchedulePage />} />
                   {/* Session detail is deep-linkable and renders over the schedule. */}
                   <Route path="/e/:slug/s/:sessionId" element={<SchedulePage />} />

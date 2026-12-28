@@ -51,6 +51,72 @@
         ]
       }
     },
+    "/api/demo-events": {
+      "get": {
+        "operationId": "getDemoEvents",
+        "summary": "Every generated demo event and its settings. Instance password",
+        "tags": [
+          "DemoEvents"
+        ],
+        "responses": {
+          "200": {
+            "description": "Every generated demo event and its settings. Instance password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postDemoEvents",
+        "summary": "Generate a demo event, or wipe and rebuild one with `replace`",
+        "tags": [
+          "DemoEvents"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Generate a demo event, or wipe and rebuild one with `replace`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
     "/api/e/{slug}/audit": {
       "get": {
         "operationId": "getEventAudit",
@@ -4454,6 +4520,75 @@
           "timezone",
           "startDate",
           "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "DemoEvent": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,40}$"
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90
+              },
+              "density": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "normal",
+                  "dense"
+                ]
+              },
+              "rooms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "tracks": {
+                "type": "boolean"
+              },
+              "quadraticVoting": {
+                "type": "boolean"
+              },
+              "starts": {
+                "type": "string",
+                "enum": [
+                  "today",
+                  "underway",
+                  "next-week"
+                ]
+              }
+            },
+            "required": [
+              "days",
+              "density",
+              "rooms",
+              "tracks",
+              "quadraticVoting",
+              "starts"
+            ],
+            "additionalProperties": false
+          },
+          "replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "settings"
         ],
         "additionalProperties": false
       },
