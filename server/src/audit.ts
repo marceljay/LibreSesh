@@ -57,6 +57,12 @@ export const LABEL_SOURCES: Record<
   person: { table: 'people', column: 'name', bin: true },
   proposal: { table: 'proposals', column: 'title', bin: true },
   contribution: { table: 'contributions', column: 'body', bin: true, parent: 'session_id' },
+  proposal_comment: {
+    table: 'proposal_comments',
+    column: 'body',
+    bin: true,
+    parent: 'proposal_id',
+  },
   event: { table: 'events', column: 'name', bin: false },
 };
 

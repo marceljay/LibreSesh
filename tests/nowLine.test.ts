@@ -69,7 +69,7 @@ describe('the list draws the line the grid draws', () => {
     expect(list).not.toMatch(/ResizeObserver|getBoundingClientRect|data-now-/);
     // Behind the card's text and paler than the grid's: the card isolates its
     // stacking, the line sits under everything but the background.
-    expect(list).toContain("live ? 'relative isolate overflow-hidden ring-2");
+    expect(list).toContain('relative isolate flex w-full cursor-pointer overflow-hidden');
     expect(list).toMatch(/absolute inset-x-0 -z-10 h-0\.5 bg-highlight\/50/);
     // One line is the Now button's target: the first running card's.
     expect(list).toContain("id={anchor ? 'now-anchor' : undefined}");

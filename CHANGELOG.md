@@ -4,6 +4,138 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+
+Two migrations run on first start: `034_pitch_discussions` and
+`036_pitch_quadratic_voting`. They add tables and columns only, and there is
+nothing to do by hand. 0.10.0 was tagged but not deployed on its own, so an
+installation coming from 0.9.0 runs that version's two migrations as well;
+its section says what they change.
+
+### Added
+
+- **Each pitch has a discussion.** A pitch on the board opens a thread where
+  people ask about it and the pitcher answers, with `@mentions`. The pitcher
+  is notified of each comment, as a kind they can switch off. The thread
+  closes to new comments once the pitch is placed on the grid, and stays
+  readable. Who may write is a new line in Permissions, **Take part in the
+  discussion under a pitch**, given to attendees, speakers and organisers by
+  default; an organiser hides a comment with the same permission that hides a
+  contribution. **Discussions on pitches** in Settings turns the feature off
+  for an event: the threads are hidden, not deleted, and return when it is
+  turned on again. An export carries each pitch's comments.
+- **Quadratic voting on the pitch board.** **Voting on pitches** in Settings
+  chooses how a board is voted on: **Interest**, the one click per pitch every
+  event has had, or **Quadratic**. In the quadratic mode each person has a
+  budget of credits, 25 unless the organiser sets another, and casting n
+  votes on one pitch costs n × n: one vote is 1 credit, two are 4, three
+  are 9. The board shows the credits a person has left, each pitch has a
+  stepper for their votes, and pitches are ranked by total votes. Credits
+  come back when a pitch is placed on the grid or withdrawn, and placing a
+  pitch stars the session for everyone who voted for it. Switching mode
+  deletes nothing: interest and votes are stored apart and each waits for
+  its mode. Who may vote is the existing permission, now named **Register
+  interest in a pitch, or vote on it**.
+
+## [0.10.0] - 2026-12-27
+
+Two migrations run on first start. `033_room_booking_per_role` replaces a
+room's one booking switch with one for attendees and one for speakers; both
+start where the old switch was, so nobody's rights change. `035_session_color`
+adds a column. There is nothing to do by hand, and the app copies the
+database before it migrates. To go back to 0.9.0, restore that copy: 0.9.0
+refuses to start on a migrated database.
+
+One API change: a room answers with `booking` in place of `openBooking`.
+`openBooking` is still accepted on writes and in an import document.
+
+### Added
+
+- **A room has a page.** Pressing a room's name on the schedule opens it, as a
+  track's name already did: where the room is, how many it seats, who may book
+  it and when, and every session in it, day by day.
+- **An organiser chooses where session colours come from.** Settings gains
+  **Session colours** under Schedule display: the colour behind the time in
+  the list view can be that of the session's room (the default), its track or
+  its format. With track or format, the card names it first. The setting is
+  in the audit log and travels in an export. Migration 035 adds the column.
+- **The demo events have formats.** Keynote, Talk, Workshop, Lightning talks
+  and Discussion are defined, and most demo sessions have one.
+
+### Changed
+
+- **The info button is redrawn.** The ⓘ on the schedule's room and track cards
+  and beside a setting is now a solid disc, slightly larger, instead of a thin
+  outline that blurred at its size.
+- **The info panel on a room or track card is easier to read.** The
+  description, the seats and who may book the room are separate sections with a
+  line between them, and the seats and the booking rules have an icon each. A
+  track's panel is laid out the same way.
+- **The slot you draw on the grid stays outlined while the form is open.**
+  Pulling out a new session opened the form and removed the outline, so the
+  grid behind the form no longer showed which room and time were being
+  filled in. A faint dashed outline now marks that slot until the form is
+  saved or closed.
+- **The list view puts the time on the left of each session, in colour.**
+  Start, end and length stand in one column down the side of the list, on the
+  colour of the session's room, so you can scan the day by time and see at a glance
+  what is where. Breaks line up in the same column.
+- **A room says who may book it per role, and when.** A room had one switch,
+  "attendees may book this room", which also let speakers in and could not be
+  limited to part of the day. Manage Event → Programme now has one switch for
+  attendees and one for speakers on each room, independent of each other;
+  with both off only organisers place sessions there, as in a room that was
+  not open for booking. Under a switch that is on, **Only at certain hours**
+  sets the hours that role may book between, and a single day can keep
+  different ones. Bookings outside the hours are refused, the grid offers
+  only the slots inside them, the room's ⓘ says who may book it that day, and
+  the session form shows your hours beside each room. Existing rooms keep
+  their behaviour: an open room is open to both roles at any hour. API:
+  `RoomDto.booking` replaces `openBooking` in responses and in the export;
+  `openBooking` is still accepted on `POST`/`PATCH /rooms` and in an import
+  document, as both roles at any hour. Migration
+  `033_room_booking_per_role.sql`.
+- **Speakers can no longer book against a session everyone should be at.**
+  Marking a keynote *everyone should be at this* stopped attendees from adding
+  sessions while it ran but let anyone with the speaker role through. Only
+  organisers can place a session against it now. Sessions already on the grid
+  stay where they are.
+- **Event settings are sorted into six titled groups.** The Settings tab
+  was one unbroken list of thirteen fields in the order they had been
+  added, with the audit log between the pitch board and the participant
+  label. They now sit under Event, Dates and hours, Schedule display,
+  Participation, Passwords and Audit log, still saved by the one button.
+  A result in the Manage search box names the group as well as the tab,
+  for example "Settings · Dates and hours".
+- **Long explanations in event settings moved behind an ⓘ.** Most fields
+  on the Settings tab carried two to four lines of text under them, which
+  made the form about twice as tall as its controls. A field now shows at
+  most one short line, and the rest opens from an ⓘ beside its label, by
+  hover, focus or tap. Each of those texts runs 30 to 70 words. The three
+  passwords and the two fields of Invite by QR follow the same rule.
+
+### Fixed
+
+- **The list view stops scrolling at the end of the day.** Since the time
+  column was added to the list, a day with breaks could be scrolled a long way
+  past its last entry, into an empty page.
+- **The schedule header stays open when the page opens at the current time.**
+  A schedule opened while its event is running starts at the current time,
+  and the header read that as scrolling into the day: the weeks, the day
+  strip and the action row folded away as soon as the page appeared, most
+  visibly straight after signing in. They now stay until you scroll further
+  down yourself.
+- **A new session drawn to an unlisted length opens on its title.** Drawing
+  a session of, say, 40 minutes opened the form scrolled down to the
+  minutes field with the caret in it. The form now opens at the top with
+  the caret in Title, and the minutes field takes the caret only when
+  "Other…" is picked.
+- **A session says which track it is on, and its room and track are links.**
+  The session panel and its full page named the room, the speakers and the
+  tags but never the track, so it could only be read from the grid's track
+  columns or the edit form. Both now show it with its colour, and pressing the
+  room or the track opens that room's or track's page.
+
 ## [0.9.0] - 2026-12-24
 
 Three migrations run on first start (031 to 033): pitch details, event

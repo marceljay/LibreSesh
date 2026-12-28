@@ -151,7 +151,7 @@ describe('nostr routes', () => {
     const roomId = Number(
       h.db
         .prepare(
-          `INSERT INTO rooms (event_id, name, description, capacity, open_booking, sort_order) VALUES (?, 'Room A', '', NULL, 0, 0)`,
+          `INSERT INTO rooms (event_id, name, description, capacity, book_user, sort_order) VALUES (?, 'Room A', '', NULL, 0, 0)`,
         )
         .run((h.db.prepare(`SELECT id FROM events WHERE slug = 'conf'`).get() as { id: number }).id)
         .lastInsertRowid,

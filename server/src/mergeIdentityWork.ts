@@ -3,7 +3,7 @@ import type { Db } from './db.js';
 /**
  * The second half of a both-claimed merge (decided 2026-08-31): everything the
  * losing identity did *in this event* — stars, contributions, proposal
- * interest, and the authorship of sessions and pitches — is re-keyed onto the
+ * interest, quadratic votes, comments on pitches, and the authorship of sessions and pitches — is re-keyed onto the
  * surviving identity, so one human's history reads as one person.
  *
  * The losing identity is then signed out of this event — its role revoked,
@@ -64,10 +64,49 @@ export function rekeyIdentityWork(
         AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)`,
   ).run(toIdentity, fromIdentity, eventId);
 
+  // Quadratic votes. Where both voted on a pitch the higher count stays: one
+  // person holds one opinion of a pitch, and adding the two would let a
+  // duplicate sign-in double a vote at no extra cost. The merged person can
+  // end up over budget; nothing is taken from them, and the vote route only
+  // lets them lower votes until they are back under it.
+  const mergedVotes = db
+    .prepare<[number, number], { proposal_id: number }>(
+      `SELECT proposal_id FROM proposal_votes
+        WHERE identity_id = ?
+          AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ? AND deleted_at IS NULL)`,
+    )
+    .all(fromIdentity, eventId)
+    .map((r) => r.proposal_id);
+  db.prepare(
+    `UPDATE proposal_votes SET votes = MAX(votes, (
+              SELECT other.votes FROM proposal_votes other
+               WHERE other.identity_id = ? AND other.proposal_id = proposal_votes.proposal_id))
+      WHERE identity_id = ?
+        AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)
+        AND proposal_id IN (SELECT proposal_id FROM proposal_votes WHERE identity_id = ?)`,
+  ).run(fromIdentity, toIdentity, eventId, fromIdentity);
+  db.prepare(
+    `DELETE FROM proposal_votes
+      WHERE identity_id = ?
+        AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)
+        AND proposal_id IN (SELECT proposal_id FROM proposal_votes WHERE identity_id = ?)`,
+  ).run(fromIdentity, eventId, toIdentity);
+  db.prepare(
+    `UPDATE proposal_votes SET identity_id = ?
+      WHERE identity_id = ?
+        AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)`,
+  ).run(toIdentity, fromIdentity, eventId);
+
   db.prepare(
     `UPDATE contributions SET created_by = ?
       WHERE created_by = ?
         AND session_id IN (SELECT id FROM sessions WHERE event_id = ?)`,
+  ).run(toIdentity, fromIdentity, eventId);
+
+  db.prepare(
+    `UPDATE proposal_comments SET created_by = ?
+      WHERE created_by = ?
+        AND proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)`,
   ).run(toIdentity, fromIdentity, eventId);
 
   // Captured before the update so the route can broadcast the rows whose
@@ -98,5 +137,8 @@ export function rekeyIdentityWork(
 
   db.prepare('DELETE FROM roles WHERE identity_id = ? AND event_id = ?').run(fromIdentity, eventId);
 
-  return { sessionIds, proposalIds: [...new Set([...proposalIds, ...dedupedInterest])] };
+  return {
+    sessionIds,
+    proposalIds: [...new Set([...proposalIds, ...dedupedInterest, ...mergedVotes])],
+  };
 }

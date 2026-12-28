@@ -1,4 +1,8 @@
+import { TimeRail } from '../components/TimeRail';
 import { TagChip } from '../components/ui';
+import { minutesOf } from '../lib/format';
+import { ROOM_COLORS } from '@shared/roomColors';
+
 /**
  * The board, as the landing page shows it.
  *
@@ -29,9 +33,15 @@ const BLUE = '#0072B2';
 const GREEN = '#009E73';
 const ORANGE = '#E69F00';
 
+const ROOM_COLOR: Record<string, string> = {
+  'Main Hall': ROOM_COLORS[0],
+  'Unconf Room': ROOM_COLORS[1],
+};
+
 interface Slot {
   title: string;
-  when: string;
+  start: string;
+  end: string;
   where: string;
   who?: string;
   tags?: { name: string; color: string }[];
@@ -47,12 +57,13 @@ const GROUPS: { time: string; slots: Slot[] }[] = [
     slots: [
       {
         title: 'Commons governance',
-        when: '11:00–12:00',
+        start: '11:00',
+        end: '12:00',
         where: 'Main Hall',
         who: 'Ada',
         tags: [{ name: 'Governance', color: BLUE }],
       },
-      { title: 'Open slot', when: '11:00–12:00', where: 'Unconf Room', open: true },
+      { title: 'Open slot', start: '11:00', end: '12:00', where: 'Unconf Room', open: true },
     ],
   },
   {
@@ -60,7 +71,8 @@ const GROUPS: { time: string; slots: Slot[] }[] = [
     slots: [
       {
         title: 'Value accounting, in practice',
-        when: '14:00–15:00',
+        start: '14:00',
+        end: '15:00',
         where: 'Main Hall',
         who: 'Tomas',
         tags: [
@@ -76,48 +88,57 @@ const GROUPS: { time: string; slots: Slot[] }[] = [
 function Card({ slot }: { slot: Slot }) {
   return (
     <div
-      className={`rounded-xl border bg-white p-3 shadow-xs dark:bg-stone-900 ${
+      className={`relative isolate flex overflow-hidden rounded-xl border bg-white shadow-xs dark:bg-stone-900 ${
         slot.open
           ? 'border-dashed border-emerald-400 dark:border-emerald-500'
           : 'border-stone-200 dark:border-stone-700'
       } ${slot.live ? 'ring-2 ring-stone-900/10 dark:ring-stone-100/10' : ''}`}
     >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{slot.title}</div>
-          <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
-            {slot.when} · {slot.where}
-            {slot.who && ` · ${slot.who}`}
+      <TimeRail
+        startMin={minutesOf(slot.start)}
+        endMin={minutesOf(slot.end)}
+        color={ROOM_COLOR[slot.where]}
+      />
+      <div className="min-w-0 flex-1 p-3">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-semibold">{slot.title}</div>
+            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400">
+              {slot.where}
+              {slot.who && ` · ${slot.who}`}
+            </div>
           </div>
-        </div>
-        {slot.live && (
-          <span className="shrink-0 rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-bold text-stone-900">
-            now
-          </span>
-        )}
-        <span
-          className={`shrink-0 text-base leading-none ${
-            slot.live ? 'text-amber-500 dark:text-amber-400' : 'text-stone-300 dark:text-stone-600'
-          }`}
-        >
-          {slot.live ? '★' : '☆'}
-        </span>
-      </div>
-
-      {(slot.tags?.length || slot.open) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {slot.tags?.map((tag) => (
-            <TagChip key={tag.name} color={tag.color}>
-              {tag.name}
-            </TagChip>
-          ))}
-          {slot.open && (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              anyone can claim this
+          {slot.live && (
+            <span className="shrink-0 rounded-sm bg-highlight px-1.5 py-0.5 text-xs font-bold text-stone-900">
+              now
             </span>
           )}
+          <span
+            className={`shrink-0 text-base leading-none ${
+              slot.live
+                ? 'text-amber-500 dark:text-amber-400'
+                : 'text-stone-300 dark:text-stone-600'
+            }`}
+          >
+            {slot.live ? '★' : '☆'}
+          </span>
         </div>
-      )}
+
+        {(slot.tags?.length || slot.open) && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {slot.tags?.map((tag) => (
+              <TagChip key={tag.name} color={tag.color}>
+                {tag.name}
+              </TagChip>
+            ))}
+            {slot.open && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                anyone can claim this
+              </span>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -184,9 +205,6 @@ export function BoardPreview() {
 
           {GROUPS.map((group) => (
             <div key={group.time} className="mb-4 last:mb-0">
-              <div className="mb-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400">
-                {group.time}
-              </div>
               <div className="space-y-2">
                 {group.slots.map((slot) => (
                   <Card key={slot.title} slot={slot} />

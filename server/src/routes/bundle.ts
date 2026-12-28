@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { BundleDto, SessionDetailDto } from '../shared/types.js';
+import { voteCreditsFor } from '../pitchVotes.js';
 import { atLeast } from '../auth.js';
 import type { Ctx } from '../context.js';
 import type {
@@ -34,6 +35,7 @@ import {
 import { loadClaims } from '../claims.js';
 import { getPermissions } from '../permissions.js';
 import { trackWindowsFor } from '../trackHours.js';
+import { roomWindowsFor } from '../roomBooking.js';
 import { getVisibleSession, sessionVisibility } from '../drafts.js';
 
 /** Read endpoints. The whole event fits comfortably in one JSON payload, so the
@@ -76,6 +78,10 @@ export function bundleRoutes(ctx: Ctx): Router {
     const trackWindowRows = trackWindowsFor(
       ctx.db,
       tracks.map((t) => t.id),
+    );
+    const roomWindowRows = roomWindowsFor(
+      ctx.db,
+      rooms.map((r) => r.id),
     );
     // Drafts only for the people who have a hand in them; for everyone else
     // they are not here at all, and nor are their counts or the reader's own
@@ -126,7 +132,7 @@ export function bundleRoutes(ctx: Ctx): Router {
       event: toEventDto(req.event),
       role: req.role,
       displayName: eventDisplayName(ctx.db, eventId, req.identity.id) ?? req.identity.display_name,
-      rooms: rooms.map(toRoomDto),
+      rooms: rooms.map((r) => toRoomDto(r, roomWindowRows.get(r.id))),
       tags: tags.map(toTagDto),
       formats: formats.map(toFormatDto),
       tracks: tracks.map((t) => toTrackDto(t, trackWindowRows.get(t.id) ?? [])),
@@ -148,6 +154,7 @@ export function bundleRoutes(ctx: Ctx): Router {
         toPersonDto(p, req.identity.id, facts.get(p.id) ?? NOBODY, req.role === 'admin'),
       ),
       proposals: loadProposalDtos(ctx.db, eventId, req.identity.id),
+      voteCredits: voteCreditsFor(ctx.db, req.event, req.identity.id),
       starredSessionIds: ctx.db
         .prepare<[number, number], { session_id: number }>(
           `SELECT st.session_id FROM stars st

@@ -143,6 +143,15 @@ await step('schedule', async () => {
   await go(`/e/${SLUG}`);
   await page.getByText('Anonymous identity, real names').first().waitFor();
 });
+await step('list view scrolls no further than its own end', async () => {
+  // The list scrolls inside <main>; the document itself must not scroll.
+  await go(`/e/${SLUG}?view=list`);
+  await page.getByText('Anonymous identity, real names').first().waitFor();
+  const past = await page.evaluate(
+    'document.documentElement.scrollHeight - document.documentElement.clientHeight',
+  );
+  if (past !== 0) throw new Error(`the document scrolls ${String(past)}px past the schedule`);
+});
 await step('session detail opens over the schedule', async () => {
   await page.getByText('Anonymous identity, real names').first().click();
   await page.waitForURL(/\/s\/\d+/);
@@ -175,8 +184,8 @@ await step('admin', async () => {
 });
 await step('time box masks 0930 to 09:30', async () => {
   await go(`/e/${SLUG}`);
-  // The schedule lands on the current session and folds the header's upper
-  // rows away, and the control lives in one of them.
+  // The control lives in one of the header's upper rows. Landing on the
+  // current session no longer folds them, but nothing here should depend on it.
   const unfold = page.getByRole('button', { name: 'Show the day picker' });
   if (await unfold.count()) await unfold.click();
   await page.locator('[data-tour="add"]').click();

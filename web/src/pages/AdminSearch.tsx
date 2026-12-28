@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { findSettings, tabLabel, type AdminSetting } from '../lib/adminSearch';
+import { findSettings, settingPlace, type AdminSetting } from '../lib/adminSearch';
 import { SearchIcon } from '../components/icons';
 import { popoverPanelClass, usePopover } from '../components/Popover';
 import { bareFieldFocusRing } from '../components/ui';
@@ -87,7 +87,7 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
           style={floatingStyles}
           {...getFloatingProps()}
           {...list.listboxProps}
-          className={`${popoverPanelClass} w-[20rem] p-1`}
+          className={`${popoverPanelClass} w-[26rem] p-1`}
         >
           {hits.length === 0 ? (
             <p className="px-3 py-3 text-xs text-stone-500 dark:text-stone-400">
@@ -110,11 +110,11 @@ export function AdminSearch({ onPick }: { onPick: (setting: AdminSetting) => voi
                     <span className="truncate text-xs font-medium text-stone-900 dark:text-stone-100">
                       {setting.label}
                     </span>
-                    {/* Which tab it is on, so picking it is not a surprise —
-                        and so the next search for the same thing can skip the
-                        box entirely. */}
+                    {/* Which tab it is on, and which group on that tab, so
+                        picking it is not a surprise — and so the next search
+                        for the same thing can skip the box entirely. */}
                     <span className="shrink-0 text-[11px] text-stone-500 dark:text-stone-400">
-                      {tabLabel(setting.tab)}
+                      {settingPlace(setting)}
                     </span>
                   </button>
                 </li>

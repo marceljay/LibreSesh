@@ -30,6 +30,7 @@ const SchedulePage = named(() => import('./pages/SchedulePage'), 'SchedulePage')
 const SearchPage = named(() => import('./pages/SearchPage'), 'SearchPage');
 const AgendaPage = named(() => import('./pages/AgendaPage'), 'AgendaPage');
 const TrackPage = named(() => import('./pages/TrackPage'), 'TrackPage');
+const RoomPage = named(() => import('./pages/RoomPage'), 'RoomPage');
 const ProposalBoard = named(() => import('./components/ProposalBoard'), 'ProposalBoard');
 const ProfilePage = named(() => import('./pages/ProfilePage'), 'ProfilePage');
 const AdminPage = named(() => import('./pages/AdminPage'), 'AdminPage');
@@ -83,6 +84,8 @@ export function App() {
                   {/* One track across every day, which the day-scoped grid
                       cannot show. Opened from the track's column card. */}
                   <Route path="/e/:slug/t/:trackId" element={<TrackPage />} />
+                  {/* Its twin for a room: where it is, and what is on in it. */}
+                  <Route path="/e/:slug/r/:roomId" element={<RoomPage />} />
                   <Route path="/e/:slug/proposals" element={<ProposalBoard />} />
                   <Route path="/e/:slug/p/:personId" element={<ProfilePage />} />
                   <Route path="/e/:slug/admin" element={<AdminPage />} />

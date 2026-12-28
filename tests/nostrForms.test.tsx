@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProposalDto, SessionDto } from '../server/src/shared/types';
@@ -21,7 +22,7 @@ const sessionProps = {
       name: 'Room A',
       description: '',
       capacity: null,
-      openBooking: true,
+      booking: bookingFromOpenFlag(true),
       sortOrder: 0,
       color: '#BFD7E8',
     },

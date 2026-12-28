@@ -105,13 +105,16 @@ export function seedRoom(
 ): number {
   const info = db
     .prepare(
-      'INSERT INTO rooms (event_id, name, description, capacity, open_booking, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO rooms (event_id, name, description, capacity, book_user, book_speaker, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
     )
     .run(
       eventId,
       overrides.name ?? 'Room',
       '',
       null,
+      // The one switch, as migration 033 carried it over: open to both roles
+      // or to neither. A test that wants them apart PATCHes `booking`.
+      overrides.openBooking ?? 0,
       overrides.openBooking ?? 0,
       overrides.sortOrder ?? 0,
     );

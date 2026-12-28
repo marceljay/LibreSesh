@@ -65,7 +65,7 @@ describe('the header gives its width to the event name on a phone', () => {
     // not on <main>: <main> is the scroller, and its scrollbar belongs at the
     // window's edge rather than the column's.
     expect(schedule).toMatch(
-      /<main className="flex-1 overflow-y-auto">\s*<div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">/,
+      /<main className="relative flex-1 overflow-y-auto">\s*<div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">/,
     );
   });
 

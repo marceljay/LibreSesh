@@ -79,7 +79,9 @@ rows, open the database file in a read-only viewer (a copy for production:
 | `proposals` | Pitched: no room, no time, until an organiser places it |
 | `people` | One per identity that has entered the event (made at the login page, migration 010), plus organiser-typed shells nobody has claimed yet. Holds the full name; the username lives on `event_identities`. `archived_at` files a row out of the lists without deleting it (migration 013). Manage → People lists these and nothing else |
 | `contributions` | Notes, links, questions; `hidden` for moderation |
+| `proposal_comments` | The discussion under a pitch: plain-text comments, `hidden` for moderation, soft-deleted with no bin. Read and written only while `events.pitch_discussions_enabled` is on; off is a hide (migration 034) |
 | `stars`, `proposal_interest` | Private per-identity interest |
+| `proposal_votes` | Quadratic votes: one row per identity and pitch, `votes` ≥ 1, used where `events.pitch_voting` is `quadratic`. n votes cost n² of `events.pitch_vote_credits`. The spend is computed on read over pitches that are neither placed nor withdrawn, never stored, so a placed or withdrawn pitch returns its credits with no bookkeeping. Private like interest: only sums leave the server (migration 036) |
 | `audit` | Append-only log of every write. `label` is what the thing was called when the row was written, so a rename does not rewrite the lines before it (migration 030); `changes` itemises an edit to the event's settings or permissions, field by field with the value before and after (migration 029); never a password |
 | `nostr_published` | The Nostr publish queue: one row per session, plus the calendar and the profile, per event that has ever been enabled. Marks (`dirty_since`, `touched_at`), the relays still to accept the latest version (`pending`), backoff, and whether the last version sent was a deletion (§Publishing to Nostr) |
 
@@ -176,9 +178,10 @@ conference — must not close the second on its own speakers.
 ### Sessions that hold the floor
 
 `sessions.blocks_open_booking` marks a session as the only thing happening:
-while it runs, the `user` role may place nothing anywhere in the event.
+while it runs, nobody but an organiser may place anything anywhere in the
+event.
 `assertNotBlocked` in `sessionRules.ts` is the whole rule, and it is applied on
-every path an attendee can reach — create, and the retime half of PATCH.
+every path a non-organiser can reach — create, and the retime half of PATCH.
 
 Three decisions in it are easy to get wrong later:
 
@@ -196,13 +199,44 @@ Three decisions in it are easy to get wrong later:
   hour stays where it is when the mark goes on, and its owner can still edit
   it — PATCH re-checks only when the window actually moves. Refusing a title
   fix would punish an attendee for a decision the organiser made afterwards.
-  Such sessions, and anything a speaker or organiser places against a hold, are
+  Such sessions, and anything an organiser places against a hold, are
   badged *competing* by `competingIds` in `Calendar.tsx`; the badge is a
   property of the overlap, computed on the client from the day's sessions,
   which is why it is not on the DTO.
 
-Speakers pass the rule (`atLeast(role, 'speaker')`). A speaker with a talk to
-give is part of the programme, not someone it is being protected from.
+Only organisers pass the rule. Speakers passed it until D10: it was the one hard-coded thing the speaker role could do that the
+attendee role could not, and it made "everyone should be at this" true for
+attendees only. A session that has to run beside a plenary is the organiser's
+to place.
+
+### Who may book a room
+
+A room carries one switch per role — `rooms.book_user` (attendees) and
+`rooms.book_speaker` — and, for a role whose switch is on, optional hours
+(`user_start_min`/`user_end_min`, `speaker_…`) with per-date overrides in
+`room_windows`. Migration 033 made them out of the single `open_booking`
+column; an open room became both switches on. The API speaks it as
+`RoomDto.booking`: per role, `null` or the hours.
+
+- **The switches are independent, not a ladder.** `bookingRoleOf` in
+  `shared/roomBooking.ts` maps a speaker to the speaker switch only, so
+  "speakers and not attendees" and "attendees and not speakers" are both
+  sayable. A viewer has no switch and books on the attendee one, where the
+  event's matrix lets viewers create sessions at all.
+- **Who and when are two rules.** `assertMayPlace` asks the switch and runs
+  when a session is created or changes room; `assertWithinRoomHours` asks
+  the hours and runs wherever `assertWithinTrackHours` does — create, each
+  occurrence of a repeat, a PATCH that moves the session or publishes a
+  draft, and a series edit that changes the room. Organisers pass both.
+- **Hours are a track's hours.** Same shape, same resolution (`windowOn`: a
+  day's row replaces the default), same refusal of a session that starts
+  inside and runs past. Narrowing them leaves existing sessions alone.
+- **The grid asks the same question.** `bookableRun` in `web/src/lib/gridAdd.ts`
+  reads the same shared helper, so a slot is offered only where the save
+  would pass.
+- **`openBooking` is still read on input** — rooms POST/PATCH and the import
+  document — as both roles at any hour, so an older export or script keeps
+  working. It is no longer written anywhere.
 
 ### Drafts
 
@@ -1143,6 +1177,11 @@ The panel collapses each contribution kind to its three most recent so the
 composer stays reachable; the page is where you go to read the rest, so it
 collapses nothing. Keeping one component for both is what stops a new field or
 a new permission rule landing in one presentation and not the other.
+
+A column card on the grid opens a page of its own: `/e/:slug/t/:id` for a track
+and `/e/:slug/r/:id` for a room, both listing their sessions across every day
+through `components/SessionDays.tsx`. The room's page leaves drafts out, since a
+draft does not occupy its room (§Drafts).
 
 Markdown is rendered by escaping raw HTML **before** parsing
 (`web/src/lib/markdown.ts`), not by sanitising after. Nothing an author writes

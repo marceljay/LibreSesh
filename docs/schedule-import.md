@@ -97,10 +97,14 @@ Unknown top-level keys are refused rather than ignored, so `"session"` for
 | `defaultView` | | Which view the schedule opens in for a reader who has not picked one: `list` or `cal`. Default `list` |
 | `design` | | The design the event is shown in: `standard` or `friendly`. An unknown value is read as `standard`. Default `standard` |
 | `designOverridable` | | Whether a person may pick a different design for themselves. Default `true` |
+| `sessionColor` | | Where the list view takes the colour behind a session's time from: `room`, `track` or `format`. An unknown value is read as `room`. Default `room` |
 | `weekRailFrom` | | Days before the day tabs become a week rail, 1–90. Default `8` |
 | `auditKeep` | | Audit entries kept: `0` for everything, else 100–1,000,000. Default `1000` |
 | `showOfficialBadge` | | Whether the grid and list badge official sessions. Default `false` |
 | `pitchesEnabled` | | Whether the event runs a pitch board. Default `true` |
+| `pitchDiscussionsEnabled` | | Whether each pitch carries a discussion. Default `true` |
+| `pitchVoting` | | How the board is voted on: `interest` (one click per pitch) or `quadratic` (a budget of credits, n votes on a pitch costing n²). Default `interest` |
+| `pitchVoteCredits` | | Credits each person has in the quadratic mode, 1–1000. Default `25` |
 | `viewerPassword`, `userPassword`, `adminPassword` | | Leave any out and a four-word phrase is generated for it and returned once. All three must differ |
 
 The importer does **not** become an organiser by virtue of importing. Roles are
@@ -135,7 +139,8 @@ Array order is column order on the grid: list them the way they are printed.
 | `description` | | Up to 500 characters — access notes, floor, how to find it |
 | `capacity` | | Integer, or `null` for unknown |
 | `color` | | `#RRGGBB`. One is assigned from the palette if omitted |
-| `openBooking` | | `true` lets attendees schedule here themselves. Default `false` |
+| `booking` | | Who may book the room besides organisers: `{ "user": …, "speaker": … }`, one entry per role (`user` is the attendee role). Each is `true` for any hour, `false` or left out for never, or hours written like a track's: `{ "start": "14:00", "end": "18:00", "windows": [{ "date": "2026-05-02", "start": "09:00", "end": "12:00" }] }`. A day in `windows` replaces the hours for that date. Default: neither role |
+| `openBooking` | | The older form: `true` is both roles at any hour. Still read; `booking` wins when both are given |
 
 ### `tracks` and `tags`
 

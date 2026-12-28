@@ -21,7 +21,11 @@
       "color": "#BFD7E8"
     },
     { "name": "Workshop room", "capacity": 40 },
-    { "name": "The Barn", "capacity": 60, "openBooking": true }
+    {
+      "name": "The Barn",
+      "capacity": 60,
+      "booking": { "user": { "start": "13:00", "end": "18:00" }, "speaker": true }
+    }
   ],
 
   "tracks": [

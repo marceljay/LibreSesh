@@ -49,8 +49,9 @@ an attendee-booked session outlined in the Unconf Room, and a now-line crossing
 - **A personal agenda.** Star sessions, get warned when two of them clash,
   and take the result into your calendar app as a file or a subscription.
 - **Sessions from attendees.** Draw a session straight onto the grid in a
-  room that is open for booking, or pitch one without a room or time. Others
-  register interest, and organisers place the popular pitches.
+  room your role may book, or pitch one without a room or time. Others
+  register interest, and organisers place the popular pitches. Each pitch
+  carries a discussion, which an organiser can turn off.
 - **Notes, links and questions** on every session.
 - **Mentions and notifications.** Write `@ada` in a comment, a session
   description or a bio and it links to Ada and tells her. The bell also
@@ -65,9 +66,12 @@ an attendee-booked session outlined in the Unconf Room, and a now-line crossing
 **For organisers**
 
 - **Keynotes that hold the floor.** Mark a session as one everyone should be
-  at, and attendees cannot book against it anywhere in the event.
+  at, and nobody but an organiser can book against it anywhere in the event.
 - **The programme.** Rooms, tracks, tags, formats and breaks are edited in
   Manage Event; sessions are dragged, resized and rearranged on the grid.
+- **Rooms booked by role.** Each room says whether attendees may book it and
+  whether speakers may, separately, and optionally between which hours. A
+  room with both off is the organisers' alone.
 - **People.** Speaker and host profiles, personal speaker codes, and merging
   duplicates.
 - **Permissions.** Which role may do what is set per event; see
@@ -97,12 +101,13 @@ moderate cannot be created by accident.
 | --- | :---: | :---: | :---: | :---: |
 | Star sessions, build a personal agenda | ✓ | ✓ | ✓ | ✓ |
 | Edit your own profile | ✓ | ✓ | ✓ | ✓ |
-| Register interest in a pitch | ✓ | ✓ | ✓ | ✓ |
+| Register interest in a pitch, or vote on it | ✓ | ✓ | ✓ | ✓ |
 | Add notes, links and questions | | ✓ | ✓ | ✓ |
 | Delete your own contributions | | ✓ | ✓ | ✓ |
-| Create sessions in rooms that allow booking | | ✓ | ✓ | ✓ |
+| Create sessions in rooms their role may book | | ✓ | ✓ | ✓ |
 | Edit and delete your own sessions | | ✓ | ✓ | ✓ |
 | Pitch a session to the proposal board | | ✓ | ✓ | ✓ |
+| Take part in the discussion under a pitch | | ✓ | ✓ | ✓ |
 | Hide anyone's contribution | | | | ✓ |
 
 The rest is structural and the same for every event:
@@ -111,9 +116,9 @@ The rest is structural and the same for every event:
 | --- | :---: | :---: | :---: | :---: |
 | Read the schedule; export or subscribe to it | ✓ | ✓ | ✓ | ✓ |
 | Set your display name for this event | ✓ | ✓ | ✓ | ✓ |
-| Rewrite the words of a session you speak at | | | ✓ | ✓ |
+| Rewrite the words of a session you are listed on as a speaker | | ✓ | ✓ | ✓ |
 | Official sessions — create, edit, move anywhere | | | | ✓ |
-| Book against a session everyone should be at | | | ✓ | ✓ |
+| Book while a session everyone should be at is running | | | | ✓ |
 | Rooms, tags, tracks, people, merging duplicates | | | | ✓ |
 | Place a pitch on the grid | | | | ✓ |
 | Restore deleted items from the trash | | | | ✓ |
@@ -194,6 +199,9 @@ In Docker the build stage passes `--ignore-scripts=false`, so this is handled.
 | `npm run lint`           | ESLint + both TypeScript projects                 |
 | `npm run typecheck`      | Just the TypeScript projects                      |
 | `npm run rebuild:native` | Rebuilds `better-sqlite3` against the local Node  |
+
+Every pull request, and every push to `dev` or `main`, runs lint, the tests, the
+build and the browser pass on GitHub (`.github/workflows/checks.yml`).
 
 ## Tech stack
 

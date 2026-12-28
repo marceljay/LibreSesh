@@ -1,4 +1,5 @@
 import type { SessionDto } from '@shared/types';
+import { durationLabel } from '@shared/sessionLimits';
 import { localDate, localMinuteOfDay } from '@shared/time';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -19,6 +20,11 @@ export const rowId = (id: number): string => `ID: ${String(id).padStart(5, '0')}
 /** 'HH:MM' from minutes since local midnight. */
 export const fmtMin = (minute: number): string =>
   `${pad(Math.floor(minute / 60) % 24)}:${pad(minute % 60)}`;
+
+/** How long a session on the schedule runs: minutes up to an hour and a half,
+ *  the way people say a slot's length, and hours past that. */
+export const slotDuration = (minutes: number): string =>
+  minutes <= 90 ? `${minutes} min` : durationLabel(minutes);
 
 /** Minutes since local midnight from an `<input type="time">` value. */
 export const minutesOf = (hhmm: string): number => {

@@ -175,9 +175,8 @@ export interface CalendarColumn {
   id: number;
   name: string;
   color: string;
-  /** Where the name goes when pressed — a track's own page, every day of it as
-   *  a list. Rooms leave this unset: a room card is its name and nothing more.
-   *  The card itself is not the link, because the ⓘ lives inside it. */
+  /** Where the name goes when pressed — the room's or the track's own page,
+   *  every day of it as a list. The card itself is not the link, because the ⓘ lives inside it. */
   href?: string;
   /** Everything the card does not say. Present only when there is something to
    *  say; the info button appears with it and is absent without it. The card
@@ -257,7 +256,7 @@ function ColumnCard({ column, width }: { column: CalendarColumn; width: number }
             {column.href ? (
               <Link
                 to={column.href}
-                title={`Every session on ${column.name}`}
+                title={`Open ${column.name}`}
                 className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
               >
                 {column.name}
@@ -272,12 +271,12 @@ function ColumnCard({ column, width }: { column: CalendarColumn; width: number }
               type="button"
               aria-label={`About ${column.name}`}
               aria-expanded={open}
-              className="relative z-10 -m-1 shrink-0 rounded-full p-1 text-stone-600 hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500"
+              className="relative z-10 -m-1 shrink-0 rounded-full p-1 text-stone-900/65 transition-colors hover:text-stone-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-500"
               // The tap, and only the tap: hover, focus and every way of
               // dismissing this belong to `usePopover`.
               {...getReferenceProps({ onClick: () => setOpen((v) => !v) })}
             >
-              <InfoIcon className="h-3.5 w-3.5" />
+              <InfoIcon className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -375,6 +374,9 @@ export interface CalendarProps {
     runAt: (columnId: number, startMin: number) => number;
     /** Open the session form on this slot. */
     onAdd: (columnId: number, startMin: number, durMin: number) => void;
+    /** The slot the open session form was begun on. Outlined for as long as
+     *  the form is open, so the grid behind it still shows what was drawn. */
+    pending?: { columnId: number; startMin: number; durMin: number };
   };
 }
 
@@ -423,6 +425,10 @@ export function Calendar({
   const [drag, setDrag] = useState<DragTarget | null>(null);
   const [addSlotState, setAddSlot] = useState<AddSlot | null>(null);
   const addSlot = addSlotState?.day === day ? addSlotState : null;
+  const pendingAdd = add?.pending;
+  const pendingColumnIndex = pendingAdd
+    ? columns.findIndex((c) => c.id === pendingAdd.columnId)
+    : -1;
   // What the last press was made with. A click does not say, and only a tap
   // adds by clicking: with a mouse, a click that drew nothing asks for nothing.
   const lastPointer = useRef('mouse');
@@ -1054,6 +1060,23 @@ export function Calendar({
                   : `${fmtMin(addSlot.startMin)}–${fmtMin(addSlot.startMin + addSlot.durMin)}`}
               </span>
             </div>
+          )}
+
+          {/* The same slot once the form has opened on it. Fainter than the
+              one being pulled: it sits behind the form's backdrop and only
+              has to say where the new session would go. */}
+          {pendingAdd && pendingColumnIndex >= 0 && (
+            <div
+              aria-hidden
+              data-grid-pending-slot=""
+              className="pointer-events-none absolute z-[5] rounded-md border border-dashed border-stone-300 bg-white/50 dark:border-stone-600 dark:bg-stone-900/50"
+              style={{
+                top: (pendingAdd.startMin - dayStartMin) * PX_PER_MIN,
+                left: GUTTER_W + pendingColumnIndex * colW + 4,
+                width: colW - 10,
+                height: Math.max(pendingAdd.durMin * PX_PER_MIN - BLOCK_GAP_PX, 18),
+              }}
+            />
           )}
 
           {placed.map(({ session, startMin, durMin, endMin }, blockIndex) => {

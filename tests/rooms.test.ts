@@ -1,10 +1,17 @@
+import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { describe, expect, it } from 'vitest';
-import { roomHasInfo, roomNote, seatsLabel, type RoomFactsInput } from '../web/src/lib/rooms.js';
+import {
+  bookingRules,
+  roomHasInfo,
+  roomNote,
+  seatsLabel,
+  type RoomFactsInput,
+} from '../web/src/lib/rooms.js';
 
 const room = (over: Partial<RoomFactsInput> = {}): RoomFactsInput => ({
   capacity: null,
   description: '',
-  openBooking: false,
+  booking: bookingFromOpenFlag(false),
   ...over,
 });
 
@@ -52,10 +59,35 @@ describe('roomHasInfo', () => {
     // is in the app and reachable from nowhere.
     expect(roomHasInfo(room({ description: 'Past the café' }))).toBe(true);
     expect(roomHasInfo(room({ capacity: 40 }))).toBe(true);
-    expect(roomHasInfo(room({ openBooking: true }))).toBe(true);
+    expect(roomHasInfo(room({ booking: bookingFromOpenFlag(true) }))).toBe(true);
   });
 
   it('counts a deliberate zero capacity, which is a real thing to say', () => {
     expect(roomHasInfo(room({ capacity: 0 }))).toBe(true);
+  });
+});
+
+describe('bookingRules', () => {
+  const label = (date: string) => date;
+
+  it('says nothing when only organisers place sessions there', () => {
+    expect(bookingRules(room(), 'attendee', label)).toEqual([]);
+  });
+
+  it('is one sentence when both roles have the same hours', () => {
+    expect(bookingRules(room({ booking: bookingFromOpenFlag(true) }), 'guest', label)).toEqual([
+      'Guests and speakers may schedule their own sessions here.',
+    ]);
+  });
+
+  it('gives the usual hours and each day that differs', () => {
+    const user = {
+      startMin: 14 * 60,
+      endMin: 18 * 60,
+      windows: [{ date: '2026-05-02', startMin: 9 * 60, endMin: 12 * 60 }],
+    };
+    expect(bookingRules(room({ booking: { user, speaker: null } }), 'attendee', label)).toEqual([
+      'Attendees may schedule their own sessions here, 14:00–18:00. 2026-05-02: 09:00–12:00.',
+    ]);
   });
 });

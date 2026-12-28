@@ -1,6 +1,8 @@
+import { mayBook } from '@shared/roomBooking';
 import type {
   ContributionDto,
   PersonDto,
+  ProposalCommentDto,
   ProposalDto,
   Role,
   RoomDto,
@@ -93,15 +95,15 @@ export const canRemoveContribution = (
     (can(v.permissions, v.role, 'contribution.delete_own') && c.createdBy === v.identityId));
 
 /** An organiser places anywhere; anyone else needs the capability *and* a
- *  room that is open for booking, or the form would offer no room at all. */
+ *  room their role may book, or the form would offer no room at all. */
 export const canCreateSession = (
   v: Viewer,
-  rooms: readonly Pick<RoomDto, 'openBooking'>[],
+  rooms: readonly Pick<RoomDto, 'booking'>[],
   archived: boolean,
 ): boolean =>
   !archived &&
   can(v.permissions, v.role, 'session.create_open') &&
-  (v.role === 'admin' || rooms.some((r) => r.openBooking));
+  (v.role === 'admin' || rooms.some((r) => mayBook(r, v.role)));
 
 export const canPitch = (v: Viewer, archived: boolean): boolean =>
   !archived && can(v.permissions, v.role, 'proposal.create');
@@ -117,6 +119,25 @@ export const canManageProposal = (
   p.placedSessionId === null &&
   (v.role === 'admin' ||
     (can(v.permissions, v.role, 'proposal.create') && p.createdBy === v.identityId));
+
+/** Writing in a pitch's discussion. Closed once the pitch is on the grid: the
+ *  session has notes and questions of its own. */
+export const canDiscussPitch = (
+  p: Pick<ProposalDto, 'placedSessionId'>,
+  v: Viewer,
+  archived: boolean,
+): boolean =>
+  !archived && p.placedSessionId === null && can(v.permissions, v.role, 'proposal.comment');
+
+/** Taking a comment back: its author, given the capability, or an organiser. */
+export const canRemovePitchComment = (
+  c: Pick<ProposalCommentDto, 'createdBy'>,
+  v: Viewer,
+  archived: boolean,
+): boolean =>
+  !archived &&
+  (v.role === 'admin' ||
+    (can(v.permissions, v.role, 'proposal.comment') && c.createdBy === v.identityId));
 
 export const canVote = (v: Viewer): boolean => can(v.permissions, v.role, 'proposal.vote');
 

@@ -1,6 +1,36 @@
+import type { ComponentType, ReactNode } from 'react';
 import type { RoomDto, TrackDto } from '@shared/types';
 import { windowLabel, type DayWindow } from '@shared/trackHours';
-import { roomNote, seatsLabel } from '../lib/rooms';
+import { CalendarIcon, ClockIcon, SeatIcon } from '../components/icons';
+import { bookingLines, roomNote, seatsLabel } from '../lib/rooms';
+
+/** The panel's sections, one under the other with a rule between them. */
+function InfoSections({ children }: { children: ReactNode }) {
+  return (
+    <div className="divide-y divide-stone-200 dark:divide-stone-700 [&>*]:py-2.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      {children}
+    </div>
+  );
+}
+
+/** A section that is a fact, with the icon that says which kind. */
+function InfoFact({
+  icon: Icon,
+  children,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex gap-2">
+      {/* As tall as a line of the text beside it, so the two are centred. */}
+      <span className="flex h-[1.625em] shrink-0 items-center text-stone-500 dark:text-stone-400">
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">{children}</div>
+    </div>
+  );
+}
 
 /**
  * Everything about a room, in one place: the organiser's directions first,
@@ -13,15 +43,36 @@ import { roomNote, seatsLabel } from '../lib/rooms';
  * the schedule. The card is a name now, and everything about the room is
  * behind the ⓘ.
  */
-export function RoomInfo({ room }: { room: RoomDto }) {
+export function RoomInfo({
+  room,
+  day,
+  attendeeLabel,
+}: {
+  room: RoomDto;
+  /** The date in view: a room's booking hours can differ by day. */
+  day: string;
+  /** What this event calls the attendee role. */
+  attendeeLabel: string;
+}) {
   const note = roomNote(room);
   const seats = seatsLabel(room.capacity);
+  const booking = bookingLines(room, day, attendeeLabel);
   return (
-    <div className="space-y-1.5">
+    <InfoSections>
       {note && <p className="whitespace-pre-line">{note}</p>}
-      {seats && <p>{seats}</p>}
-      {room.openBooking && <p>Attendees may schedule their own sessions here.</p>}
-    </div>
+      {seats && (
+        <InfoFact icon={SeatIcon}>
+          <p>{seats}</p>
+        </InfoFact>
+      )}
+      {booking.length > 0 && (
+        <InfoFact icon={CalendarIcon}>
+          {booking.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </InfoFact>
+      )}
+    </InfoSections>
   );
 }
 
@@ -52,13 +103,15 @@ export function TrackInfo({
 }) {
   const ownDay = track.windows.some((w) => w.date === day);
   return (
-    <div className="space-y-1.5">
+    <InfoSections>
       {/* The organiser's words first: a reader who tapped the button wants to
           know what the strand is, and the facts are a footnote to that. */}
       {note && <p className="whitespace-pre-line">{note}</p>}
-      <p>{count} in the programme, every day counted.</p>
+      <InfoFact icon={CalendarIcon}>
+        <p>{count} in the programme, every day counted.</p>
+      </InfoFact>
       {hours && (
-        <>
+        <InfoFact icon={ClockIcon}>
           <p>
             Today takes sessions <span className="tabular-nums">{windowLabel(hours)}</span>. That is
             a rule: a session outside it is refused, unless an organiser places it.
@@ -70,8 +123,8 @@ export function TrackInfo({
               {track.windows.map((w) => `${w.date} ${windowLabel(w)}`).join(', ')}.
             </p>
           )}
-        </>
+        </InfoFact>
       )}
-    </div>
+    </InfoSections>
   );
 }

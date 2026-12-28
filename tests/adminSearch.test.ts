@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ADMIN_SETTINGS, ADMIN_TABS, findSettings, tabLabel } from '../web/src/lib/adminSearch.js';
+import {
+  ADMIN_SETTINGS,
+  ADMIN_TABS,
+  findSettings,
+  settingPlace,
+  tabLabel,
+} from '../web/src/lib/adminSearch.js';
 
 /**
  * Manage Event is eight tabs of unrelated jobs, so knowing what you want to
@@ -80,6 +86,41 @@ describe('the index and the page agree', () => {
     const inPage = [...admin.matchAll(/<SettingAnchor id="([a-z-]+)"/g)].map((m) => m[1]);
     expect(inPage.length).toBeGreaterThan(0);
     for (const id of inPage) expect(claimed).toContain(id);
+  });
+
+  it('files every setting under a group heading the page has, in page order', () => {
+    // The search result names the group, so a group the page does not show
+    // would send an organiser looking for a heading that is not there.
+    const titles = [...admin.matchAll(/<FieldGroup\s+title="([^"]+)"/g)].map((m) => m[1]);
+    expect(titles).toEqual([
+      'Event',
+      'Dates and hours',
+      'Schedule display',
+      'Participation',
+      'Passwords',
+      'Audit log',
+    ]);
+    const fields = ADMIN_SETTINGS.filter((s) => s.tab === 'settings' && s.group !== undefined);
+    expect(fields.length).toBeGreaterThan(0);
+    for (const setting of fields) expect(titles, setting.id).toContain(setting.group);
+    // Grouped entries run in the order of the headings on the page.
+    const order = fields.map((s) => titles.indexOf(s.group as string));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Each anchor sits inside the group its entry names.
+    for (const setting of fields) {
+      const start = admin.search(new RegExp(`<FieldGroup\\s+title="${setting.group}"`));
+      const end = admin.indexOf('</FieldGroup>', start);
+      expect(admin.slice(start, end), setting.id).toContain(
+        `<SettingAnchor id="${setting.anchor}" flashed={flashed}>`,
+      );
+    }
+  });
+
+  it('says where a setting is: the tab, and the group when there is one', () => {
+    expect(settingPlace({ tab: 'settings', group: 'Dates and hours' })).toBe(
+      'Settings · Dates and hours',
+    );
+    expect(settingPlace({ tab: 'trash' })).toBe('Trash');
   });
 
   it('names every tab it sends people to', () => {

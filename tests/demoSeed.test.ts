@@ -62,6 +62,17 @@ describe('demo event seeding', () => {
     expect(total('session_tags')).toBeGreaterThan(0);
   });
 
+  it('defines formats, gives most sessions one, and replaces them too', () => {
+    seedDemoEvent(db);
+    seedDemoEvent(db, { replace: true });
+    const n = (sql: string): number => db.prepare<[], { n: number }>(sql).get()!.n;
+    expect(n('SELECT COUNT(*) AS n FROM session_formats')).toBe(5);
+    const all = n('SELECT COUNT(*) AS n FROM sessions');
+    const withFormat = n('SELECT COUNT(*) AS n FROM sessions WHERE format_id IS NOT NULL');
+    expect(withFormat).toBeGreaterThan(all / 2);
+    expect(withFormat).toBeLessThan(all);
+  });
+
   it('replaces a demo event that had Nostr on, queue rows included', () => {
     seedDemoEvent(db);
     const id = eventId(db)!;

@@ -141,9 +141,12 @@ describe('R22 · Default view', () => {
     // The width that stopped the label running under the chevron. jsdom has no
     // layout, so the class is the only thing here a machine can hold.
     expect(trigger.className).toContain('w-72');
-    expect(screen.getByText(/What someone sees before they pick a view\./).textContent).toContain(
-      'a chosen view travels in the link they share',
-    );
+    // The explanation is behind the ⓘ beside the label, not under the field.
+    expect(screen.queryByText(/What someone sees before they pick a view/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'About Default view' }));
+    expect(
+      (await screen.findByText(/What someone sees before they pick a view/)).textContent,
+    ).toContain('a chosen view travels in the link they share');
   });
 });
 

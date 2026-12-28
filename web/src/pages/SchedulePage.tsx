@@ -219,7 +219,7 @@ export function SchedulePage() {
   const columns = useMemo(() => {
     if (axis === 'room') {
       return (bundle?.rooms ?? []).map((room) => {
-        // The card is the room's name and nothing else. Seats, the booking
+        // The card is the room's name, and the name opens the room's page. Seats, the booking
         // permission and the directions are all the same kind of thing — facts
         // about a room — so they live together behind the ⓘ rather than being
         // split across a truncating second line and a panel.
@@ -227,7 +227,14 @@ export function SchedulePage() {
           id: room.id,
           name: room.name,
           color: room.color,
-          info: roomHasInfo(room) ? <RoomInfo room={room} /> : undefined,
+          href: `/e/${slug}/r/${room.id}`,
+          info: roomHasInfo(room) ? (
+            <RoomInfo
+              room={room}
+              day={day}
+              attendeeLabel={bundle?.event.userRoleLabel ?? 'attendee'}
+            />
+          ) : undefined,
         };
       });
     }
@@ -266,7 +273,15 @@ export function SchedulePage() {
       });
     }
     return cols;
-  }, [axis, bundle?.rooms, bundle?.tracks, bundle?.sessions, day, slug]);
+  }, [
+    axis,
+    bundle?.rooms,
+    bundle?.tracks,
+    bundle?.sessions,
+    bundle?.event.userRoleLabel,
+    day,
+    slug,
+  ]);
 
   const columnOf = useCallback(
     (session: SessionDto) => (axis === 'room' ? session.roomId : (session.trackId ?? UNTRACKED)),
@@ -468,6 +483,30 @@ export function SchedulePage() {
   );
 
   /**
+   * Past the first screenful of a day, the event bar, the week rail and the
+   * day strip are paying for themselves in room the grid wants: you are
+   * reading the afternoon, not choosing a day. They fold away and leave one
+   * row — search, filters, Now — and come back the moment you scroll to the
+   * top of the day again, or press the calendar button, which is the only way
+   * back that does not cost you your place in the day.
+   */
+  // Not while the tour runs: half its steps point at controls in the rows
+  // that fold away, and a folded row is still in the DOM, so the tour would
+  // cut its hole around the empty place where a button is not.
+  const foldable = !fullPage && !tourOpen;
+
+  const {
+    folded,
+    foldMoving,
+    pastTop,
+    foldedRows,
+    toggleChrome,
+    holdOpen,
+    jumpToTop,
+    debug: foldDebug,
+  } = useHeaderFold({ foldable, calRef, mainRef, roomCount: bundle?.rooms.length, day, view });
+
+  /**
    * A schedule opened while the event is running should open at the current
    * time. The day already defaults to today; without this the grid still
    * started at the day's first hour, so anyone arriving mid-afternoon had to
@@ -495,9 +534,12 @@ export function SchedulePage() {
         el.scrollTop = (nowMin - event.dayStartMin) * PX_PER_MIN - el.clientHeight / 2;
       }
       document.getElementById('now-anchor')?.scrollIntoView({ block: 'center' });
+      // The page moved, not the reader: the header they have not seen yet
+      // stays open until they scroll on.
+      holdOpen();
     });
     return () => cancelAnimationFrame(raf);
-  }, [data.status, event, filters.day, nowMin, sessionId]);
+  }, [data.status, event, filters.day, holdOpen, nowMin, sessionId]);
 
   const jumpToNow = useCallback(() => {
     if (today && days.includes(today)) filters.set({ day: today });
@@ -515,29 +557,6 @@ export function SchedulePage() {
         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }, [days, event, filters, timezone, today]);
-
-  /**
-   * Past the first screenful of a day, the event bar, the week rail and the
-   * day strip are paying for themselves in room the grid wants: you are
-   * reading the afternoon, not choosing a day. They fold away and leave one
-   * row — search, filters, Now — and come back the moment you scroll to the
-   * top of the day again, or press the calendar button, which is the only way
-   * back that does not cost you your place in the day.
-   */
-  // Not while the tour runs: half its steps point at controls in the rows
-  // that fold away, and a folded row is still in the DOM, so the tour would
-  // cut its hole around the empty place where a button is not.
-  const foldable = !fullPage && !tourOpen;
-
-  const {
-    folded,
-    foldMoving,
-    pastTop,
-    foldedRows,
-    toggleChrome,
-    jumpToTop,
-    debug: foldDebug,
-  } = useHeaderFold({ foldable, calRef, mainRef, roomCount: bundle?.rooms.length, day, view });
 
   /**
    * Moving to another day, from the day strip or the button at the end of a
@@ -658,6 +677,7 @@ export function SchedulePage() {
             bookableRun({
               viewer,
               room: bundle.rooms.find((r) => r.id === roomId),
+              day,
               startMin,
               dayEndMin: event.dayEndMin,
               claims: slotClaims,
@@ -665,6 +685,14 @@ export function SchedulePage() {
             }),
           onAdd: (roomId: number, startMin: number, durMin: number) =>
             setEditing({ at: { roomId, startMin, durMin } }),
+          pending:
+            editing?.at && !editing.session
+              ? {
+                  columnId: editing.at.roomId,
+                  startMin: editing.at.startMin,
+                  durMin: editing.at.durMin,
+                }
+              : undefined,
         }
       : undefined;
   const canStar = canStarSessions(viewer);
@@ -1078,8 +1106,9 @@ export function SchedulePage() {
       {fullPage && selected ? (
         /* The scroller is the full width and the column is inside it: with the
            width on <main> itself the scrollbar sat at the column's edge, in
-           the middle of a wide window. */
-        <main className="flex-1 overflow-y-auto">
+           the middle of a wide window. `relative` for the reason given on the
+           other <main>, below. */
+        <main className="relative flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-4">
             {/* The way back, and nothing beside it. The + Session control rode
               along here for a while; this page is for reading one session,
@@ -1096,6 +1125,7 @@ export function SchedulePage() {
               slug={slug}
               rooms={bundle.rooms}
               tags={bundle.tags}
+              tracks={bundle.tracks}
               formats={bundle.formats}
               people={bundle.people}
               contributions={data.contributions[selected.id]}
@@ -1125,7 +1155,11 @@ export function SchedulePage() {
       ) : (
         <main
           ref={mainRef}
-          className="mx-auto flex w-full min-h-0 max-w-6xl flex-1 flex-col overflow-y-auto px-0 sm:px-4"
+          // `relative` so that anything absolutely positioned in here, which
+          // includes every `sr-only` label, is contained by this scroller.
+          // Without it such an element is laid out against the document and
+          // stretches it, and the page scrolls on past the end of the day.
+          className="relative mx-auto flex w-full min-h-0 max-w-6xl flex-1 flex-col overflow-y-auto px-0 sm:px-4"
         >
           {showClashBanner && (
             <div className="mx-4 mt-2 shrink-0 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-100 dark:bg-amber-950/60 p-3 text-amber-900 dark:text-amber-200 sm:mx-0">
@@ -1206,6 +1240,9 @@ export function SchedulePage() {
             </div>
           ) : (
             <ListView
+              tracks={bundle.tracks}
+              formats={bundle.formats}
+              colorSetting={bundle.event.sessionColor}
               rooms={bundle.rooms}
               tags={bundle.tags}
               showOfficialBadge={event.showOfficialBadge}
@@ -1280,6 +1317,7 @@ export function SchedulePage() {
           slug={slug}
           rooms={bundle.rooms}
           tags={bundle.tags}
+          tracks={bundle.tracks}
           formats={bundle.formats}
           people={bundle.people}
           contributions={data.contributions[selected.id]}

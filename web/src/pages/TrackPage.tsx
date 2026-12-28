@@ -1,19 +1,17 @@
 import { useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import type { SessionDto, TrackDto } from '@shared/types';
+import { useParams } from 'react-router-dom';
+import type { TrackDto } from '@shared/types';
 import { fmtMinute, windowLabel } from '@shared/trackHours';
 import { EventBar } from '../components/EventBar';
 import { Login } from '../components/Login';
-import { SessionResultRow } from '../components/SearchBox';
+import { SESSIONS, SessionDays, sessionsByDay } from '../components/SessionDays';
 import { BackLink, EmptyState, Spinner } from '../components/ui';
 import { api } from '../lib/api';
-import { dayLabel, place, todayInZone } from '../lib/format';
+import { dayLabel, todayInZone } from '../lib/format';
 import { plural } from '../lib/plural';
 import { trackNote } from '../lib/tracks';
 import { useEventData } from '../lib/useEventData';
 import { useMe } from '../lib/useMe';
-
-const SESSIONS = { one: 'session', other: 'sessions' };
 
 /**
  * One track, every day of it, as a list.
@@ -25,14 +23,9 @@ const SESSIONS = { one: 'session', other: 'sessions' };
  * column's name opens onto: what the strand is for in the organiser's words,
  * the hours it keeps, and its sessions in running order grouped by day, the
  * way the search page groups its results.
- *
- * Opening a session hands off to the schedule with `day` set, so the grid
- * lands on the right day with the session's sheet open, exactly as search
- * does.
  */
 export function TrackPage() {
   const { slug = '', trackId = '' } = useParams();
-  const navigate = useNavigate();
   const { me } = useMe();
   const data = useEventData(slug);
 
@@ -44,27 +37,17 @@ export function TrackPage() {
   const id = Number(trackId);
   const track: TrackDto | undefined = bundle?.tracks.find((t) => t.id === id);
 
-  /** The track's sessions in running order, grouped by the day they sit on. */
-  const byDay = useMemo(() => {
-    if (!bundle || !track) return [];
-    const groups = new Map<string, SessionDto[]>();
-    const sessions = bundle.sessions
-      .filter((s) => s.trackId === track.id)
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    for (const session of sessions) {
-      const { date } = place(session, timezone);
-      const list = groups.get(date);
-      if (list) list.push(session);
-      else groups.set(date, [session]);
-    }
-    return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [bundle, track, timezone]);
+  const byDay = useMemo(
+    () =>
+      bundle && track
+        ? sessionsByDay(
+            bundle.sessions.filter((s) => s.trackId === track.id),
+            timezone,
+          )
+        : [],
+    [bundle, track, timezone],
+  );
   const total = byDay.reduce((n, [, sessions]) => n + sessions.length, 0);
-
-  const openSession = (session: SessionDto) => {
-    const date = place(session, timezone).date;
-    navigate(`/e/${slug}/s/${session.id}?day=${date}`);
-  };
 
   if (data.status === 'loading') return <Spinner label="Loading schedule…" />;
   if (data.status === 'login page') {
@@ -161,38 +144,13 @@ export function TrackPage() {
         {byDay.length === 0 ? (
           <EmptyState>Nothing is on this track yet.</EmptyState>
         ) : (
-          <div className="mt-6 space-y-6">
-            {byDay.map(([date, sessions]) => {
-              const label = dayLabel(date, today);
-              return (
-                <section key={date}>
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                    {label.top} {label.sub}
-                    <span className="ms-1.5 font-normal normal-case tracking-normal">
-                      · {plural(sessions.length, SESSIONS)}
-                    </span>
-                  </h2>
-                  <ul className="space-y-1.5">
-                    {sessions.map((session) => (
-                      <li
-                        key={session.id}
-                        className="rounded-xl border border-stone-200 bg-white shadow-xs hover:shadow-sm dark:border-stone-700 dark:bg-stone-900"
-                      >
-                        <SessionResultRow
-                          session={session}
-                          rooms={bundle.rooms}
-                          timezone={timezone}
-                          today={today}
-                          terms={[]}
-                          onSelect={() => openSession(session)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
+          <SessionDays
+            slug={slug}
+            byDay={byDay}
+            rooms={bundle.rooms}
+            timezone={timezone}
+            today={today}
+          />
         )}
       </main>
     </div>

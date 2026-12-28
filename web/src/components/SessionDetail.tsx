@@ -18,6 +18,7 @@ import type {
   SessionDto,
   FormatDto,
   TagDto,
+  TrackDto,
 } from '@shared/types';
 import { fmtInstant, fmtMin, place, relativeTime } from '../lib/format';
 import { renderMarkdown } from '../lib/markdown';
@@ -57,6 +58,8 @@ export interface SessionDetailProps {
   slug: string;
   rooms: RoomDto[];
   tags: TagDto[];
+  /** Every track the event defines, to name the one this session is on. */
+  tracks: TrackDto[];
   /** Every format the event defines, to name the one this session wears. */
   formats: FormatDto[];
   /** Everyone in the event, so a comment author and an `@username` mention can
@@ -115,6 +118,7 @@ export function SessionDetail({
   slug,
   rooms,
   tags,
+  tracks,
   formats,
   people,
   contributions,
@@ -321,6 +325,30 @@ export function SessionDetail({
     </div>
   );
 
+  // The room and the track each open their own page. Quiet links, in the colour
+  // of the text around them: they are facts about the session first.
+  const placeLink = 'hover:underline focus-visible:underline';
+  const roomLink = room ? (
+    <Link to={`/e/${slug}/r/${room.id}`} className={placeLink}>
+      {room.name}
+    </Link>
+  ) : (
+    'unknown room'
+  );
+  // Named only when there is one: most events have no tracks, and "no track"
+  // would be a line about nothing.
+  const track = tracks.find((t) => t.id === session.trackId);
+  const trackLink = track ? (
+    <Link to={`/e/${slug}/t/${track.id}`} title={`Track: ${track.name}`} className={placeLink}>
+      <span
+        aria-hidden="true"
+        className="me-1 inline-block h-2 w-2 rounded-full"
+        style={{ background: track.color }}
+      />
+      {track.name}
+    </Link>
+  ) : null;
+
   const format = formats.find((f) => f.id === session.formatId);
   const formatLabel = format ? <FormatLabel color={format.color}>{format.name}</FormatLabel> : null;
 
@@ -367,7 +395,8 @@ export function SessionDetail({
           {formatLabel}
         </div>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          {dayText} · {fmtMin(startMin)}–{fmtMin(endMin)} · {room?.name ?? 'unknown room'} ·{' '}
+          {dayText} · {fmtMin(startMin)}–{fmtMin(endMin)} · {roomLink} ·{' '}
+          {trackLink && <>{trackLink} · </>}
           {speakers}
         </p>
         {/* The speakers are who gives a session; who booked the slot is often
@@ -711,7 +740,11 @@ export function SessionDetail({
           </h1>
           {formatLabel}
         </div>
-        <dl className="mt-5 grid divide-y divide-stone-200 border-y border-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-4 dark:divide-stone-700 dark:border-stone-700">
+        <dl
+          className={`mt-5 grid divide-y divide-stone-200 border-y border-stone-200 sm:divide-x sm:divide-y-0 sm:py-4 dark:divide-stone-700 dark:border-stone-700 ${
+            trackLink ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+          }`}
+        >
           <div className={fact}>
             <dt className={factLabel}>When</dt>
             <dd className={`${factValue} tabular-nums`}>
@@ -720,8 +753,14 @@ export function SessionDetail({
           </div>
           <div className={fact}>
             <dt className={factLabel}>Where</dt>
-            <dd className={factValue}>{room?.name ?? 'unknown room'}</dd>
+            <dd className={factValue}>{roomLink}</dd>
           </div>
+          {trackLink && (
+            <div className={fact}>
+              <dt className={factLabel}>Track</dt>
+              <dd className={factValue}>{trackLink}</dd>
+            </div>
+          )}
           <div className={fact}>
             <dt className={factLabel}>
               {pluralForm(session.speakers.length, { one: 'Speaker', other: 'Speakers' })}

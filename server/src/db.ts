@@ -33,11 +33,21 @@ export interface EventRow {
   /** 1 = this event runs a pitch board. On by default; turning it off hides the
    *  board rather than deleting it — see migration 018. */
   pitches_enabled: number;
+  /** 1 = each pitch carries a discussion. On by default; off hides the
+   *  threads and refuses new comments — see migration 034. */
+  pitch_discussions_enabled: number;
+  /** 'interest' or 'quadratic'; read through `parsePitchVoting`. Migration 035. */
+  pitch_voting: string;
+  /** Credits each person has in the quadratic mode. */
+  pitch_vote_credits: number;
   /** Id of the design the event is shown in; read through `parseDesign`,
    *  never trusted as stored. See migration 033. */
   design: string;
   /** 1 = a person may pick another design for themselves. */
   design_overridable: number;
+  /** Where the list view takes a session's colour from; read through
+   *  `parseSessionColor`. See migration 035. */
+  session_color: string;
   created_at: string;
   /** The Telegram group this event announces into, or null. TEXT because a
    *  supergroup id is a large negative number — see migration 023. */
@@ -133,9 +143,29 @@ export interface RoomRow {
   description: string;
   capacity: number | null;
   color: string;
-  open_booking: number;
+  /** Attendees may book this room (the attendee role is `user`). */
+  book_user: number;
+  /** Speakers may book this room. Independent of `book_user`. */
+  book_speaker: number;
+  /** The hours each role may book between, local minutes-of-day. Both null =
+   *  any hour; written as a pair, and cleared when the role's switch is off. */
+  user_start_min: number | null;
+  user_end_min: number | null;
+  speaker_start_min: number | null;
+  speaker_end_min: number | null;
   sort_order: number;
   deleted_at: string | null;
+}
+
+/** One day on which a role books a room between different hours. */
+export interface RoomWindowRow {
+  id: number;
+  room_id: number;
+  role: 'user' | 'speaker';
+  date: string;
+  start_min: number;
+  end_min: number;
+  created_at: string;
 }
 
 export interface TagRow {
@@ -276,6 +306,17 @@ export interface TrackWindowRow {
   start_min: number;
   end_min: number;
   created_at: string;
+}
+
+/** One comment in a pitch's discussion — see migration 034. */
+export interface ProposalCommentRow {
+  id: number;
+  proposal_id: number;
+  body: string;
+  created_by: number;
+  created_at: string;
+  hidden: number;
+  deleted_at: string | null;
 }
 
 export interface ContributionRow {

@@ -116,7 +116,8 @@ export function broadcastMerge(
   if (result.rekeyed.proposalIds.length > 0) {
     const changed = new Set(result.rekeyed.proposalIds);
     for (const proposal of loadProposalDtos(db, eventId, viewerIdentityId)) {
-      if (changed.has(proposal.id)) broker.publish(slug, 'proposal.updated', proposal);
+      if (changed.has(proposal.id))
+        broker.publish(slug, 'proposal.updated', { ...proposal, myVotes: 0 });
     }
   }
   for (const sessionId of new Set([...result.movedSessions, ...result.rekeyed.sessionIds])) {

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * A track's column card is one button: press it anywhere and the track's
- * page opens, and it lifts under the pointer to say so. The ⓘ inside it
+ * A column card is one button: press it anywhere and the track's or the
+ * room's page opens, and it lifts under the pointer to say so. The ⓘ inside it
  * keeps its own job. Layout and composition, so there is no DOM here; the
  * page it opens is mounted for real in routes.test.tsx.
  */
@@ -17,12 +17,12 @@ const card = calendar.slice(
   calendar.indexOf('export interface CalendarProps'),
 );
 
-describe('a track column card', () => {
+describe('a column card', () => {
   it('is the link, whole, with a hover to say so', () => {
     // The anchor is the name; its `after` layer covers the card.
     expect(card).toContain("after:absolute after:inset-0 after:rounded-lg after:content-['']");
     expect(card).toContain('hover:shadow-md hover:brightness-95');
-    // Only with somewhere to go — a room card is a name and stays flat.
+    // Only with somewhere to go.
     expect(card).toMatch(/column\.href\s*\?\s*'transition-\[box-shadow,filter\]/);
   });
 
@@ -37,6 +37,7 @@ describe('a track column card', () => {
   it('is the name alone, and says everything else behind the ⓘ', () => {
     expect(calendar).not.toContain('column.detail');
     expect(schedule).toContain('href: `/e/${slug}/t/${track.id}`');
+    expect(schedule).toContain('href: `/e/${slug}/r/${room.id}`');
     expect(columnInfo).toContain('in the programme, every day counted');
     expect(schedule).not.toContain('detail: (');
   });

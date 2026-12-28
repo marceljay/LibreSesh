@@ -15,6 +15,7 @@ import type { Db } from './db.js';
 import { ROOM_COLORS } from './shared/roomColors.js';
 import { newIdentityToken, newPublicId } from './identity.js';
 import { ensureOwnProfile } from './people.js';
+import { TAG_COLORS } from './shared/tagColors.js';
 import { localDate, zonedTimeToUtc } from './shared/time.js';
 
 export const DEMO_SLUG = 'democonf-2026';
@@ -88,6 +89,18 @@ const TAGS = [
   { name: 'Beginner', color: '#C25FA3' },
   { name: 'Governance', color: '#8A8A5C' },
 ];
+
+/** What kinds of session a demo event runs, in the palette a new format gets. */
+const FORMATS = ['Keynote', 'Talk', 'Workshop', 'Lightning talks', 'Discussion'];
+
+/** A format the title does not contradict. By position rather than `rand()`,
+ *  which would shift every pick after it and reshuffle the programme. */
+function formatNameFor(title: string, index: number): string {
+  if (/keynote/i.test(title)) return 'Keynote';
+  if (/^lightning/i.test(title)) return 'Lightning talks';
+  if (/circle|retrospective|together/i.test(title)) return 'Discussion';
+  return index % 3 === 2 ? 'Workshop' : 'Talk';
+}
 
 /** Only seeded for a long event: a two-day unconference has no strands to
  *  speak of, and with no tracks the schedule never mentions them. */
@@ -262,14 +275,24 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
         'DELETE FROM contributions WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
       ).run(prior.id);
       db.prepare(
+        'DELETE FROM proposal_comments WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
+      ).run(prior.id);
+      db.prepare(
+        'DELETE FROM proposal_votes WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
+      ).run(prior.id);
+      db.prepare(
         'DELETE FROM proposal_interest WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
       ).run(prior.id);
       db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM sessions WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM people WHERE event_id = ?').run(prior.id);
+      db.prepare(
+        'DELETE FROM room_windows WHERE room_id IN (SELECT id FROM rooms WHERE event_id = ?)',
+      ).run(prior.id);
       db.prepare('DELETE FROM rooms WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM tags WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM tracks WHERE event_id = ?').run(prior.id);
+      db.prepare('DELETE FROM session_formats WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM breaks WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM event_permissions WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM event_identities WHERE event_id = ?').run(prior.id);
@@ -308,7 +331,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       Number(
         db
           .prepare(
-            'INSERT INTO rooms (event_id, name, description, capacity, color, open_booking, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO rooms (event_id, name, description, capacity, color, book_user, book_speaker, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
           )
           .run(
             eventId,
@@ -316,6 +339,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
             room.description,
             room.capacity,
             ROOM_COLORS[i % ROOM_COLORS.length],
+            room.openBooking,
             room.openBooking,
             i,
           ).lastInsertRowid,
@@ -329,6 +353,19 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           .prepare('INSERT INTO tags (event_id, name, color) VALUES (?, ?, ?)')
           .run(eventId, tag.name, tag.color).lastInsertRowid,
       ),
+    );
+
+    const formatIds = new Map(
+      FORMATS.map((name, i) => [
+        name,
+        Number(
+          db
+            .prepare(
+              'INSERT INTO session_formats (event_id, name, color, sort_order) VALUES (?, ?, ?, ?)',
+            )
+            .run(eventId, name, TAG_COLORS[i % TAG_COLORS.length], i).lastInsertRowid,
+        ),
+      ]),
     );
 
     // Lunch every day, and one dinner on the opening evening: the two shapes a
@@ -400,9 +437,9 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
 
     const insertSession = db.prepare(
       `INSERT INTO sessions
-        (event_id, room_id, track_id, type, title, description, speaker,
+        (event_id, room_id, track_id, format_id, type, title, description, speaker,
          starts_at, ends_at, created_by, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?)`,
     );
     const insertSessionSpeaker = db.prepare(
       'INSERT INTO session_speakers (session_id, person_id, sort_order) VALUES (?, ?, ?)',
@@ -426,6 +463,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       for (const roomId of officialRooms) {
         let minute = 9 * 60;
         while (minute < 17 * 60 && (long || titleIndex < OFFICIAL_TITLES.length)) {
+          const title = OFFICIAL_TITLES[titleIndex % OFFICIAL_TITLES.length] as string;
           const durationMin = pick([45, 60, 60, 90]);
           const startsAt = zonedTimeToUtc(day, minute, TIMEZONE);
           const endsAt = zonedTimeToUtc(day, minute + durationMin, TIMEZONE);
@@ -436,8 +474,9 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
               // A sixth are left off a track, so the "Unassigned" column has
               // something to hold.
               trackIds.length && rand() > 0.17 ? pick(trackIds) : null,
+              formatIds.get(formatNameFor(title, titleIndex)) ?? null,
               'official',
-              OFFICIAL_TITLES[titleIndex % OFFICIAL_TITLES.length],
+              title,
               'A short description of the session. Written in **markdown**, rendered safely.',
               startsAt.toISOString(),
               endsAt.toISOString(),
@@ -476,6 +515,8 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           eventId,
           openRoomId,
           null,
+          // Every third one says nothing about its kind, as people do.
+          i % 3 === 2 ? null : (formatIds.get(i % 3 === 0 ? 'Workshop' : 'Discussion') ?? null),
           'open',
           title,
           'Proposed on the day. Turn up, or do not.',

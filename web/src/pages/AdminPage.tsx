@@ -3,6 +3,21 @@ import { errorText } from '../lib/errorText';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_DESIGN, type Design, DESIGNS, designLabel, parseDesign } from '@shared/designs';
+import {
+  DEFAULT_SESSION_COLOR,
+  effectiveSessionColor,
+  parseSessionColor,
+  SESSION_COLORS,
+  type SessionColor,
+  sessionColorLabel,
+} from '@shared/sessionColor';
+import {
+  DEFAULT_VOTE_CREDITS,
+  PITCH_VOTING_MODES,
+  maxVotes,
+  parsePitchVoting,
+  type PitchVoting,
+} from '@shared/pitchVoting';
 import type { ViewMode } from '@shared/types';
 
 import { api } from '../lib/api';
@@ -13,9 +28,10 @@ import { EventBar } from '../components/EventBar';
 import { TimeField } from '../components/TimeField';
 
 import { PasswordNote } from '../components/PasswordNote';
-import { TIER_NOTE } from '../../../server/src/shared/passwordAdvice';
+import { SETTINGS_INFO } from '../lib/settingsInfo';
 import {
   auditKeepField,
+  voteCreditsField,
   numberFieldMessage,
   parseNumberField,
   weekRailFromField,
@@ -58,6 +74,7 @@ import {
   NumberField,
   PrimaryButton,
   SecondaryButton,
+  FieldGroup,
   Section,
   Spinner,
   TextInput,
@@ -76,6 +93,17 @@ type TabId = AdminTabId;
 /** How long a jumped-to setting keeps its ring. Long enough to catch the eye
  *  after the scroll settles, short enough not to look like an error state. */
 const FLASH_MS = 1800;
+
+/** The line between one group of settings and the next. */
+const GROUP_RULE = 'border-t border-stone-200 pt-5 dark:border-stone-700';
+
+/** The two ways a board is voted on, as the Settings list names them. */
+const VOTING_LABELS: Record<PitchVoting, string> = {
+  interest: 'Interest — one click per pitch',
+  quadratic: 'Quadratic — a budget of credits',
+};
+
+const VOTES = { one: 'vote', other: 'votes' };
 
 /**
  * Marks a setting so the search box can scroll to it and ring it.
@@ -140,8 +168,12 @@ export function AdminPage() {
   const [defaultView, setDefaultView] = useState<ViewMode>('list');
   const [showOfficialBadge, setShowOfficialBadge] = useState(false);
   const [pitchesEnabled, setPitchesEnabled] = useState(true);
+  const [pitchDiscussionsEnabled, setPitchDiscussionsEnabled] = useState(true);
+  const [pitchVoting, setPitchVoting] = useState<PitchVoting>('interest');
+  const [pitchVoteCredits, setPitchVoteCredits] = useState(String(DEFAULT_VOTE_CREDITS));
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [designOverridable, setDesignOverridable] = useState(true);
+  const [sessionColor, setSessionColor] = useState<SessionColor>(DEFAULT_SESSION_COLOR);
   const [userRoleLabel, setUserRoleLabel] = useState('');
   const [viewerPassword, setViewerPassword] = useState('');
   const [userPassword, setUserPassword] = useState('');
@@ -184,13 +216,24 @@ export function AdminPage() {
     setDefaultView(saved.defaultView);
     setShowOfficialBadge(saved.showOfficialBadge);
     setPitchesEnabled(saved.pitchesEnabled);
+    setPitchDiscussionsEnabled(saved.pitchDiscussionsEnabled);
+    setPitchVoting(saved.pitchVoting);
+    setPitchVoteCredits(String(saved.pitchVoteCredits));
     setDesign(saved.design);
     setDesignOverridable(saved.designOverridable);
+    setSessionColor(saved.sessionColor);
     setUserRoleLabel(saved.userRoleLabel);
     setViewerPassword('');
     setUserPassword('');
     setAdminPassword('');
   }, []);
+
+  /** Tracks or formats chosen for the colour, and none defined. */
+  const colorFallsBack =
+    effectiveSessionColor(sessionColor, {
+      tracks: bundle?.tracks.length ?? 0,
+      formats: bundle?.formats.length ?? 0,
+    }) !== sessionColor;
 
   /**
    * Edits on the Settings tab that no Save has sent. Everything else on this
@@ -214,8 +257,12 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
+        pitchVoting,
+        pitchVoteCredits,
         design,
         designOverridable,
+        sessionColor,
         userRoleLabel,
         viewerPassword,
         userPassword,
@@ -359,6 +406,7 @@ export function AdminPage() {
 
   const parsedWeekRail = parseNumberField(weekRailFrom, weekRailFromField);
   const parsedAuditKeep = parseNumberField(auditKeep, auditKeepField);
+  const parsedVoteCredits = parseNumberField(pitchVoteCredits, voteCreditsField);
 
   /**
    * The first thing wrong with the settings form, or `null` when nothing is.
@@ -376,14 +424,22 @@ export function AdminPage() {
         ? fieldProblem('Group days into weeks past', parsedWeekRail.error)
         : parsedAuditKeep.error
           ? fieldProblem('Audit entries to keep', parsedAuditKeep.error)
-          : [viewerPassword, userPassword, adminPassword].some((pw) => pw && pw.length < 6)
-            ? 'Passwords must be at least 6 characters'
-            : null;
+          : parsedVoteCredits.error
+            ? fieldProblem('Credits per person', parsedVoteCredits.error)
+            : [viewerPassword, userPassword, adminPassword].some((pw) => pw && pw.length < 6)
+              ? 'Passwords must be at least 6 characters'
+              : null;
 
   const saveSettings = async () => {
     // The second and third clauses are the narrowing the first already
     // implies: `settingsProblem` is null only once both numbers parsed.
-    if (settingsProblem || parsedWeekRail.value === null || parsedAuditKeep.value === null) return;
+    if (
+      settingsProblem ||
+      parsedWeekRail.value === null ||
+      parsedAuditKeep.value === null ||
+      parsedVoteCredits.value === null
+    )
+      return;
     try {
       const updated = await api.updateSettings(slug, {
         name: name.trim(),
@@ -402,8 +458,12 @@ export function AdminPage() {
         defaultView,
         showOfficialBadge,
         pitchesEnabled,
+        pitchDiscussionsEnabled,
+        pitchVoting,
+        pitchVoteCredits: parsedVoteCredits.value,
         design,
         designOverridable,
+        sessionColor,
         ...(userRoleLabel.trim() ? { userRoleLabel: userRoleLabel.trim() } : {}),
         ...(viewerPassword ? { viewerPassword } : {}),
         ...(userPassword ? { userPassword } : {}),
@@ -541,251 +601,331 @@ export function AdminPage() {
         {tab === 'settings' && (
           <div role="tabpanel" id="admin-panel-settings" aria-labelledby="admin-tab-settings">
             <Section title="Event settings" className="mb-6">
-              <FormStack>
-                <SettingAnchor id="name" flashed={flashed}>
-                  <Field label="Name">
-                    <ControlShell>
-                      <TextInput value={name} onChange={(e) => setName(e.target.value)} />
-                    </ControlShell>
-                  </Field>
-                </SettingAnchor>
-                {/* Renaming an event is renaming its address, which sounds more
+              {/* Six groups, in the order an organiser meets the questions:
+                what the event is, when it runs, how its schedule looks, who
+                takes part, who gets in, and what is kept. One form and one
+                Save, because the unsaved-edits check covers the whole tab. */}
+              <FormStack className="gap-5">
+                <FieldGroup title="Event">
+                  <SettingAnchor id="name" flashed={flashed}>
+                    <Field label="Name">
+                      <ControlShell>
+                        <TextInput value={name} onChange={(e) => setName(e.target.value)} />
+                      </ControlShell>
+                    </Field>
+                  </SettingAnchor>
+                  {/* Renaming an event is renaming its address, which sounds more
                 dangerous than it is: roles are held against the event itself,
                 not its slug, so nobody is signed out or demoted — and the old
                 address goes on working rather than 404ing. The hint says both,
                 because an organiser who does not know that will not touch
                 this field. */}
-                <SettingAnchor id="slug" flashed={flashed}>
-                  <Field
-                    label="Slug"
-                    hint={
-                      slugField && slugField !== event?.slug
-                        ? `The event moves to /e/${slugField}. Everyone stays signed in with the role they have, and /e/${event?.slug} keeps working for links already shared.`
-                        : `Used in the URL: /e/${slugField || event?.slug}`
-                    }
-                  >
-                    <ControlShell>
-                      <TextInput
-                        value={slugField}
-                        onChange={(e) => setSlugField(slugify(e.target.value))}
-                      />
-                    </ControlShell>
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="when" flashed={flashed}>
-                  <FormGrid>
-                    <Field label="Start date">
-                      <ControlShell>
-                        <TextInput
-                          type="date"
-                          value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
-                        />
-                      </ControlShell>
-                    </Field>
-                    <Field label="End date">
-                      <ControlShell>
-                        <TextInput
-                          type="date"
-                          value={endDate}
-                          min={startDate}
-                          onChange={(e) => setEndDate(e.target.value)}
-                        />
-                      </ControlShell>
-                    </Field>
-                    <Field label="Day starts">
-                      <TimeField
-                        aria-label="Day starts"
-                        className="w-full"
-                        value={dayStart}
-                        onChange={setDayStart}
-                      />
-                    </Field>
-                    <Field label="Day ends">
-                      <TimeField
-                        aria-label="Day ends"
-                        className="w-full"
-                        value={dayEnd}
-                        onChange={setDayEnd}
-                      />
-                    </Field>
-                  </FormGrid>
-                </SettingAnchor>
-                <SettingAnchor id="week-rail" flashed={flashed}>
-                  <NumberField
-                    label="Group days into weeks past"
-                    hint={`Up to this many days the schedule shows one row of day tabs. Longer than this and they split into a rail of weeks. This event runs ${plural(eventDays, DAYS)}.`}
-                    spec={weekRailFromField}
-                    value={weekRailFrom}
-                    onChange={setWeekRailFrom}
-                    suffix={
-                      parsedWeekRail.value === null
-                        ? 'days'
-                        : eventDays > parsedWeekRail.value
-                          ? 'days · the rail is on for this event'
-                          : 'days · one row of tabs for this event'
-                    }
-                  />
-                </SettingAnchor>
-                <SettingAnchor id="default-view" flashed={flashed}>
-                  <Field
-                    label="Default view"
-                    hint="What someone sees before they pick a view. Everybody can still switch, and a chosen view travels in the link they share."
-                  >
-                    <Select
-                      value={defaultView}
-                      onValueChange={(v) => setDefaultView(v === 'cal' ? 'cal' : 'list')}
+                  <SettingAnchor id="slug" flashed={flashed}>
+                    <Field
+                      label="Slug"
+                      info={SETTINGS_INFO.slug}
+                      hint={
+                        slugField && slugField !== event?.slug
+                          ? `The event moves to /e/${slugField}. /e/${event?.slug} keeps working.`
+                          : `Used in the URL: /e/${slugField || event?.slug}`
+                      }
                     >
-                      {/* Wide enough for the longest option in full: at w-48 both
+                      <ControlShell>
+                        <TextInput
+                          value={slugField}
+                          onChange={(e) => setSlugField(slugify(e.target.value))}
+                        />
+                      </ControlShell>
+                    </Field>
+                  </SettingAnchor>
+                </FieldGroup>
+                <FieldGroup title="Dates and hours" className={GROUP_RULE}>
+                  <SettingAnchor id="when" flashed={flashed}>
+                    <FormGrid>
+                      <Field label="Start date">
+                        <ControlShell>
+                          <TextInput
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                          />
+                        </ControlShell>
+                      </Field>
+                      <Field label="End date">
+                        <ControlShell>
+                          <TextInput
+                            type="date"
+                            value={endDate}
+                            min={startDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                          />
+                        </ControlShell>
+                      </Field>
+                      <Field label="Day starts">
+                        <TimeField
+                          aria-label="Day starts"
+                          className="w-full"
+                          value={dayStart}
+                          onChange={setDayStart}
+                        />
+                      </Field>
+                      <Field label="Day ends">
+                        <TimeField
+                          aria-label="Day ends"
+                          className="w-full"
+                          value={dayEnd}
+                          onChange={setDayEnd}
+                        />
+                      </Field>
+                    </FormGrid>
+                  </SettingAnchor>
+                  <SettingAnchor id="week-rail" flashed={flashed}>
+                    <NumberField
+                      label="Group days into weeks past"
+                      hint={`This event runs ${plural(eventDays, DAYS)}.`}
+                      info={SETTINGS_INFO.weekRail}
+                      spec={weekRailFromField}
+                      value={weekRailFrom}
+                      onChange={setWeekRailFrom}
+                      suffix={
+                        parsedWeekRail.value === null
+                          ? 'days'
+                          : eventDays > parsedWeekRail.value
+                            ? 'days · the rail is on for this event'
+                            : 'days · one row of tabs for this event'
+                      }
+                    />
+                  </SettingAnchor>
+                </FieldGroup>
+                <FieldGroup title="Schedule display" className={GROUP_RULE}>
+                  <SettingAnchor id="default-view" flashed={flashed}>
+                    <Field label="Default view" info={SETTINGS_INFO.defaultView}>
+                      <Select
+                        value={defaultView}
+                        onValueChange={(v) => setDefaultView(v === 'cal' ? 'cal' : 'list')}
+                      >
+                        {/* Wide enough for the longest option in full: at w-48 both
                       ran under the chevron. */}
-                      <SelectTrigger aria-label="Default view" className="w-72">
-                        <SelectValue>
-                          {(v: string | null) =>
-                            v === 'cal'
-                              ? 'Calendar — a grid of rooms'
-                              : 'List — one column, in time order'
-                          }
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="list">List — one column, in time order</SelectItem>
-                        <SelectItem value="cal">Calendar — a grid of rooms</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="design" flashed={flashed}>
-                  <Field
-                    label="Design"
-                    hint="How this event looks to everyone who opens it. It applies inside the event only: the login page and the events list keep the standard design."
-                  >
-                    <Select value={design} onValueChange={(v) => setDesign(parseDesign(v))}>
-                      <SelectTrigger aria-label="Design" className="w-72">
-                        <SelectValue>
-                          {(v: string | null) => designLabel(parseDesign(v))}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DESIGNS.map((d) => (
-                          <SelectItem key={d.id} value={d.id}>
-                            {d.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="design-own-choice" flashed={flashed}>
-                  <Field
-                    label="Own choice of design"
-                    hint="On by default. A person's choice is kept in their own browser and changes nothing for anyone else. Turn it off to have everyone see the design above."
-                  >
-                    <Toggle
-                      checked={designOverridable}
-                      onChange={setDesignOverridable}
-                      label="Let people pick a different design for themselves, in their profile menu"
-                    />
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="official-badge" flashed={flashed}>
-                  <Field
-                    label="Mark the official programme"
-                    hint="Off by default. Turn it on where the schedule mixes an organiser's programme with sessions attendees put up themselves, and the difference is worth seeing at a glance. On an event where everything is official the badge says nothing, and on an open floor it is noise. A session's own panel always says which it is, either way."
-                  >
-                    <Toggle
-                      checked={showOfficialBadge}
-                      onChange={setShowOfficialBadge}
-                      label="Show an “Official” tag on grid blocks and list cards"
-                    />
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="pitches" flashed={flashed}>
-                  <Field
-                    label="Pitch board"
-                    hint="The unconference half: anyone proposes a session with no room or time, the room registers interest, and you place the popular ones on the grid. An event with a fixed programme turns it off and the button, the page and the pitch form all go. Turning it off hides the board, it never deletes it — the pitches, their interest and anything already placed from them keep, and come back untouched if you turn it on again."
-                  >
-                    <Toggle
-                      checked={pitchesEnabled}
-                      onChange={setPitchesEnabled}
-                      label="Let people pitch sessions"
-                    />
-                    {!pitchesEnabled && openPitches > 0 && (
-                      <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
-                        {plural(openPitches, { one: 'pitch is', other: 'pitches are' })} on the
-                        board and will be hidden, not deleted.
-                      </p>
-                    )}
-                  </Field>
-                </SettingAnchor>
-                <SettingAnchor id="audit-keep" flashed={flashed}>
-                  <NumberField
-                    label="Audit entries to keep"
-                    hint="The log in the Audit tab is append-only and nothing else prunes it. Past this many entries the oldest are dropped as new ones arrive. 0 keeps every entry forever."
-                    spec={auditKeepField}
-                    value={auditKeep}
-                    onChange={setAuditKeep}
-                    className="w-32"
-                    suffix={
-                      parsedAuditKeep.value === 0
-                        ? 'entries · keeping everything'
-                        : 'entries · older ones are dropped'
-                    }
-                  />
-                </SettingAnchor>
-                <SettingAnchor id="role-label" flashed={flashed}>
-                  <Field
-                    label="What you call your participants"
-                    hint="Shown on role badges and in prompts. “attendee”, “participant”, “member”…"
-                  >
-                    <ControlShell>
-                      <TextInput
-                        value={userRoleLabel}
-                        onChange={(e) => setUserRoleLabel(e.target.value)}
-                        maxLength={24}
+                        <SelectTrigger aria-label="Default view" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) =>
+                              v === 'cal'
+                                ? 'Calendar — a grid of rooms'
+                                : 'List — one column, in time order'
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="list">List — one column, in time order</SelectItem>
+                          <SelectItem value="cal">Calendar — a grid of rooms</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="design" flashed={flashed}>
+                    <Field label="Design" info={SETTINGS_INFO.design}>
+                      <Select value={design} onValueChange={(v) => setDesign(parseDesign(v))}>
+                        <SelectTrigger aria-label="Design" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) => designLabel(parseDesign(v))}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {DESIGNS.map((d) => (
+                            <SelectItem key={d.id} value={d.id}>
+                              {d.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="design-own-choice" flashed={flashed}>
+                    <Field label="Own choice of design" info={SETTINGS_INFO.designOwnChoice}>
+                      <Toggle
+                        checked={designOverridable}
+                        onChange={setDesignOverridable}
+                        label="Let people pick a different design for themselves, in their profile menu"
                       />
-                    </ControlShell>
-                  </Field>
-                </SettingAnchor>
-
-                <SettingAnchor id="passwords" flashed={flashed}>
-                  <div className="mt-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
-                      Change passwords
-                    </p>
-                    <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                      Leave blank to keep the current one.
-                    </p>
-                  </div>
-                  <FormGrid cols={3}>
-                    <Field label="Viewer" hint={TIER_NOTE.viewer}>
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="session-color" flashed={flashed}>
+                    <Field
+                      label="Session colours"
+                      hint={
+                        colorFallsBack
+                          ? `No ${sessionColor}s yet, so rooms are used until you add some.`
+                          : 'The colour behind the time in the list view.'
+                      }
+                      info={SETTINGS_INFO.sessionColor}
+                    >
+                      <Select
+                        value={sessionColor}
+                        onValueChange={(v) => setSessionColor(parseSessionColor(v))}
+                      >
+                        <SelectTrigger aria-label="Session colours" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) => sessionColorLabel(parseSessionColor(v))}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SESSION_COLORS.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="official-badge" flashed={flashed}>
+                    <Field label="Mark the official programme" info={SETTINGS_INFO.officialBadge}>
+                      <Toggle
+                        checked={showOfficialBadge}
+                        onChange={setShowOfficialBadge}
+                        label="Show an “Official” tag on grid blocks and list cards"
+                      />
+                    </Field>
+                  </SettingAnchor>
+                </FieldGroup>
+                <FieldGroup title="Participation" className={GROUP_RULE}>
+                  <SettingAnchor id="pitches" flashed={flashed}>
+                    <Field label="Pitch board" info={SETTINGS_INFO.pitches}>
+                      <Toggle
+                        checked={pitchesEnabled}
+                        onChange={setPitchesEnabled}
+                        label="Let people pitch sessions"
+                      />
+                      {!pitchesEnabled && openPitches > 0 && (
+                        <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">
+                          {plural(openPitches, { one: 'pitch is', other: 'pitches are' })} on the
+                          board and will be hidden, not deleted.
+                        </p>
+                      )}
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="pitch-discussions" flashed={flashed}>
+                    <Field label="Discussions on pitches" info={SETTINGS_INFO.pitchDiscussions}>
+                      <Toggle
+                        checked={pitchDiscussionsEnabled}
+                        onChange={setPitchDiscussionsEnabled}
+                        disabled={!pitchesEnabled}
+                        title={pitchesEnabled ? undefined : 'The pitch board is off'}
+                        label="Let people discuss a pitch"
+                      />
+                    </Field>
+                  </SettingAnchor>
+                  <SettingAnchor id="pitch-voting" flashed={flashed}>
+                    <Field label="Voting on pitches" info={SETTINGS_INFO.pitchVoting}>
+                      <Select
+                        value={pitchVoting}
+                        onValueChange={(v) => setPitchVoting(parsePitchVoting(v))}
+                        disabled={!pitchesEnabled}
+                      >
+                        <SelectTrigger aria-label="Voting on pitches" className="w-72">
+                          <SelectValue>
+                            {(v: string | null) => VOTING_LABELS[parsePitchVoting(v)]}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {PITCH_VOTING_MODES.map((mode) => (
+                            <SelectItem key={mode} value={mode}>
+                              {VOTING_LABELS[mode]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    {pitchVoting === 'quadratic' && (
+                      <div className="mt-4">
+                        <NumberField
+                          label="Credits per person"
+                          info={SETTINGS_INFO.pitchVoteCredits}
+                          spec={voteCreditsField}
+                          value={pitchVoteCredits}
+                          onChange={setPitchVoteCredits}
+                          className="w-32"
+                          suffix={
+                            parsedVoteCredits.value === null
+                              ? 'credits'
+                              : `credits · up to ${plural(maxVotes(parsedVoteCredits.value), VOTES)} on one pitch`
+                          }
+                        />
+                      </div>
+                    )}
+                  </SettingAnchor>
+                  <SettingAnchor id="role-label" flashed={flashed}>
+                    <Field
+                      label="What you call your participants"
+                      hint="Shown on role badges and in prompts. “attendee”, “participant”, “member”…"
+                    >
                       <ControlShell>
                         <TextInput
-                          value={viewerPassword}
-                          onChange={(e) => setViewerPassword(e.target.value)}
+                          value={userRoleLabel}
+                          onChange={(e) => setUserRoleLabel(e.target.value)}
+                          maxLength={24}
                         />
                       </ControlShell>
-                      <PasswordNote password={viewerPassword} name={name} slug={slug} />
                     </Field>
-                    <Field label={userRoleLabel.trim() || 'User'} hint={TIER_NOTE.user}>
-                      <ControlShell>
-                        <TextInput
-                          value={userPassword}
-                          onChange={(e) => setUserPassword(e.target.value)}
-                        />
-                      </ControlShell>
-                      <PasswordNote password={userPassword} name={name} slug={slug} />
-                    </Field>
-                    <Field label="Admin" hint={TIER_NOTE.admin}>
-                      <ControlShell>
-                        <TextInput
-                          value={adminPassword}
-                          onChange={(e) => setAdminPassword(e.target.value)}
-                        />
-                      </ControlShell>
-                      <PasswordNote password={adminPassword} name={name} slug={slug} />
-                    </Field>
-                  </FormGrid>
-                </SettingAnchor>
+                  </SettingAnchor>
+                </FieldGroup>
+                <FieldGroup
+                  title="Passwords"
+                  description="Leave blank to keep the current one."
+                  className={GROUP_RULE}
+                >
+                  <SettingAnchor id="passwords" flashed={flashed}>
+                    <FormGrid cols={3}>
+                      <Field label="Viewer" info={SETTINGS_INFO.viewerPassword}>
+                        <ControlShell>
+                          <TextInput
+                            value={viewerPassword}
+                            onChange={(e) => setViewerPassword(e.target.value)}
+                          />
+                        </ControlShell>
+                        <PasswordNote password={viewerPassword} name={name} slug={slug} />
+                      </Field>
+                      <Field
+                        label={userRoleLabel.trim() || 'User'}
+                        info={SETTINGS_INFO.userPassword}
+                      >
+                        <ControlShell>
+                          <TextInput
+                            value={userPassword}
+                            onChange={(e) => setUserPassword(e.target.value)}
+                          />
+                        </ControlShell>
+                        <PasswordNote password={userPassword} name={name} slug={slug} />
+                      </Field>
+                      <Field label="Admin" info={SETTINGS_INFO.adminPassword}>
+                        <ControlShell>
+                          <TextInput
+                            value={adminPassword}
+                            onChange={(e) => setAdminPassword(e.target.value)}
+                          />
+                        </ControlShell>
+                        <PasswordNote password={adminPassword} name={name} slug={slug} />
+                      </Field>
+                    </FormGrid>
+                  </SettingAnchor>
+                </FieldGroup>
+                <FieldGroup title="Audit log" className={GROUP_RULE}>
+                  <SettingAnchor id="audit-keep" flashed={flashed}>
+                    <NumberField
+                      label="Audit entries to keep"
+                      info={SETTINGS_INFO.auditKeep}
+                      spec={auditKeepField}
+                      value={auditKeep}
+                      onChange={setAuditKeep}
+                      className="w-32"
+                      suffix={
+                        parsedAuditKeep.value === 0
+                          ? 'entries · keeping everything'
+                          : 'entries · older ones are dropped'
+                      }
+                    />
+                  </SettingAnchor>
+                </FieldGroup>
                 <div>
                   {settingsProblem && <FormError className="mb-2">{settingsProblem}</FormError>}
                   <PrimaryButton

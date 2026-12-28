@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LibreSesh",
-    "version": "0.9.0",
+    "version": "0.11.0",
     "summary": "The HTTP API of one LibreSesh instance.",
     "description": "Generated from the zod schemas and the routers — see `/api.md` for the\nprose reference, and `/agents.md` if you are a program acting for someone.\n\n**Identity is a signed cookie, not a bearer token.** `POST /api/e/{slug}/auth`\nwith an event password sets it; keep your cookie jar or every later request\nis a `401`. `GET /api/me` tells you which events you already hold a role in.\n\n**What a role may do is not in this document.** Capabilities are middleware,\nand an organiser can change them while the event runs, so the answer lives at\nruntime in the bundle’s `permissions` map (capability → the roles allowed to\nuse it). Read it rather than provoking a `403` to find out.\n\n**Response bodies are described loosely.** Request bodies are generated from\nthe schemas that validate them and are exact; responses are TypeScript\ninterfaces rather than schemas, so they are typed as objects here and written\nout in `/api.md`.",
     "license": {
@@ -2084,6 +2084,93 @@
         }
       }
     },
+    "/api/e/{slug}/proposal-comments/{id}": {
+      "delete": {
+        "operationId": "deleteEventProposalCommentsById",
+        "summary": "Delete a comment on a pitch",
+        "tags": [
+          "ProposalComments"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done. No content — there is nothing to parse."
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/e/{slug}/proposal-comments/{id}/hidden": {
+      "patch": {
+        "operationId": "patchEventProposalCommentsByIdHidden",
+        "summary": "Hide or unhide one. Organisers",
+        "tags": [
+          "ProposalComments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hidden"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hide or unhide one. Organisers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/e/{slug}/proposals": {
       "post": {
         "operationId": "postEventProposals",
@@ -2213,6 +2300,98 @@
         }
       }
     },
+    "/api/e/{slug}/proposals/{id}/comments": {
+      "get": {
+        "operationId": "getEventProposalsByIdComments",
+        "summary": "The discussion under a pitch",
+        "tags": [
+          "ProposalComments"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The discussion under a pitch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postEventProposalsByIdComments",
+        "summary": "Add a comment to a pitch’s discussion",
+        "tags": [
+          "ProposalComments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalComment"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Add a comment to a pitch’s discussion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/e/{slug}/proposals/{id}/interest": {
       "delete": {
         "operationId": "deleteEventProposalsByIdInterest",
@@ -2319,6 +2498,58 @@
         "responses": {
           "201": {
             "description": "Give a pitch a room and a time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/e/{slug}/proposals/{id}/votes": {
+      "put": {
+        "operationId": "putEventProposalsByIdVotes",
+        "summary": "Quadratic voting: set your votes on a pitch (private). n votes cost n² credits",
+        "tags": [
+          "Proposals"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalVotes"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quadratic voting: set your votes on a pitch (private). n votes cost n² credits",
             "content": {
               "application/json": {
                 "schema": {
@@ -4309,7 +4540,8 @@
               "session_changed",
               "starred_changed",
               "pitch_scheduled",
-              "pitch_posted"
+              "pitch_posted",
+              "pitch_comment"
             ]
           },
           "muted": {
@@ -4581,6 +4813,20 @@
         ],
         "additionalProperties": false
       },
+      "ProposalComment": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
       "ProposalPatch": {
         "type": "object",
         "properties": {
@@ -4768,6 +5014,20 @@
         ],
         "additionalProperties": false
       },
+      "ProposalVotes": {
+        "type": "object",
+        "properties": {
+          "votes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          }
+        },
+        "required": [
+          "votes"
+        ],
+        "additionalProperties": false
+      },
       "Rename": {
         "type": "object",
         "properties": {
@@ -4810,6 +5070,144 @@
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
+          "booking": {
+            "type": "object",
+            "properties": {
+              "user": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "startMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "endMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "windows": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "startMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            },
+                            "endMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "startMin",
+                            "endMin"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "speaker": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "startMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "endMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "windows": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "startMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            },
+                            "endMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "startMin",
+                            "endMin"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
           "openBooking": {
             "type": "boolean"
           },
@@ -4848,6 +5246,144 @@
           "color": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "booking": {
+            "type": "object",
+            "properties": {
+              "user": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "startMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "endMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "windows": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "startMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            },
+                            "endMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "startMin",
+                            "endMin"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "speaker": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "startMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "endMin": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "windows": {
+                        "maxItems": 60,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "date": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "startMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            },
+                            "endMin": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1440
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "startMin",
+                            "endMin"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
           },
           "openBooking": {
             "type": "boolean"
@@ -5215,6 +5751,21 @@
           "pitchesEnabled": {
             "type": "boolean"
           },
+          "pitchDiscussionsEnabled": {
+            "type": "boolean"
+          },
+          "pitchVoting": {
+            "type": "string",
+            "enum": [
+              "interest",
+              "quadratic"
+            ]
+          },
+          "pitchVoteCredits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
           "design": {
             "type": "string",
             "enum": [
@@ -5224,6 +5775,14 @@
           },
           "designOverridable": {
             "type": "boolean"
+          },
+          "sessionColor": {
+            "type": "string",
+            "enum": [
+              "room",
+              "track",
+              "format"
+            ]
           },
           "archived": {
             "type": "boolean"

@@ -3,6 +3,13 @@ import { LINK_RULE, safeLink } from './shared/links.js';
 import { badRequest } from './errors.js';
 import { isValidTimezone } from './shared/time.js';
 import { DESIGN_IDS } from './shared/designs.js';
+import { SESSION_COLOR_IDS } from './shared/sessionColor.js';
+import {
+  MAX_VOTE_CREDITS,
+  MIN_VOTE_CREDITS,
+  PITCH_VOTING_MODES,
+  maxVotes,
+} from './shared/pitchVoting.js';
 import {
   MAX_DURATION_MINUTES,
   MIN_DURATION_MINUTES,
@@ -27,6 +34,19 @@ export const displayNameSchema = trimmed(40);
 /** Day count at which the schedule switches to a week rail. One would mean
  *  every event gets one; beyond a quarter the rail is unusable either way. */
 export const weekRailFromSchema = z.coerce.number().int().min(1).max(90);
+
+/** Credits each person has in the quadratic voting mode. */
+export const voteCreditsSchema = z.coerce
+  .number()
+  .int()
+  .min(MIN_VOTE_CREDITS)
+  .max(MAX_VOTE_CREDITS);
+
+/** Votes one person puts on one pitch; 0 withdraws them. The ceiling is the
+ *  most the largest budget could buy, the real limit being the budget. */
+export const proposalVotesSchema = z.object({
+  votes: z.number().int().min(0).max(maxVotes(MAX_VOTE_CREDITS)),
+});
 
 /** Where a schedule opens for a reader who has not picked a view. */
 export const defaultViewSchema = z.enum(['cal', 'list']);
@@ -267,14 +287,41 @@ export const trackOrderSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(60),
 });
 
-export const roomSchema = z.object({
+/**
+ * The hours one role may book a room between, or null when it may not book it.
+ * The same shape and the same checks as a track's hours: both ends or neither,
+ * five-minute steps, one override per day.
+ */
+const roomBookingHoursSchema = z
+  .object({
+    startMin: minuteOfDaySchema.nullable().optional(),
+    endMin: minuteOfDaySchema.nullable().optional(),
+    windows: z.array(trackWindowSchema).max(60).optional(),
+  })
+  .superRefine(checkTrackHours)
+  .nullable();
+
+/** A role left out is a role left as it is, so a PATCH can move one switch. */
+export const roomBookingSchema = z.object({
+  user: roomBookingHoursSchema.optional(),
+  speaker: roomBookingHoursSchema.optional(),
+});
+
+const roomShape = {
   name: trimmed(80),
   description: optionalTrimmed(500).optional(),
   capacity: z.number().int().min(0).max(100000).nullable().optional(),
   color: colorSchema.optional(),
+  booking: roomBookingSchema.optional(),
+  /**
+   * The switch rooms had before booking was set per role: true is both roles
+   * at any hour, false is neither. Still read so an older client or script
+   * keeps working; `booking` wins when both are sent.
+   */
   openBooking: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(9999).optional(),
-});
+};
+export const roomSchema = z.object(roomShape);
 export const roomPatchSchema = roomSchema.partial();
 
 export const tagSchema = z.object({
@@ -403,6 +450,9 @@ export const contributionSchema = z
 
 export const hiddenSchema = z.object({ hidden: z.boolean() });
 
+/** One comment in a pitch's discussion: the length of a contribution's body. */
+export const proposalCommentSchema = z.object({ body: trimmed(2000) });
+
 /** One notification switch. The kinds are listed here rather than imported
  *  from `notifications.ts` so validation stays a leaf module. */
 export const muteSchema = z.object({
@@ -412,6 +462,7 @@ export const muteSchema = z.object({
     'starred_changed',
     'pitch_scheduled',
     'pitch_posted',
+    'pitch_comment',
   ]),
   muted: z.boolean(),
 });
@@ -549,8 +600,12 @@ export const settingsSchema = z
     auditKeep: auditKeepSchema.optional(),
     showOfficialBadge: z.boolean().optional(),
     pitchesEnabled: z.boolean().optional(),
+    pitchDiscussionsEnabled: z.boolean().optional(),
+    pitchVoting: z.enum(PITCH_VOTING_MODES).optional(),
+    pitchVoteCredits: voteCreditsSchema.optional(),
     design: designSchema.optional(),
     designOverridable: z.boolean().optional(),
+    sessionColor: z.enum(SESSION_COLOR_IDS).optional(),
     archived: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })
