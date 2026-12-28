@@ -220,8 +220,8 @@ describe('creating and importing live with the list, not on the front door', () 
   });
 
   it('offers both from the event list, which is where the organiser is going', () => {
-    expect(eventList).toContain('to="/new"');
-    expect(eventList).toContain('to="/import"');
+    // Both sit in the Admin menu there; `adminMenu.test.tsx` opens it.
+    expect(eventList).toContain('<AdminMenu />');
   });
 
   it('names the instance password there, beside the buttons that want it', () => {

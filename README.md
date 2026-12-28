@@ -140,6 +140,9 @@ npm run seed       # "DemoConf 2026" — two days, the everyday fixture
 npm run dev        # app on :3000, API behind it on :3001
 ```
 
+To make other demo events, or rebuild one with fresh dates, open
+**Admin → Demo events** on `/events`. This works on a deployed instance too.
+
 `npm run seed:long` adds "LongConf 2026" — a fortnight from today, with
 tracks — which exercises the week rail and the Rooms / Tracks switch.
 
