@@ -283,18 +283,31 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       db.prepare(
         'DELETE FROM proposal_interest WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
       ).run(prior.id);
+      db.prepare(
+        'DELETE FROM proposal_tags WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
+      ).run(prior.id);
       db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM sessions WHERE event_id = ?').run(prior.id);
+      db.prepare('DELETE FROM profile_claims WHERE event_id = ?').run(prior.id);
+      // Speaker codes hang off a person, not off the event.
+      db.prepare(
+        'DELETE FROM link_codes WHERE person_id IN (SELECT id FROM people WHERE event_id = ?)',
+      ).run(prior.id);
       db.prepare('DELETE FROM people WHERE event_id = ?').run(prior.id);
       db.prepare(
         'DELETE FROM room_windows WHERE room_id IN (SELECT id FROM rooms WHERE event_id = ?)',
       ).run(prior.id);
       db.prepare('DELETE FROM rooms WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM tags WHERE event_id = ?').run(prior.id);
+      db.prepare(
+        'DELETE FROM track_windows WHERE track_id IN (SELECT id FROM tracks WHERE event_id = ?)',
+      ).run(prior.id);
       db.prepare('DELETE FROM tracks WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM session_formats WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM breaks WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM event_permissions WHERE event_id = ?').run(prior.id);
+      db.prepare('DELETE FROM notifications WHERE event_id = ?').run(prior.id);
+      db.prepare('DELETE FROM notification_mutes WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM event_identities WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM roles WHERE event_id = ?').run(prior.id);
       db.prepare('DELETE FROM audit WHERE event_id = ?').run(prior.id);

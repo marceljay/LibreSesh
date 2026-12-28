@@ -89,6 +89,57 @@ describe('demo event seeding', () => {
     expect(db.prepare<[], { n: number }>('SELECT COUNT(*) AS n FROM events').get()!.n).toBe(1);
   });
 
+  // What people leave behind by using a demo: each of these rows points at
+  // something the reseed deletes, so any one it misses fails the whole wipe.
+  it('replaces a demo event people have used, and only that event', () => {
+    seedDemoEvent(db);
+    seedDemoEvent(db, { ...LONG_DEMO });
+    const id = eventId(db, LONG_DEMO.slug)!;
+    const first = (table: string): number =>
+      db
+        .prepare<[number], { id: number }>(`SELECT id FROM ${table} WHERE event_id = ? LIMIT 1`)
+        .get(id)!.id;
+    const person = first('people');
+    const track = first('tracks');
+    const tag = first('tags');
+    const identity = db.prepare<[], { id: number }>('SELECT id FROM identities').get()!.id;
+    const now = new Date().toISOString();
+
+    const pitch = db
+      .prepare(
+        `INSERT INTO proposals (event_id, title, created_by, created_at, updated_at)
+         VALUES (?, 'A pitch', ?, ?, ?)`,
+      )
+      .run(id, identity, now, now).lastInsertRowid;
+    db.prepare('INSERT INTO proposal_tags (proposal_id, tag_id) VALUES (?, ?)').run(pitch, tag);
+    db.prepare(
+      `INSERT INTO track_windows (track_id, date, start_min, end_min, created_at)
+       VALUES (?, '2026-01-01', 540, 600, ?)`,
+    ).run(track, now);
+    db.prepare(
+      `INSERT INTO link_codes (identity_id, person_id, code_hash, created_at)
+       VALUES (?, ?, 'hash', ?)`,
+    ).run(identity, person, now);
+    db.prepare(
+      `INSERT INTO profile_claims (event_id, person_id, identity_id, requested_at)
+       VALUES (?, ?, ?, ?)`,
+    ).run(id, person, identity, now);
+    db.prepare(
+      `INSERT INTO notifications
+         (event_id, identity_id, kind, subject_type, subject_id, title, created_at)
+       VALUES (?, ?, 'mention', 'session', 1, 'Hello', ?)`,
+    ).run(id, identity, now);
+    db.prepare(
+      `INSERT INTO notification_mutes (event_id, identity_id, kind, muted_at)
+       VALUES (?, ?, 'mention', ?)`,
+    ).run(id, identity, now);
+
+    const shortSessions = countFor(db, 'sessions', eventId(db)!);
+    expect(() => seedDemoEvent(db, { ...LONG_DEMO, replace: true })).not.toThrow();
+    expect(db.pragma('foreign_key_check')).toEqual([]);
+    expect(countFor(db, 'sessions', eventId(db)!)).toBe(shortSessions);
+  });
+
   it('honours slug, name and day-count overrides', () => {
     const result = seedDemoEvent(db, { slug: 'longconf', name: 'LongConf', days: 14 })!;
     expect(result.slug).toBe('longconf');
