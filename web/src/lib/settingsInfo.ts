@@ -31,6 +31,12 @@ export const SETTINGS_INFO = {
     'Off by default. Turn it on where the schedule mixes an organiser’s programme with sessions attendees put up themselves, and the difference is worth seeing at a glance. Where everything is official the tag says nothing, and on an open floor it is noise. A session’s own panel always says which it is, either way.',
   pitches:
     'Anyone proposes a session with no room or time, people register interest, and you place the popular ones on the grid. Turning it off removes the button, the page and the pitch form. It hides the board and never deletes it: the pitches, their interest and anything already placed are kept, and come back if you turn it on again.',
+  pitchDiscussions:
+    'On by default. Each pitch carries a thread where people ask about it and the pitcher answers, until it is placed on the grid. Who may write in it is a line in Permissions. Turning it off hides the threads, it never deletes them: the comments come back if you turn it on again.',
+  pitchVoting:
+    'Interest is one click per pitch. Quadratic voting gives each person a budget of credits to spread over the pitches still waiting for a slot: one vote on a pitch costs 1 credit, two cost 4, three cost 9. Credits come back when a pitch is placed or withdrawn. Switching keeps both: interest and votes already given wait for the mode they belong to.',
+  pitchVoteCredits:
+    'What each person may spend across the board. Lowering it takes no votes away: anyone left over the new budget can only lower their votes until they are back under it.',
   auditKeep:
     'The log in the Audit tab is append-only and nothing else prunes it. Past this many entries, the oldest are dropped as new ones arrive. Set it to 0 to keep every entry forever.',
   viewerPassword: `Anyone who types this password can read the schedule and change nothing. It is usually read aloud or shown on screen, so short is a fair trade. ${PASSWORD_CHANGE}`,
