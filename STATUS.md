@@ -14,7 +14,7 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-_Nothing is in flight._ The latest release is **0.11.0** (2026-12-28), tagged `v0.11.0`.
+_Nothing is in flight._ The latest release is **0.12.0** (2026-12-28).
 
 ## Awaiting your review
 
