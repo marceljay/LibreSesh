@@ -1181,6 +1181,10 @@ export interface ConfirmRequest {
   confirmLabel?: string;
   /** Red button. Default true: nearly everything that asks is a removal. */
   danger?: boolean;
+  /** A third way out, as the primary button: do this first, then go on. The
+   *  dialog closes at once and the question's answer is whatever `run` settles
+   *  to, so a `false` from work that failed counts as a cancel. */
+  alternative?: { label: string; run: () => Promise<boolean> };
 }
 
 const ConfirmContext = createContext<(request: ConfirmRequest) => Promise<boolean>>(() =>
@@ -1213,7 +1217,7 @@ const LazyModal = lazy(() => import('./Modal').then((m) => ({ default: m.Modal }
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<{
     request: ConfirmRequest;
-    settle: (ok: boolean) => void;
+    settle: (ok: boolean | Promise<boolean>) => void;
   } | null>(null);
 
   const ask = useCallback(
@@ -1221,13 +1225,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const close = (ok: boolean) => {
+  const close = (ok: boolean | Promise<boolean>) => {
     pending?.settle(ok);
     setPending(null);
   };
 
   const danger = pending?.request.danger !== false;
   const label = pending?.request.confirmLabel ?? 'Delete';
+  const alternative = pending?.request.alternative;
 
   return (
     <ConfirmContext.Provider value={ask}>
@@ -1245,6 +1250,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   <DangerButton type="submit">{label}</DangerButton>
                 ) : (
                   <PrimaryButton type="submit">{label}</PrimaryButton>
+                )}
+                {alternative && (
+                  <PrimaryButton onClick={() => close(alternative.run())}>
+                    {alternative.label}
+                  </PrimaryButton>
                 )}
               </>
             }

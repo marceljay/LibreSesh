@@ -261,7 +261,8 @@ them.
 19. **R33 · Leave without saving.** [LIB-177] Manage Event → Settings, change the name,
     then click another tab. *Pass:* a dialog asks *Leave without saving?*;
     **Cancel** keeps you and your edit; **Leave without saving** switches tab
-    and, back on Settings, the name is the saved one. The same for a
+    and, back on Settings, the name is the saved one; **Save and leave**
+    switches tab with the new name saved. The same for a
     **Find a setting** result on another tab, and for **← Schedule**. Press
     **Save settings** and switch tab: no dialog. A reload with an edit
     pending gets the browser's own warning. The browser's Back button does

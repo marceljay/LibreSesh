@@ -18,7 +18,7 @@ import {
   parsePitchVoting,
   type PitchVoting,
 } from '@shared/pitchVoting';
-import type { ViewMode } from '@shared/types';
+import type { EventDto, ViewMode } from '@shared/types';
 
 import { api } from '../lib/api';
 import { fmtMin } from '../lib/format';
@@ -283,35 +283,6 @@ export function AdminPage() {
   }, [settingsDirty]);
 
   /**
-   * Every way off the Settings tab goes through here: another tab, a search
-   * result on another tab, the way back to the schedule. With unsaved edits it
-   * asks, and leaving means dropping them — the form is put back to what is
-   * saved, so the question is not asked again over a form nobody is editing.
-   * The browser's own Back button is not covered: this app's router cannot
-   * intercept it.
-   */
-  const confirmLeaveSettings = useCallback(async (): Promise<boolean> => {
-    if (tab !== 'settings' || !settingsDirty || !event) return true;
-    const ok = await confirm({
-      title: 'Leave without saving?',
-      body: 'The settings you changed have not been saved. Leave, and they go back to what is saved; stay, and press Save settings first.',
-      confirmLabel: 'Leave without saving',
-    });
-    if (ok) loadSettingsFrom(event);
-    return ok;
-  }, [tab, settingsDirty, event, confirm, loadSettingsFrom]);
-
-  const switchTab = useCallback(
-    (next: TabId) => {
-      if (next === tab) return;
-      void confirmLeaveSettings().then((ok) => {
-        if (ok) setTab(next);
-      });
-    },
-    [tab, confirmLeaveSettings, setTab],
-  );
-
-  /**
    * Open a setting the search box found: switch to its tab, scroll to it, and
    * ring it for a moment.
    *
@@ -325,26 +296,6 @@ export function AdminPage() {
     const timer = setTimeout(() => setFlashed(null), FLASH_MS);
     return () => clearTimeout(timer);
   }, [flashed]);
-
-  const openSetting = useCallback(
-    (setting: AdminSetting) => {
-      void confirmLeaveSettings().then((ok) => {
-        if (!ok) return;
-        setTab(setting.tab);
-        const anchor = setting.anchor;
-        if (anchor === undefined) return;
-        // After paint: the tab it lives on has to be rendered before it can be
-        // scrolled to.
-        requestAnimationFrame(() => {
-          document
-            .getElementById(`setting-${anchor}`)
-            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setFlashed(anchor);
-        });
-      });
-    },
-    [setTab, confirmLeaveSettings],
-  );
 
   if (event && loadedForSlug !== event.slug) {
     setLoadedForSlug(event.slug);
@@ -430,7 +381,9 @@ export function AdminPage() {
               ? 'Passwords must be at least 6 characters'
               : null;
 
-  const saveSettings = async () => {
+  /** The event as saved, or `null` when nothing was: the form does not
+   *  validate, or the server refused and a toast has said why. */
+  const saveSettings = async (): Promise<EventDto | null> => {
     // The second and third clauses are the narrowing the first already
     // implies: `settingsProblem` is null only once both numbers parsed.
     if (
@@ -439,7 +392,7 @@ export function AdminPage() {
       parsedAuditKeep.value === null ||
       parsedVoteCredits.value === null
     )
-      return;
+      return null;
     try {
       const updated = await api.updateSettings(slug, {
         name: name.trim(),
@@ -474,9 +427,72 @@ export function AdminPage() {
       setUserPassword('');
       setAdminPassword('');
       toast.show('Settings saved');
+      return updated;
     } catch (err) {
       fail(err);
+      return null;
     }
+  };
+
+  /**
+   * Every way off the Settings tab goes through here: another tab, a search
+   * result on another tab, the way back to the schedule. With unsaved edits it
+   * asks whether to save them, drop them or stay. A save that fails stays, with
+   * the edits still in the form. Leaving either way puts the form to what is
+   * then saved, so the question is not asked again over a form nobody is
+   * editing. The browser's own Back button is not covered: this app's router
+   * cannot intercept it.
+   */
+  const confirmLeaveSettings = async (): Promise<boolean> => {
+    if (tab !== 'settings' || !settingsDirty) return true;
+    let saved: EventDto = event;
+    const ok = await confirm({
+      title: 'Leave without saving?',
+      body: settingsProblem
+        ? `The settings you changed have not been saved, and cannot be yet. ${settingsProblem}. Leave, and they go back to what is saved.`
+        : 'The settings you changed have not been saved. Save them before you leave, or they go back to what is saved.',
+      confirmLabel: 'Leave without saving',
+      // Not offered while the form has a problem: Save would refuse it too.
+      ...(settingsProblem
+        ? {}
+        : {
+            alternative: {
+              label: 'Save and leave',
+              run: async () => {
+                const updated = await saveSettings();
+                if (updated) saved = updated;
+                return updated !== null;
+              },
+            },
+          }),
+    });
+    if (ok) loadSettingsFrom(saved);
+    return ok;
+  };
+
+  const switchTab = (next: TabId) => {
+    if (next === tab) return;
+    void confirmLeaveSettings().then((ok) => {
+      if (ok) setTab(next);
+    });
+  };
+
+  /** A search result: see `flashed` above for the ring it leaves. */
+  const openSetting = (setting: AdminSetting) => {
+    void confirmLeaveSettings().then((ok) => {
+      if (!ok) return;
+      setTab(setting.tab);
+      const anchor = setting.anchor;
+      if (anchor === undefined) return;
+      // After paint: the tab it lives on has to be rendered before it can be
+      // scrolled to.
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`setting-${anchor}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setFlashed(anchor);
+      });
+    });
   };
 
   const savePermissions = async (next: Record<string, string[]>) => {
