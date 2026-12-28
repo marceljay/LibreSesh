@@ -167,4 +167,22 @@ nothing: a forged signature still has to carry a token that exists in
 combination** with a copy of the database, where the tokens live — so keep
 the secret out of the volume that holds the database and its backups. That
 is why production takes it from the environment rather than a file: the
-dev fallback deliberately puts both halves in one place,
+dev fallback deliberately puts both halves in one place.
+
+### Generating new values
+
+`scripts/new-secrets.sh` prints new values for the secrets you name and says
+what each one does and what changing it costs. It writes no file and contacts
+no server:
+
+```sh
+scripts/new-secrets.sh                  # menu
+scripts/new-secrets.sh instance         # INSTANCE_ADMIN_PASSWORD
+scripts/new-secrets.sh cookie at-rest   # several at once
+```
+
+**The events' Nostr signing keys are encrypted under `SECRETS_AT_REST_KEY`, or
+under `COOKIE_SECRET` when that is not set.** When you change whichever is in
+use, put its old value in `SECRETS_AT_REST_KEY_PREVIOUS` in the same deploy.
+The log then says `secrets at rest: re-encrypted N`; after that, remove the
+variable. Without this step the keys are lost.
