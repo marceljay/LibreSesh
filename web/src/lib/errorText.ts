@@ -86,6 +86,8 @@ function byCode(err: ApiError): string | null {
       return 'Move or remove this room’s sessions first';
     case 'room_missing':
       return 'That session’s room is gone — recreate it first';
+    case 'not_a_demo':
+      return 'That event was not generated as a demo, so it cannot be changed here.';
     case 'slug_taken':
       return 'That address is already taken';
     case 'stale':
@@ -114,6 +116,8 @@ function byCode(err: ApiError): string | null {
       return 'A track with that name already exists';
     case 'unauthorized':
       return 'This event needs a password';
+    case 'wrong_instance_password':
+      return 'That is not this instance’s password. Whoever hosts the server sets it.';
     case 'forbidden':
       return 'Your role does not allow that';
     case 'invite_unknown':

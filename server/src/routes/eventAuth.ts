@@ -1,7 +1,7 @@
 import { Router, type Request } from 'express';
 import { clearRole, getRole, roleForPassword } from '../auth.js';
 import { audit } from '../audit.js';
-import { isDemoEvent } from '../config.js';
+import { hasOpenLogin } from '../config.js';
 import type { Ctx } from '../context.js';
 import { claimEventName, eventDisplayName } from '../eventIdentity.js';
 import { HttpError, badRequest, forbidden } from '../errors.js';
@@ -125,9 +125,9 @@ export function eventAuthRoutes(ctx: Ctx): Router {
   router.post('/auth', requireIdentity, (req, res) => {
     // On a demo *event* the login page is a role picker, not a password prompt.
     // There is no secret to brute-force here, so no rate limiting either.
-    // Scoped to the seeded fixtures: a real event on the same instance keeps
+    // Scoped to the demo events: a real event on the same instance keeps
     // its passwords, which is the whole reason this is not `config.demoMode`.
-    if (isDemoEvent(ctx.config, req.event.slug)) {
+    if (hasOpenLogin(ctx.config, req.event)) {
       const { role, displayName, claimProfile } = parse(demoAuthSchema, req.body);
       claim(req, displayName, claimProfile);
       grant(req.identity.id, req.event.id, role);

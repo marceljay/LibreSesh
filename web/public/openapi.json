@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LibreSesh",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "summary": "The HTTP API of one LibreSesh instance.",
     "description": "Generated from the zod schemas and the routers — see `/api.md` for the\nprose reference, and `/agents.md` if you are a program acting for someone.\n\n**Identity is a signed cookie, not a bearer token.** `POST /api/e/{slug}/auth`\nwith an event password sets it; keep your cookie jar or every later request\nis a `401`. `GET /api/me` tells you which events you already hold a role in.\n\n**What a role may do is not in this document.** Capabilities are middleware,\nand an organiser can change them while the event runs, so the answer lives at\nruntime in the bundle’s `permissions` map (capability → the roles allowed to\nuse it). Read it rather than provoking a `403` to find out.\n\n**Response bodies are described loosely.** Request bodies are generated from\nthe schemas that validate them and are exact; responses are TypeScript\ninterfaces rather than schemas, so they are typed as objects here and written\nout in `/api.md`.",
     "license": {
@@ -32,6 +32,121 @@
         "responses": {
           "200": {
             "description": "Download the whole database, encrypted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
+    "/api/demo-events": {
+      "get": {
+        "operationId": "getDemoEvents",
+        "summary": "Every generated demo event and its settings. Instance password",
+        "tags": [
+          "DemoEvents"
+        ],
+        "responses": {
+          "200": {
+            "description": "Every generated demo event and its settings. Instance password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postDemoEvents",
+        "summary": "Generate a demo event, or wipe and rebuild one with `replace`",
+        "tags": [
+          "DemoEvents"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Generate a demo event, or wipe and rebuild one with `replace`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "instanceKey": []
+          }
+        ]
+      }
+    },
+    "/api/demo-events/{slug}": {
+      "patch": {
+        "operationId": "patchDemoEvents",
+        "summary": "Archive a generated demo event, or bring it back",
+        "tags": [
+          "DemoEvents"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoArchive"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive a generated demo event, or bring it back",
             "content": {
               "application/json": {
                 "schema": {
@@ -4220,6 +4335,7 @@
                   "name_required",
                   "unauthorized",
                   "forbidden",
+                  "wrong_instance_password",
                   "not_found",
                   "name_taken",
                   "profile_exists",
@@ -4454,6 +4570,87 @@
           "timezone",
           "startDate",
           "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "DemoArchive": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "archived"
+        ],
+        "additionalProperties": false
+      },
+      "DemoEvent": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,40}$"
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90
+              },
+              "density": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "normal",
+                  "dense"
+                ]
+              },
+              "rooms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "tracks": {
+                "type": "boolean"
+              },
+              "quadraticVoting": {
+                "type": "boolean"
+              },
+              "starts": {
+                "type": "string",
+                "enum": [
+                  "today",
+                  "underway",
+                  "next-week"
+                ]
+              }
+            },
+            "required": [
+              "days",
+              "density",
+              "rooms",
+              "tracks",
+              "quadraticVoting",
+              "starts"
+            ],
+            "additionalProperties": false
+          },
+          "replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "settings"
         ],
         "additionalProperties": false
       },

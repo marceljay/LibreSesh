@@ -1,4 +1,5 @@
 import type { Design } from '@shared/designs';
+import type { DemoSettings } from '@shared/demoSettings';
 import type { SessionColor } from '@shared/sessionColor';
 import type {
   BreakDto,
@@ -8,6 +9,8 @@ import type {
   ContributionKind,
   EventDto,
   EventInviteCheck,
+  DemoEventCreated,
+  DemoEventDto,
   EventInviteDto,
   EventSummary,
   LoginDto,
@@ -157,6 +160,21 @@ export const api = {
     request<EventInviteDto[]>('GET', '/event-invites', undefined, {
       'X-Instance-Key': instanceKey,
     }),
+  /** The host's generated demo events; both ask for the instance password. */
+  listDemoEvents: (instanceKey: string) =>
+    request<DemoEventDto[]>('GET', '/demo-events', undefined, { 'X-Instance-Key': instanceKey }),
+  archiveDemoEvent: (instanceKey: string, slug: string, archived: boolean) =>
+    request<DemoEventDto>(
+      'PATCH',
+      `/demo-events/${encodeURIComponent(slug)}`,
+      { archived },
+      { 'X-Instance-Key': instanceKey },
+    ),
+  /** With `replace`, the demo at that slug is deleted and built again. */
+  generateDemoEvent: (
+    instanceKey: string,
+    body: { name: string; slug: string; settings: DemoSettings; replace?: boolean },
+  ) => request<DemoEventCreated>('POST', '/demo-events', body, { 'X-Instance-Key': instanceKey }),
   /** `token` is in this response and nowhere else, ever. */
   createEventInvite: (
     instanceKey: string,

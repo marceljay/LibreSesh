@@ -237,6 +237,26 @@ await step('the line under the box redraws as it is typed', async () => {
     .waitFor();
 });
 
+await step('admin menu on the event list', async () => {
+  await go('/events');
+  await page.getByRole('button', { name: /Admin/ }).click();
+  await page.getByRole('menuitem', { name: 'Demo events' }).waitFor();
+});
+await step('host generates a demo event', async () => {
+  await page.getByRole('menuitem', { name: 'Demo events' }).click();
+  await page.getByLabel('Instance password').fill('dev-instance-password');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Name').fill('Pass Demo');
+  await page.getByRole('combobox', { name: 'Length' }).click();
+  await page.getByRole('option', { name: '3 weeks' }).click();
+  await page.getByLabel('Quadratic voting on pitches').check();
+  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await page.getByText('Pass Demo is ready').waitFor();
+});
+await step('the generated demo opens on its pitches', async () => {
+  await go('/e/pass-demo/proposals');
+  await page.getByText('Documentation clinic').first().waitFor();
+});
 await step('follows the system theme', async () => {
   await go(`/e/${SLUG}`);
   await page.emulateMedia({ colorScheme: 'dark' });

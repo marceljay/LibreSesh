@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { EventSummary } from '@shared/types';
 import { api } from '../lib/api';
 import { useMe } from '../lib/useMe';
+import { AdminMenu } from '../components/AdminMenu';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Logo } from '../components/Logo';
 import { EmptyState, Spinner } from '../components/ui';
@@ -111,18 +112,7 @@ export function EventListPage() {
         </Link>
         <div className="ms-auto flex items-center gap-2">
           <ThemeToggle />
-          <Link
-            to="/import"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
-          >
-            Import
-          </Link>
-          <Link
-            to="/new"
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-stone-400"
-          >
-            New event
-          </Link>
+          <AdminMenu />
         </div>
       </header>
 
@@ -199,19 +189,18 @@ export function EventListPage() {
       )}
 
       {/* Two different passwords meet on this page, and only here. Entering an
-          event wants that event's; the two buttons in the header want the
+          event wants that event's; the Admin menu's pages want the
           *instance's* (SPEC §3.3), which is the server owner's and which nobody
           attending an event ever sees. That distinction used to be spelled out
           on the landing page, where it defined a password almost every visitor
           will never meet — a question they had not asked. It belongs where the
-          two buttons are, which is also where whoever deployed this box goes. */}
+          menu is, which is also where whoever deployed this box goes. */}
       <p className="mt-6 max-w-[70ch] text-xs leading-5 text-stone-400 dark:text-stone-500">
         {/* The demo events are the exception, and they are now named on this
             page — so the flat claim above them had to stop being flat. */}
         {demo.length > 0 ? 'Apart from the demo events, every' : 'Every'} event is
-        password-protected — you’ll be asked for one when you enter.{' '}
-        <span className="font-semibold">New event</span> and{' '}
-        <span className="font-semibold">Import</span> ask for a different one: this instance’s
+        password-protected — you’ll be asked for one when you enter. The pages in the{' '}
+        <span className="font-semibold">Admin</span> menu ask for a different one: this instance’s
         password, set by whoever hosts the server.
       </p>
     </div>

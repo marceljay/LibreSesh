@@ -34,9 +34,9 @@ it, and operating it afterwards, see [hosting.md](hosting.md).
 | `INSTANCE_ADMIN_PASSWORD` | dev placeholder | **Required in production**, and at least 16 characters or the boot stops (24 recommended: `openssl rand -base64 24`). Gates event creation, import and the whole-database backup. Five wrong attempts per address per quarter hour, and every miss is audited |
 | `TRUST_PROXY` | off | Set `1` behind Caddy so rate limits see real IPs |
 | `SERVE_STATIC` | on in production | Serves `web/dist` from the API process |
-| `DEMO_MODE` | off | Set `1` and the login page becomes a role picker **on the seeded demo events only** — every other event on the instance keeps its passwords |
+| `DEMO_MODE` | off | Set `1` and the login page becomes a role picker **on the demo events only** (the seeded two and any generated at `/host/demo`) — every other event on the instance keeps its passwords |
 | `DEMO_EVENT_SLUGS` | the seeded two | Comma-separated; which slugs `DEMO_MODE` opens up. Only needed if you seed your own fixture |
-| `SEED_DEMO_EVENT` | on | Creates DemoConf at boot if absent — plus LongConf when `DEMO_MODE=1`; set `0` on a real conference instance |
+| `SEED_DEMO_EVENT` | on | Creates DemoConf at boot if absent — plus LongConf when `DEMO_MODE=1`; set `0` on a real conference instance. Never touches one that exists: to rebuild it with fresh dates, or make another, use **Admin → Demo events** on `/events` |
 | `ALLOW_EPHEMERAL_DB` | off in prod | Permits a database directory that is not a mounted volume — a disposable instance only |
 
 ## Docker Compose (also the local prod simulation)
@@ -167,4 +167,22 @@ nothing: a forged signature still has to carry a token that exists in
 combination** with a copy of the database, where the tokens live — so keep
 the secret out of the volume that holds the database and its backups. That
 is why production takes it from the environment rather than a file: the
-dev fallback deliberately puts both halves in one place,
+dev fallback deliberately puts both halves in one place.
+
+### Generating new values
+
+`scripts/new-secrets.sh` prints new values for the secrets you name and says
+what each one does and what changing it costs. It writes no file and contacts
+no server:
+
+```sh
+scripts/new-secrets.sh                  # menu
+scripts/new-secrets.sh instance         # INSTANCE_ADMIN_PASSWORD
+scripts/new-secrets.sh cookie at-rest   # several at once
+```
+
+**The events' Nostr signing keys are encrypted under `SECRETS_AT_REST_KEY`, or
+under `COOKIE_SECRET` when that is not set.** When you change whichever is in
+use, put its old value in `SECRETS_AT_REST_KEY_PREVIOUS` in the same deploy.
+The log then says `secrets at rest: re-encrypted N`; after that, remove the
+variable. Without this step the keys are lost.

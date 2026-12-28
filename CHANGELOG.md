@@ -4,6 +4,50 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-28
+
+One migration runs on first start: `037_demo_events` adds a column that marks
+the generated demo events. There is nothing to do by hand. On an instance with
+`DEMO_MODE=1`, every event generated as a demo now lets anyone in without a
+password, whatever `DEMO_EVENT_SLUGS` lists. In the API, a wrong instance password now
+has the error code `wrong_instance_password` instead of `forbidden`.
+
+### Added
+
+- **Demo events can be made and rebuilt from the app.** Admin → Demo events
+  (`/host/demo`, instance password) generates a sample conference: one day to
+  three weeks, one to five rooms, a light, normal or dense programme, starting
+  today, already under way or in a week, with or without tracks and quadratic
+  voting. An existing demo can be archived and brought back, or rebuilt with
+  fresh dates. Rebuilding deletes everything in it, and both are only possible
+  for events that were generated as demos. Demo events now come with pitches
+  to vote on.
+- **A script generates new deployment secrets.** `scripts/new-secrets.sh`
+  prints new values for the ones you name: the instance password, the cookie
+  secret and the key that encrypts Nostr signing keys. It says what each does
+  and what changing it costs, and how to keep the Nostr keys readable. It
+  only prints; nothing is saved or sent. See `docs/deploy.md`.
+
+### Changed
+
+- **The event list has one Admin menu.** It holds New event, Import, Invite
+  links and Demo events. The first two were separate buttons, and the invite
+  page was only linked from the New event form.
+- **Leaving Settings with unsaved edits offers to save them.** The dialog has
+  a third button, **Save and leave**, beside leaving without saving and
+  cancelling. If the save is refused you stay on Settings with your edits. If
+  a field needs fixing first, the dialog says which instead of offering it.
+
+### Fixed
+
+- **Rebuilding a demo event works once people have used it.** Reseeding failed
+  with `FOREIGN KEY constraint failed` as soon as the event held a tagged
+  pitch, a profile claim or a notification. Nothing was lost, but the demo
+  could not be refreshed.
+- **A wrong instance password is called that.** New event, Import, Invite
+  links, Demo events and the backup download answered "Your role does not
+  allow that", which has nothing to do with it.
+
 ## [0.11.0] - 2026-12-28
 
 Two migrations run on first start: `034_pitch_discussions` and
