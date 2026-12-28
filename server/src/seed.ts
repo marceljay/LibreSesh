@@ -17,6 +17,7 @@ import { newIdentityToken, newPublicId } from './identity.js';
 import { ensureOwnProfile } from './people.js';
 import { TAG_COLORS } from './shared/tagColors.js';
 import { localDate, zonedTimeToUtc } from './shared/time.js';
+import { wipeEvent } from './wipeEvent.js';
 
 export const DEMO_SLUG = 'democonf-2026';
 export const DEMO_NAME = 'DemoConf 2026';
@@ -259,52 +260,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
     const prior = db
       .prepare<[string], { id: number }>('SELECT id FROM events WHERE slug = ?')
       .get(SLUG);
-    if (prior) {
-      // Children first. `people`, `proposals` and `event_identities` were
-      // missing here, so every reseed left rows pointing at a deleted event.
-      db.prepare(
-        'DELETE FROM session_tags WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM session_speakers WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM stars WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM contributions WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_comments WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_votes WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_interest WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM sessions WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM people WHERE event_id = ?').run(prior.id);
-      db.prepare(
-        'DELETE FROM room_windows WHERE room_id IN (SELECT id FROM rooms WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare('DELETE FROM rooms WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM tags WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM tracks WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM session_formats WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM breaks WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_permissions WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_identities WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM roles WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM audit WHERE event_id = ?').run(prior.id);
-      // The Nostr publish queue points at the event too; with it in place the
-      // delete below fails on its foreign key, and a reseed of a demo event
-      // that once had Nostr on took the whole seed down with it.
-      db.prepare('DELETE FROM nostr_published WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_slugs WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM events WHERE id = ?').run(prior.id);
-    }
+    if (prior) wipeEvent(db, prior.id);
 
     const eventId = Number(
       db
