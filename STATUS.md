@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -14,7 +14,7 @@ the state of a branch, not work to pick up.
 
 ## In Progress
 
-_Nothing is in flight._ The latest release is **0.10.0** (2026-12-27), tagged `v0.10.0`.
+_Nothing is in flight._ The latest release is **0.11.0** (2026-12-28), tagged `v0.11.0`.
 
 ## Awaiting your review
 

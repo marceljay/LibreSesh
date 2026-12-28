@@ -4,6 +4,39 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-28
+
+Two migrations run on first start: `034_pitch_discussions` and
+`036_pitch_quadratic_voting`. They add tables and columns only, and there is
+nothing to do by hand. 0.10.0 was tagged but not deployed on its own, so an
+installation coming from 0.9.0 runs that version's two migrations as well;
+its section says what they change.
+
+### Added
+
+- **Each pitch has a discussion.** A pitch on the board opens a thread where
+  people ask about it and the pitcher answers, with `@mentions`. The pitcher
+  is notified of each comment, as a kind they can switch off. The thread
+  closes to new comments once the pitch is placed on the grid, and stays
+  readable. Who may write is a new line in Permissions, **Take part in the
+  discussion under a pitch**, given to attendees, speakers and organisers by
+  default; an organiser hides a comment with the same permission that hides a
+  contribution. **Discussions on pitches** in Settings turns the feature off
+  for an event: the threads are hidden, not deleted, and return when it is
+  turned on again. An export carries each pitch's comments.
+- **Quadratic voting on the pitch board.** **Voting on pitches** in Settings
+  chooses how a board is voted on: **Interest**, the one click per pitch every
+  event has had, or **Quadratic**. In the quadratic mode each person has a
+  budget of credits, 25 unless the organiser sets another, and casting n
+  votes on one pitch costs n × n: one vote is 1 credit, two are 4, three
+  are 9. The board shows the credits a person has left, each pitch has a
+  stepper for their votes, and pitches are ranked by total votes. Credits
+  come back when a pitch is placed on the grid or withdrawn, and placing a
+  pitch stars the session for everyone who voted for it. Switching mode
+  deletes nothing: interest and votes are stored apart and each waits for
+  its mode. Who may vote is the existing permission, now named **Register
+  interest in a pitch, or vote on it**.
+
 ## [0.10.0] - 2026-12-27
 
 Two migrations run on first start. `033_room_booking_per_role` replaces a
