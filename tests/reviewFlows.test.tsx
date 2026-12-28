@@ -178,6 +178,52 @@ describe('R33 · Leave without saving', () => {
     );
   });
 
+  it('saves on the way out when asked to', async () => {
+    routeFetchTo(admin);
+    open(`/e/${SLUG}/admin?tab=settings`);
+
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Renamed Conf' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and leave' }));
+
+    expect(await screen.findByRole('tab', { name: 'People', selected: true })).toBeTruthy();
+    const { name } = harness.db.prepare('SELECT name FROM events WHERE id = ?').get(eventId) as {
+      name: string;
+    };
+    expect(name).toBe('Renamed Conf');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(((await screen.findByLabelText('Name')) as HTMLInputElement).value).toBe('Renamed Conf');
+    // Clean again, so leaving a second time asks nothing.
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+    expect(await screen.findByRole('tab', { name: 'People', selected: true })).toBeTruthy();
+  });
+
+  it('stays, with the edit kept, when the save is refused', async () => {
+    seedEvent(harness.db, { slug: 'taken' });
+    routeFetchTo(admin);
+    open(`/e/${SLUG}/admin?tab=settings`);
+
+    fireEvent.change(await screen.findByLabelText('Slug'), { target: { value: 'taken' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Save and leave' }));
+    await settled();
+
+    expect(screen.getByRole('tab', { name: 'Settings', selected: true })).toBeTruthy();
+    expect((screen.getByLabelText('Slug') as HTMLInputElement).value).toBe('taken');
+  });
+
+  it('does not offer to save a form that cannot be saved, and says why', async () => {
+    routeFetchTo(admin);
+    open(`/e/${SLUG}/admin?tab=settings`);
+
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+
+    expect(await screen.findByText(/cannot be yet\. The event needs a name\./)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save and leave' })).toBeNull();
+  });
+
   it('does not ask once the settings are saved', async () => {
     routeFetchTo(admin);
     open(`/e/${SLUG}/admin?tab=settings`);

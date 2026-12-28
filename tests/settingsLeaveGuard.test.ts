@@ -104,7 +104,7 @@ describe('every way off the Settings tab asks first', () => {
 
   it('a search result on another tab', () => {
     expect(page).toMatch(
-      /const openSetting = useCallback\(\s*\(setting: AdminSetting\) => \{\s*void confirmLeaveSettings\(\)/,
+      /const openSetting = \(setting: AdminSetting\) => \{\s*void confirmLeaveSettings\(\)/,
     );
   });
 
@@ -124,10 +124,10 @@ describe('every way off the Settings tab asks first', () => {
     expect(menu).toMatch(/if \(beforeNavigate && !\(await beforeNavigate\(\)\)\) return;/);
   });
 
-  it('only when there is something to lose, and leaving drops it', () => {
-    expect(page).toContain("if (tab !== 'settings' || !settingsDirty || !event) return true;");
+  it('only when there is something to lose, and leaving settles it', () => {
+    expect(page).toContain("if (tab !== 'settings' || !settingsDirty) return true;");
     expect(page).toContain("title: 'Leave without saving?',");
-    expect(page).toContain('if (ok) loadSettingsFrom(event);');
+    expect(page).toContain('if (ok) loadSettingsFrom(saved);');
   });
 
   it("and a reload or a closed tab gets the browser's own warning", () => {
