@@ -129,6 +129,19 @@ export class Broker {
     this.send(slug, frameFor);
   }
 
+  /**
+   * Tell every open page to refetch, and forget what was recorded.
+   *
+   * For an event replaced under the same slug: the recorded changes name rows
+   * that are gone, so a reconnecting page must not be handed them either.
+   */
+  resync(slug: string): void {
+    const channel = this.channel(slug);
+    channel.history = [];
+    channel.droppedThrough = ++this.lastId;
+    for (const res of channel.subscribers) this.write(res, channel, this.lastId, null);
+  }
+
   subscriberCount(slug: string): number {
     return this.channels.get(slug)?.subscribers.size ?? 0;
   }

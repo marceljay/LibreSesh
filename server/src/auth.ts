@@ -4,7 +4,14 @@ import type { NextFunction, Request, Response } from 'express';
 import type { Role } from './shared/types.js';
 import type { Config } from './config.js';
 import type { Db, EventRow } from './db.js';
-import { conflict, forbidden, notFound, tooManyRequests, unauthorized } from './errors.js';
+import {
+  conflict,
+  forbidden,
+  notFound,
+  tooManyRequests,
+  unauthorized,
+  wrongInstancePassword,
+} from './errors.js';
 import { keysFor, LIMITS, type RateLimiter } from './ratelimit.js';
 import { audit } from './audit.js';
 import { isAnonymous } from './identity.js';
@@ -94,7 +101,7 @@ export function requireInstanceKey(ctx: { db: Db; config: Config; limiter: RateL
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
       if (!tryInstanceKey(ctx, req, res)) {
-        next(forbidden('Wrong instance password'));
+        next(wrongInstancePassword());
         return;
       }
     } catch (err) {

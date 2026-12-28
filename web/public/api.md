@@ -303,6 +303,7 @@ change freely.
 | `name_required` | 400 | Entering an event without a display name |
 | `unauthorized` | 401 | No role here yet — send the password to `/auth` |
 | `forbidden` | 403 | Wrong password, or a role that is not enough |
+| `wrong_instance_password` | 403 | `X-Instance-Key` is missing or wrong |
 | `invite_unknown`, `invite_used`, `invite_revoked`, `invite_expired` | 403 | The event invite cannot be used, and why |
 | `invite_slug` | 403 | The invite is for a different event address; `details.slug` names it |
 | `not_found` | 404 | No such event, session, person… |
@@ -366,6 +367,9 @@ resolving, so a client written against the old name keeps working. Read
 | `GET /api/events` | Public list of events |
 | `POST /api/events` | Create one. `X-Instance-Key` or `X-Event-Invite` |
 | `POST /api/events/import` | Build a whole event from one document. `X-Instance-Key` or `X-Event-Invite`, `?dryRun=1` first |
+| `GET /api/demo-events` | Every generated demo event and the settings it was built with. `X-Instance-Key` |
+| `POST /api/demo-events` | Generate a demo event from `name`, `slug` and `settings`; `replace: true` wipes and rebuilds one, and is refused for any event that is not a generated demo. `X-Instance-Key` |
+| `PATCH /api/demo-events/:slug` | Archive a generated demo with `{"archived": true}`, or bring it back with `false`. `X-Instance-Key` |
 | `POST /api/event-invites` | Mint a single-use invite that creates one event. `X-Instance-Key` |
 | `GET /api/event-invites` | Every invite and whether it is open, used, revoked or expired. `X-Instance-Key` |
 | `DELETE /api/event-invites/:id` | Withdraw an unused invite. `X-Instance-Key` |

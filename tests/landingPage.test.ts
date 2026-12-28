@@ -66,13 +66,13 @@ describe('the logo goes home, and the list keeps its own way back', () => {
 
   it('keeps the "back to the list" links pointing at the list', () => {
     // These are not the logo: they are the way back to where you came from,
-    // and they were correct before the logo moved. Ten of them, counting
+    // and they were correct before the logo moved. Eleven of them, counting
     // the landing page's own call to action, the login page's "All events",
-    // the track and room pages' error states and the host's invite page.
+    // the track and room pages' error states and the host's two pages.
     const backLinks = tsxFiles(WEB_SRC).flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(/to="\/events"/g)].map(() => file),
     );
-    expect(backLinks).toHaveLength(10);
+    expect(backLinks).toHaveLength(11);
   });
 
   it('keeps the list one click from `/`', () => {
@@ -220,8 +220,8 @@ describe('creating and importing live with the list, not on the front door', () 
   });
 
   it('offers both from the event list, which is where the organiser is going', () => {
-    expect(eventList).toContain('to="/new"');
-    expect(eventList).toContain('to="/import"');
+    // Both sit in the Admin menu there; `adminMenu.test.tsx` opens it.
+    expect(eventList).toContain('<AdminMenu />');
   });
 
   it('names the instance password there, beside the buttons that want it', () => {

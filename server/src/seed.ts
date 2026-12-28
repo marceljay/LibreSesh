@@ -10,13 +10,21 @@
  * Days start today so the now-line and "happening now" filters have something
  * to point at.
  */
-import { hashPassword } from './auth.js';
+import { hashPassword, setRole } from './auth.js';
 import type { Db } from './db.js';
 import { ROOM_COLORS } from './shared/roomColors.js';
 import { newIdentityToken, newPublicId } from './identity.js';
 import { ensureOwnProfile } from './people.js';
 import { TAG_COLORS } from './shared/tagColors.js';
+import {
+  DEFAULT_DEMO_SETTINGS,
+  MAX_DEMO_DAYS,
+  type DemoDensity,
+  type DemoSettings,
+  type DemoStart,
+} from './shared/demoSettings.js';
 import { localDate, zonedTimeToUtc } from './shared/time.js';
+import { wipeEvent } from './wipeEvent.js';
 
 export const DEMO_SLUG = 'democonf-2026';
 export const DEMO_NAME = 'DemoConf 2026';
@@ -36,10 +44,22 @@ export interface DemoSeedOptions {
   slug?: string;
   name?: string;
   days?: number;
+  /** Beats `starts` when both are given. */
   startDate?: string;
+  /** Left out, the fixture as it has always been: medium gaps, and a two-day
+   *  event that uses each title once and then stops. */
+  density?: DemoDensity;
+  /** 1 to 5. Four unless asked otherwise. */
+  rooms?: number;
+  /** Left out, only an event longer than two days gets tracks. */
+  tracks?: boolean;
+  quadraticVoting?: boolean;
+  starts?: DemoStart;
+  /** Left out, the published `DEMO_PASSWORDS`. */
+  passwords?: { viewer: string; user: string; admin: string };
   /**
-   * Wipe and recreate the event if the slug already exists. The CLI passes
-   * this; boot seeding never does, so a redeploy cannot erase what people
+   * Wipe and recreate the event if the slug already exists. The CLI and the
+   * host's demo page pass this; boot seeding never does, so a redeploy cannot erase what people
    * added to the demo.
    */
   replace?: boolean;
@@ -66,9 +86,6 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const rand = mulberry32(20260101);
-const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)] as T;
-
 const ROOMS = [
   { name: 'Main Hall', description: 'Keynotes and plenaries', capacity: 300, openBooking: 0 },
   { name: 'Workshop A', description: 'Hands-on, bring a laptop', capacity: 60, openBooking: 0 },
@@ -80,6 +97,34 @@ const ROOMS = [
     openBooking: 1,
   },
 ];
+
+const STUDIO = {
+  name: 'Studio',
+  description: 'Small, quiet, with a whiteboard',
+  capacity: 25,
+  openBooking: 0,
+};
+
+/** The first `count` rooms, keeping the open-booking one from two rooms up. */
+function roomsFor(count: number): (typeof ROOMS)[number][] {
+  const open = ROOMS[ROOMS.length - 1] as (typeof ROOMS)[number];
+  const fixed = [...ROOMS.slice(0, -1), STUDIO];
+  // A single room has to be both: without open booking an attendee trying the
+  // demo would find nowhere to put a session.
+  if (count <= 1) return [{ ...(fixed[0] as (typeof ROOMS)[number]), openBooking: 1 }];
+  return [...fixed.slice(0, count - 1), open];
+}
+
+/** How a day fills up: session lengths, the gaps between them, when the last
+ *  one may begin, and how many slots attendees booked per day. */
+const DENSITY: Record<
+  DemoDensity,
+  { lengths: number[]; gaps: number[]; until: number; openPerDay: number }
+> = {
+  light: { lengths: [45, 60, 90], gaps: [60, 90, 120], until: 16 * 60, openPerDay: 1 },
+  normal: { lengths: [45, 60, 60, 90], gaps: [15, 30], until: 17 * 60, openPerDay: 2 },
+  dense: { lengths: [30, 45, 45, 60], gaps: [0, 0, 15], until: 18 * 60, openPerDay: 5 },
+};
 
 const TAGS = [
   { name: 'AI', color: '#7C6FF0' },
@@ -159,6 +204,21 @@ const OPEN_TITLES = [
   'Cold brew and cold takes',
 ];
 
+/** Pitches still waiting for a slot, so the board has something to vote on. */
+const PITCHES = [
+  ['What we got wrong about onboarding', 'Three stories and an open floor.'],
+  ['Build a mesh network in an hour', 'Hardware provided. Bring patience.'],
+  ['Funding without a foundation', 'Comparing what has worked for small projects.'],
+  ['Read a paper together', 'Vote and I will pick the paper that fits the room.'],
+  ['Documentation clinic', 'Bring a page that confuses people. We fix it live.'],
+  ['Walking session: the neighbourhood', 'Out the door, an hour on foot, back for coffee.'],
+  ['Maintainers, how are you doing?', 'No slides, no recording.'],
+  ['Maps without the big providers', 'Tiles, styles and the bill at the end.'],
+] as const;
+
+/** Ways to spend the default 25 credits, n votes costing n * n. */
+const VOTE_SPREADS = [[4, 3], [3, 3, 2, 1], [2, 2, 2, 2, 2, 2], [5], [3, 2, 1, 1]];
+
 /** Speakers are real records now, so the demo gives them profiles worth reading. */
 const SPEAKERS = [
   {
@@ -237,15 +297,34 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
   const SLUG = options.slug ?? DEMO_SLUG;
   const NAME = options.name ?? DEMO_NAME;
   /** Two days unless asked otherwise. Clamped: the grid is per-day, not per-year. */
-  const DAY_COUNT = Math.min(Math.max(options.days ?? 2, 1), 90);
+  const DAY_COUNT = Math.min(Math.max(options.days ?? 2, 1), MAX_DEMO_DAYS);
   const now = new Date().toISOString();
+  // Seeded per call, so regenerating with the same settings gives the same
+  // programme however many times the process has done it before.
+  const rand = mulberry32(20260101);
+  const pick = <T>(items: readonly T[]): T => items[Math.floor(rand() * items.length)] as T;
 
   const existing = db
     .prepare<[string], { id: number }>('SELECT id FROM events WHERE slug = ?')
     .get(SLUG);
   if (existing && !options.replace) return null;
 
-  const startDate = options.startDate ?? localDate(new Date(), TIMEZONE);
+  // More than two days changes the programme's shape; see `long` below.
+  const settings: DemoSettings = {
+    days: DAY_COUNT,
+    density: options.density ?? DEFAULT_DEMO_SETTINGS.density,
+    rooms: options.rooms ?? DEFAULT_DEMO_SETTINGS.rooms,
+    tracks: options.tracks ?? DAY_COUNT > 2,
+    quadraticVoting: options.quadraticVoting ?? false,
+    starts: options.starts ?? 'today',
+  };
+  const passwords = options.passwords ?? DEMO_PASSWORDS;
+  const shape = DENSITY[settings.density];
+
+  const startsIn = { today: 0, underway: -Math.floor(DAY_COUNT / 2), 'next-week': 7 };
+  const opens = new Date(`${localDate(new Date(), TIMEZONE)}T12:00:00Z`);
+  opens.setUTCDate(opens.getUTCDate() + startsIn[settings.starts]);
+  const startDate = options.startDate ?? opens.toISOString().slice(0, 10);
   const dayList = Array.from({ length: DAY_COUNT }, (_, i) => {
     const d = new Date(`${startDate}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
@@ -259,60 +338,16 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
     const prior = db
       .prepare<[string], { id: number }>('SELECT id FROM events WHERE slug = ?')
       .get(SLUG);
-    if (prior) {
-      // Children first. `people`, `proposals` and `event_identities` were
-      // missing here, so every reseed left rows pointing at a deleted event.
-      db.prepare(
-        'DELETE FROM session_tags WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM session_speakers WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM stars WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM contributions WHERE session_id IN (SELECT id FROM sessions WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_comments WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_votes WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare(
-        'DELETE FROM proposal_interest WHERE proposal_id IN (SELECT id FROM proposals WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare('DELETE FROM proposals WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM sessions WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM people WHERE event_id = ?').run(prior.id);
-      db.prepare(
-        'DELETE FROM room_windows WHERE room_id IN (SELECT id FROM rooms WHERE event_id = ?)',
-      ).run(prior.id);
-      db.prepare('DELETE FROM rooms WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM tags WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM tracks WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM session_formats WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM breaks WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_permissions WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_identities WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM roles WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM audit WHERE event_id = ?').run(prior.id);
-      // The Nostr publish queue points at the event too; with it in place the
-      // delete below fails on its foreign key, and a reseed of a demo event
-      // that once had Nostr on took the whole seed down with it.
-      db.prepare('DELETE FROM nostr_published WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM event_slugs WHERE event_id = ?').run(prior.id);
-      db.prepare('DELETE FROM events WHERE id = ?').run(prior.id);
-    }
+    if (prior) wipeEvent(db, prior.id);
 
     const eventId = Number(
       db
         .prepare(
           `INSERT INTO events
             (slug, name, timezone, start_date, end_date, day_start_min, day_end_min,
-             viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, created_at)
-           VALUES (?, ?, ?, ?, ?, 480, 1320, ?, ?, ?, 0, ?)`,
+             viewer_pw_hash, user_pw_hash, admin_pw_hash, archived, pitch_voting,
+             demo_settings, created_at)
+           VALUES (?, ?, ?, ?, ?, 480, 1320, ?, ?, ?, 0, ?, ?, ?)`,
         )
         .run(
           SLUG,
@@ -320,14 +355,17 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           TIMEZONE,
           startDate,
           endDate,
-          hashPassword(DEMO_PASSWORDS.viewer),
-          hashPassword(DEMO_PASSWORDS.user),
-          hashPassword(DEMO_PASSWORDS.admin),
+          hashPassword(passwords.viewer),
+          hashPassword(passwords.user),
+          hashPassword(passwords.admin),
+          settings.quadraticVoting ? 'quadratic' : 'interest',
+          JSON.stringify(settings),
           now,
         ).lastInsertRowid,
     );
 
-    const roomIds = ROOMS.map((room, i) =>
+    const rooms = roomsFor(settings.rooms);
+    const roomIds = rooms.map((room, i) =>
       Number(
         db
           .prepare(
@@ -345,7 +383,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           ).lastInsertRowid,
       ),
     );
-    const openRoomId = roomIds[ROOMS.findIndex((r) => r.openBooking === 1)] as number;
+    const openRoomId = roomIds[rooms.findIndex((r) => r.openBooking === 1)] as number;
 
     const tagIds = TAGS.map((tag) =>
       Number(
@@ -405,6 +443,7 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
     db.prepare(
       'INSERT INTO roles (identity_id, event_id, role, granted_at) VALUES (?, ?, ?, ?)',
     ).run(organiser, eventId, 'admin', now);
+    for (const id of attendees.slice(1)) setRole(db, id, eventId, 'user');
 
     const days = dayList;
     // A fortnight does not run at conference intensity throughout: weekends
@@ -419,10 +458,12 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
     // The first and last day always run, whatever weekday they land on — an
     // event that opens onto an empty grid is a poor demo, and arrival and
     // closing days are real anyway.
-    const programmeDays = long
-      ? days.filter((d, i) => i === 0 || i === days.length - 1 || !isWeekend(d))
-      : days;
-    const trackIds = long
+    // Five days in a row are one conference, not a week with a weekend in it.
+    const programmeDays =
+      days.length > 7
+        ? days.filter((d, i) => i === 0 || i === days.length - 1 || !isWeekend(d))
+        : days;
+    const trackIds = settings.tracks
       ? TRACKS.map((track, i) =>
           Number(
             db
@@ -457,14 +498,18 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
     const sessionIds: number[] = [];
 
     // Official sessions: fill the three fixed rooms on a tidy grid.
-    const officialRooms = roomIds.filter((id) => id !== openRoomId);
+    const officialRooms =
+      roomIds.length === 1 ? roomIds : roomIds.filter((id) => id !== openRoomId);
+    // The everyday fixture uses each title once and stops; a generated event
+    // was asked for a density, so it fills every day and repeats them.
+    const repeatTitles = long || options.density !== undefined;
     let titleIndex = 0;
     for (const day of programmeDays) {
       for (const roomId of officialRooms) {
         let minute = 9 * 60;
-        while (minute < 17 * 60 && (long || titleIndex < OFFICIAL_TITLES.length)) {
+        while (minute < shape.until && (repeatTitles || titleIndex < OFFICIAL_TITLES.length)) {
           const title = OFFICIAL_TITLES[titleIndex % OFFICIAL_TITLES.length] as string;
-          const durationMin = pick([45, 60, 60, 90]);
+          const durationMin = pick(shape.lengths);
           const startsAt = zonedTimeToUtc(day, minute, TIMEZONE);
           const endsAt = zonedTimeToUtc(day, minute + durationMin, TIMEZONE);
           const id = Number(
@@ -496,17 +541,27 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           for (const tagId of new Set([pick(tagIds), pick(tagIds)]))
             insertSessionTag.run(id, tagId);
           // A break between sessions, rounded to the 5-minute grid.
-          minute += durationMin + pick([15, 30]);
+          minute += durationMin + pick(shape.gaps);
         }
       }
     }
 
-    // Open sessions: attendee-created, in the open-booking room only.
-    OPEN_TITLES.forEach((title, i) => {
-      const day = days[i % days.length] as string;
-      // Over many days the pitches spread one per day, so the slot has to
+    // Open sessions: attendee-created, in the open-booking room only. A single
+    // room is already full of official ones, so there the seed adds none.
+    const openDays = options.density === undefined ? days : programmeDays;
+    const openCount =
+      options.density === undefined
+        ? OPEN_TITLES.length
+        : settings.rooms === 1
+          ? 0
+          : openDays.length * shape.openPerDay;
+    Array.from({ length: openCount }, (_, i) => i).forEach((i) => {
+      const title = OPEN_TITLES[i % OPEN_TITLES.length] as string;
+      const day = openDays[i % openDays.length] as string;
+      // Over many days the sessions spread one per day, so the slot has to
       // count rounds rather than titles or it walks off the end of the grid.
-      const minute = 10 * 60 + (long ? Math.floor(i / days.length) : i) * 75;
+      const round = long || options.density !== undefined ? Math.floor(i / openDays.length) : i;
+      const minute = 10 * 60 + round * 75;
       const startsAt = zonedTimeToUtc(day, minute, TIMEZONE);
       const endsAt = zonedTimeToUtc(day, minute + 45, TIMEZONE);
       const author = attendees[1 + (i % (attendees.length - 1))] as number;
@@ -529,10 +584,6 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
       );
       sessionIds.push(id);
       insertSessionTag.run(id, pick(tagIds));
-      db.prepare(
-        `INSERT INTO roles (identity_id, event_id, role, granted_at) VALUES (?, ?, ?, ?)
-         ON CONFLICT(identity_id, event_id) DO NOTHING`,
-      ).run(author, eventId, 'user', now);
     });
 
     const insertContribution = db.prepare(
@@ -552,6 +603,40 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
         insertContribution.run(sessionId, 'link', link.body, link.url, author, now);
       }
     }
+
+    const insertPitch = db.prepare(
+      `INSERT INTO proposals (event_id, title, description, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    );
+    const insertPitchTag = db.prepare(
+      'INSERT INTO proposal_tags (proposal_id, tag_id) VALUES (?, ?)',
+    );
+    const pitches = PITCHES.map(([title, description], i) => {
+      const author = attendees[i % attendees.length] as number;
+      const id = Number(
+        insertPitch.run(eventId, title, description, author, now, now).lastInsertRowid,
+      );
+      insertPitchTag.run(id, pick(tagIds));
+      return { id, author };
+    });
+    const insertInterest = db.prepare(
+      'INSERT INTO proposal_interest (identity_id, proposal_id, created_at) VALUES (?, ?, ?)',
+    );
+    const insertVotes = db.prepare(
+      'INSERT INTO proposal_votes (identity_id, proposal_id, votes, updated_at) VALUES (?, ?, ?, ?)',
+    );
+    attendees.forEach((voter, v) => {
+      const others = pitches.filter((p) => p.author !== voter);
+      if (!settings.quadraticVoting) {
+        for (const p of others) if (rand() < 0.45) insertInterest.run(voter, p.id, now);
+        return;
+      }
+      const start = Math.floor(rand() * others.length);
+      (VOTE_SPREADS[v % VOTE_SPREADS.length] as number[]).forEach((votes, i) => {
+        const pitch = others[(start + i) % others.length] as (typeof others)[number];
+        insertVotes.run(voter, pitch.id, votes, now);
+      });
+    });
 
     sessionCount = sessionIds.length;
   })();

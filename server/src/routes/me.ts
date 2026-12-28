@@ -21,6 +21,15 @@ function rolesFor(ctx: Ctx, identityId: number): Record<string, Role> {
   return Object.fromEntries(rows.map((r) => [r.slug, r.role]));
 }
 
+/** The configured demo slugs, and every demo the host generated. */
+function openEventSlugs(ctx: Ctx): string[] {
+  if (!ctx.config.demoMode) return [];
+  const generated = ctx.db
+    .prepare<[], { slug: string }>('SELECT slug FROM events WHERE demo_settings IS NOT NULL')
+    .all();
+  return [...new Set([...ctx.config.demoEventSlugs, ...generated.map((e) => e.slug)])];
+}
+
 export function meRoutes(ctx: Ctx): Router {
   const router = Router();
 
@@ -30,7 +39,7 @@ export function meRoutes(ctx: Ctx): Router {
     displayName,
     roles: rolesFor(ctx, identity.id),
     demoMode: ctx.config.demoMode,
-    demoEventSlugs: ctx.config.demoEventSlugs,
+    demoEventSlugs: openEventSlugs(ctx),
     commit: ctx.config.buildCommit,
   });
 

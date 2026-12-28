@@ -23,6 +23,10 @@ export const forbidden = (
   message = 'Your role does not allow that',
   details?: Record<string, unknown>,
 ) => new HttpError(403, 'forbidden', message, details);
+/** Its own code, not `forbidden`: no role is involved, and the client turned
+ *  that one into "Your role does not allow that" on the host's pages. */
+export const wrongInstancePassword = () =>
+  new HttpError(403, 'wrong_instance_password', 'Wrong instance password');
 export const notFound = (message = 'Not found') => new HttpError(404, 'not_found', message);
 /**
  * `details` carries the moving parts of a message as data — the session that

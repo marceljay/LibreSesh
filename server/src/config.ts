@@ -117,6 +117,15 @@ export function isDemoEvent(config: Config, slug: string): boolean {
   return config.demoMode && config.demoEventSlugs.includes(slug);
 }
 
+/** The same question about an event that exists: on a demo instance, one the
+ *  host generated is open too, whatever its slug. */
+export function hasOpenLogin(
+  config: Config,
+  event: { slug: string; demo_settings: string | null },
+): boolean {
+  return isDemoEvent(config, event.slug) || (config.demoMode && event.demo_settings !== null);
+}
+
 /**
  * The signed identity cookie's key. Production demands an explicit one — it is
  * a secret, and a managed platform is where secrets belong.
