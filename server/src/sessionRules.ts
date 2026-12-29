@@ -213,6 +213,49 @@ export function assertNoOverlap(
 }
 
 /**
+ * Keep a track to one session at a time, unless its organiser lets it run
+ * several (`tracks.allow_overlap`). The room is not a parameter: the case the
+ * rule exists for is two rooms, since one room refuses the pair already.
+ *
+ * Exemptions follow the room rule, {@link assertNoOverlap}. Organisers pass
+ * and the grid badges the clash, and a draft neither claims its slot nor
+ * collides. Callers ask only about a placement that changes, as with the
+ * track's hours, so turning the switch off strands nobody's session.
+ */
+export function assertTrackFree(
+  db: Db,
+  eventId: number,
+  role: Role,
+  trackId: number | null,
+  window: TimeWindow,
+  excludeSessionId?: number,
+): void {
+  if (role === 'admin' || trackId === null) return;
+  const clash = db
+    .prepare<[number, number, string, string, number], { title: string; track: string }>(
+      `SELECT s.title, t.name AS track FROM sessions s JOIN tracks t ON t.id = s.track_id
+        WHERE s.event_id = ? AND s.track_id = ? AND t.allow_overlap = 0
+          AND s.deleted_at IS NULL AND s.draft = 0
+          AND s.starts_at < ? AND s.ends_at > ?
+          AND s.id != ?
+        ORDER BY s.starts_at
+        LIMIT 1`,
+    )
+    .get(
+      eventId,
+      trackId,
+      window.endsAt.toISOString(),
+      window.startsAt.toISOString(),
+      excludeSessionId ?? -1,
+    );
+  if (!clash) return;
+  throw conflict(
+    `“${clash.track}” takes one session at a time, and “${clash.title}” is on it then`,
+    'overlap',
+  );
+}
+
+/**
  * The flag is a claim the programme makes about itself, so it only fits a
  * session the programme owns. An *open* session that stopped everyone else
  * from booking would be an attendee-shaped hole in the rule — anyone who could

@@ -55,6 +55,7 @@ function mount(
     arrange: false,
     canEdit: () => false,
     onOpen,
+    singleTracks: new Set<number>(),
     onMove: () => Promise.resolve(),
     add: { runAt, onAdd },
   };

@@ -54,6 +54,7 @@ describe('an export imports back', () => {
         .post('/api/e/testconf/tracks')
         .send({
           name: 'Workshops',
+          allowOverlap: true,
           description: 'Bring a laptop',
           startMin: 9 * 60,
           endMin: 13 * 60,
@@ -334,6 +335,7 @@ describe('an export imports back', () => {
       name: 'Workshops',
       startMin: 9 * 60,
       windows: [],
+      allowOverlap: true,
     });
     expect(bundle.body.breaks.map((b: { label: string }) => b.label)).toEqual(['Lunch']);
     expect(bundle.body.sessions).toEqual([]);

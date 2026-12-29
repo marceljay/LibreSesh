@@ -105,6 +105,18 @@ Organisers can still place sessions against it, and the grid badges those as
 **competing**. Sessions booked before the mark went on stay exactly where they
 are, badged the same way.
 
+## Sessions at the same time on a track
+
+A track takes one session at a time unless an organiser allows more: Manage
+Event → Programme → Edit on the track, **Sessions may run at the same time**.
+While it is off, attendees and speakers cannot add a session that overlaps
+another on the same track, even in a different room, and the session form names
+the one in the way. Organisers still can, and the grid badges the pair as a
+**clash**. Drafts do not count, and neither do sessions without a track.
+
+Turning it off moves nothing: sessions that already overlap stay where they
+are.
+
 ## A room's page
 
 On the calendar grid, pressing a room's name opens the room's own page: where

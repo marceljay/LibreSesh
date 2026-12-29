@@ -73,6 +73,31 @@ export function overlappingIds(
 }
 
 /**
+ * Ids of sessions that share a time span with another on a track that takes
+ * one session at a time. Only an organiser can place such a pair, or have left
+ * it there by turning the switch off, so the grid says so, as it does for a
+ * room.
+ */
+export function trackClashIds(
+  items: { session: SessionDto; startMin: number; endMin: number }[],
+  singleTracks: ReadonlySet<number>,
+): Set<number> {
+  const out = new Set<number>();
+  items.forEach((a, i) => {
+    const { trackId } = a.session;
+    if (trackId === null || !singleTracks.has(trackId)) return;
+    for (const b of items.slice(i + 1)) {
+      if (b.session.trackId !== trackId) continue;
+      if (a.startMin < b.endMin && b.startMin < a.endMin) {
+        out.add(a.session.id);
+        out.add(b.session.id);
+      }
+    }
+  });
+  return out;
+}
+
+/**
  * Sessions running against one that holds the floor.
  *
  * The server refuses these to attendees outright, so what reaches here was
@@ -353,6 +378,8 @@ export interface CalendarProps {
   arrange: boolean;
   canEdit: (session: SessionDto) => boolean;
   onOpen: (id: number) => void;
+  /** Tracks that take one session at a time, so the grid can flag a pair. */
+  singleTracks: ReadonlySet<number>;
   /** Resolves when the move has been saved (or rejected) — the block is held
    *  at the drop position until then. `Promise<void>`, not `void | Promise`:
    *  a caller that wrapped its handler in `void …` satisfied the looser type
@@ -420,6 +447,7 @@ export function Calendar({
   canEdit,
   onOpen,
   onMove,
+  singleTracks,
   add,
 }: CalendarProps) {
   const [drag, setDrag] = useState<DragTarget | null>(null);
@@ -493,6 +521,10 @@ export function Calendar({
   const lanes = useMemo(() => laneLayout(placed, columnOf), [placed, columnOf]);
 
   const overlaps = useMemo(() => overlappingIds(claiming), [claiming]);
+  const trackClashes = useMemo(
+    () => trackClashIds(claiming, singleTracks),
+    [claiming, singleTracks],
+  );
   const competing = useMemo(() => competingIds(claiming), [claiming]);
   const tagColor = useMemo(() => new Map(tags.map((t) => [t.id, t.color])), [tags]);
 
@@ -1098,7 +1130,8 @@ export function Calendar({
             const width = (colW - 8) / lane.lanes;
             const editable = arrange && canEdit(session);
             const live = nowMin !== null && nowMin >= startMin && nowMin < endMin;
-            const clash = overlaps.has(session.id);
+            const roomClash = overlaps.has(session.id);
+            const clash = roomClash || trackClashes.has(session.id);
             const competes = competing.has(session.id);
             const dimmed = !matchedIds.has(session.id);
             const highlighted = activeId === session.id;
@@ -1190,7 +1223,11 @@ export function Calendar({
                     )}
                     {clash && (
                       <span
-                        title="Overlaps another session in this room"
+                        title={
+                          roomClash
+                            ? 'Overlaps another session in this room'
+                            : 'Overlaps another session on this track, which takes one at a time'
+                        }
                         className="rounded-sm bg-amber-100 dark:bg-amber-950/60 px-1 text-xs font-bold text-amber-800 dark:text-amber-300"
                       >
                         clash

@@ -349,6 +349,26 @@ The resolution itself — which window applies on which day — lives in
 function the server refuses by. A grid that disagreed with the rule about which
 day is which would be worse than showing nothing.
 
+### Sessions at the same time on a track
+
+`tracks.allow_overlap` (migration 038) says whether two sessions on one track
+may run at once, in different rooms. It is off for a new track.
+`assertTrackFree` in `sessionRules.ts` is the rule.
+
+- **Per track, not per event.** One event can have a workshops track people
+  follow from start to end and a theme that runs in three rooms at once.
+- **Exemptions follow the room rule.** Organisers pass and the grid badges the
+  pair as a clash (`trackClashIds` in `Calendar.tsx`); a draft neither claims
+  its slot nor collides.
+- **Only a placement that changes is asked:** a new session, one retimed or
+  moved onto the track, or a draft being published. Turning the switch off
+  moves nothing, and a pair already there stays editable.
+- **The migration left it on for tracks that already ran sessions side by
+  side**, so no event in use started refusing what it was built around.
+
+The session form asks the same question through `trackBusy` in
+`web/src/lib/roomAvailability.ts`, so a taken time is greyed before Save.
+
 ### One database, many events
 
 Every event lives in the same SQLite file, scoped by `event_id`. The obvious

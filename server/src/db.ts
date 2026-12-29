@@ -298,6 +298,8 @@ export interface TrackRow {
    *  hour; the pair is written together and never half-set. */
   start_min: number | null;
   end_min: number | null;
+  /** 1 when the track may run two sessions at once. */
+  allow_overlap: number;
   deleted_at: string | null;
 }
 

@@ -162,6 +162,7 @@ mornings" gets said once instead of being watched for:
 | --- | --- | --- |
 | `start`, `end` | | `HH:MM`, both or neither. Omitted, the track takes a session at any hour |
 | `windows` | | Days that keep different hours: `[{ "date": "2026-09-02", "start": "14:00", "end": "18:00" }]`. One entry per date |
+| `allowOverlap` | | `true` if two sessions on the track may run at the same time. Default `false` |
 
 A day in `windows` *replaces* the track's own hours for that date rather than
 narrowing them, so a day can be wider than usual as easily as shorter.
@@ -178,7 +179,9 @@ narrowing them, so a day can be wider than usual as easily as shorter.
 The hours bind attendees and speakers: a session of theirs that starts before
 the track opens or runs past its close is refused, naming the window. Organisers
 are not held to them — the grid stays the organiser's instrument — so an import,
-which runs with the instance password, places whatever the document says.
+which runs with the instance password, places whatever the document says. The
+same goes for `allowOverlap`: sessions that overlap on a track that takes one
+at a time are imported and named in `warnings`.
 
 ### `breaks`
 
@@ -360,6 +363,9 @@ anyway, because both are things an organiser is allowed to do:
 - *overlaps …* — two sessions double-booked in one room. Organisers may do
   this, and the grid badges the clash. Breaks are not sessions and never raise
   it: lunch occupies no room.
+- *runs at the same time as … on the … track* — two sessions overlap on a track
+  without `allowOverlap`, in different rooms. Both land, and the grid badges
+  them. Add `"allowOverlap": true` to the track if that is meant.
 - *imported as an ordinary session* — a session carrying `background`, which
   used to mean "this is a break". Breaks are their own list now, so the flag is
   ignored rather than refused: the row still lands, and the warning says to

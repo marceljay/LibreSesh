@@ -69,6 +69,8 @@ const exportDocumentSchema = z
           windows: z
             .array(z.object({ date: z.unknown(), startMin: minutes, endMin: minutes }))
             .optional(),
+          /** Absent on an export from before a track could say. */
+          allowOverlap: z.boolean().optional(),
           sortOrder: z.number().optional(),
         }),
       )
@@ -239,7 +241,10 @@ export function fromExport(body: unknown): { doc: unknown; warnings: string[] } 
   }
   if (tracks.length > 0) {
     doc.tracks = tracks.map((track) => {
-      const row: Loose = { name: track.name, ...present(track, ['description', 'color']) };
+      const row: Loose = {
+        name: track.name,
+        ...present(track, ['description', 'color', 'allowOverlap']),
+      };
       if (typeof track.startMin === 'number' && typeof track.endMin === 'number') {
         row.start = hhmm(track.startMin);
         row.end = hhmm(track.endMin);

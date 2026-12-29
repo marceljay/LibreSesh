@@ -335,6 +335,7 @@ erDiagram
     INTEGER start_min "nullable"
     INTEGER end_min "nullable"
     TEXT description "default ''"
+    INTEGER allow_overlap "default 0"
   }
   events |o--o{ audit : event_id
   identities |o--o{ audit : identity_id

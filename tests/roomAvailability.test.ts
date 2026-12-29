@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionDto } from '../server/src/shared/types';
-import { clashAt, clashLabel, roomBusy } from '../web/src/lib/roomAvailability';
+import { clashAt, clashLabel, roomBusy, trackBusy } from '../web/src/lib/roomAvailability';
 
 /**
  * The form's copy of the server's overlap rules (`assertNoOverlap`,
@@ -48,6 +48,26 @@ describe('roomBusy', () => {
   it('does not ignore a hold in another room because it is a draft elsewhere', () => {
     const all = [session({ id: 3, roomId: 2, blocksOpenBooking: true, draft: true })];
     expect(roomBusy(all, { roomId: 1, holdsCount: true })).toEqual([]);
+  });
+});
+
+describe('trackBusy', () => {
+  const single = { id: 5, allowOverlap: false };
+
+  it('keeps what is on the track, whatever the room', () => {
+    const all = [
+      session({ trackId: 5, roomId: 2 }),
+      session({ id: 2, trackId: 6 }),
+      session({ id: 3, trackId: 5, draft: true }),
+      session({ id: 4, trackId: 5 }),
+    ];
+    expect(trackBusy(all, single, 4)).toHaveLength(1);
+  });
+
+  it('is empty without a track, or on one that may run several at once', () => {
+    const all = [session({ trackId: 5 })];
+    expect(trackBusy(all, undefined)).toEqual([]);
+    expect(trackBusy(all, { id: 5, allowOverlap: true })).toEqual([]);
   });
 });
 

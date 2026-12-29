@@ -57,12 +57,15 @@ export function trackRoutes(ctx: Ctx): Router {
     const startMin = body.startMin ?? null;
     const endMin = body.endMin ?? null;
 
+    // One session at a time unless the organiser says otherwise.
+    const allowOverlap = body.allowOverlap ? 1 : 0;
+
     let id: number;
     if (clash && clash.deleted_at !== null) {
       ctx.db
         .prepare(
           `UPDATE tracks SET description = ?, color = ?, deleted_at = NULL, sort_order = ?,
-            start_min = ?, end_min = ? WHERE id = ?`,
+            start_min = ?, end_min = ?, allow_overlap = ? WHERE id = ?`,
         )
         .run(
           body.description ?? '',
@@ -70,6 +73,7 @@ export function trackRoutes(ctx: Ctx): Router {
           live.length,
           startMin,
           endMin,
+          allowOverlap,
           clash.id,
         );
       id = clash.id;
@@ -79,8 +83,9 @@ export function trackRoutes(ctx: Ctx): Router {
       id = Number(
         ctx.db
           .prepare(
-            `INSERT INTO tracks (event_id, name, description, color, sort_order, start_min, end_min)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO tracks (event_id, name, description, color, sort_order, start_min, end_min,
+                                 allow_overlap)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .run(
             req.event.id,
@@ -90,6 +95,7 @@ export function trackRoutes(ctx: Ctx): Router {
             live.length,
             startMin,
             endMin,
+            allowOverlap,
           ).lastInsertRowid,
       );
     }
@@ -120,7 +126,8 @@ export function trackRoutes(ctx: Ctx): Router {
     const endMin = body.endMin === undefined ? existing.end_min : body.endMin;
     ctx.db
       .prepare(
-        `UPDATE tracks SET name = ?, description = ?, color = ?, start_min = ?, end_min = ?
+        `UPDATE tracks SET name = ?, description = ?, color = ?, start_min = ?, end_min = ?,
+                allow_overlap = ?
           WHERE id = ?`,
       )
       .run(
@@ -131,6 +138,7 @@ export function trackRoutes(ctx: Ctx): Router {
         body.color ?? existing.color,
         startMin,
         endMin,
+        body.allowOverlap === undefined ? existing.allow_overlap : body.allowOverlap ? 1 : 0,
         existing.id,
       );
     if (body.windows) replaceTrackWindows(ctx.db, existing.id, body.windows);

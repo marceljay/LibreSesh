@@ -1,4 +1,4 @@
-import type { SessionDto } from '@shared/types';
+import type { SessionDto, TrackDto } from '@shared/types';
 import { localMinuteOfDay, zonedTimeToUtc } from '@shared/time';
 import { fmtMin } from './format';
 
@@ -42,6 +42,28 @@ export function roomBusy(
     });
   }
   return out.sort((a, b) => a.startsAt - b.startsAt);
+}
+
+/**
+ * What a session being put on `track` could collide with there, whatever room
+ * it is in — the form's copy of `assertTrackFree`. Empty for no track, and for
+ * one that may run several sessions at once.
+ */
+export function trackBusy(
+  sessions: readonly SessionDto[],
+  track: Pick<TrackDto, 'id' | 'allowOverlap'> | undefined,
+  excludeId?: number,
+): Busy[] {
+  if (!track || track.allowOverlap) return [];
+  return sessions
+    .filter((s) => !s.draft && s.id !== excludeId && s.trackId === track.id)
+    .map((s) => ({
+      startsAt: Date.parse(s.startsAt),
+      endsAt: Date.parse(s.endsAt),
+      title: s.title,
+      hold: false,
+    }))
+    .sort((a, b) => a.startsAt - b.startsAt);
 }
 
 /**

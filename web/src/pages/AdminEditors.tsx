@@ -397,6 +397,7 @@ export function TrackEditor({
   const [start, setStart] = useState(fmtMin(track.startMin ?? 9 * 60));
   const [end, setEnd] = useState(fmtMin(track.endMin ?? 13 * 60));
   const [windows, setWindows] = useState<TrackWindowDto[]>(track.windows);
+  const [allowOverlap, setAllowOverlap] = useState(track.allowOverlap);
   const [busy, setBusy] = useState(false);
 
   const hours = limited
@@ -410,6 +411,7 @@ export function TrackEditor({
     color !== track.color ||
     hours.startMin !== track.startMin ||
     hours.endMin !== track.endMin ||
+    allowOverlap !== track.allowOverlap ||
     JSON.stringify(windows) !== JSON.stringify(track.windows);
 
   const save = async () => {
@@ -423,6 +425,7 @@ export function TrackEditor({
           color,
           ...hours,
           windows,
+          allowOverlap,
         })
       ) {
         onClose();
@@ -489,6 +492,19 @@ export function TrackEditor({
           label="Track colour"
           hint="Used for this track's column on the schedule. The washed-out palette is deliberate: a column is something text sits on."
         />
+
+        <div>
+          <Toggle
+            checked={allowOverlap}
+            onChange={setAllowOverlap}
+            label="Sessions may run at the same time"
+          />
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+            {allowOverlap
+              ? 'Two sessions on this track can overlap, in different rooms.'
+              : 'Attendees and speakers cannot add a session while another is on this track. You still can, and the schedule flags the overlap.'}
+          </p>
+        </div>
 
         <Toggle
           checked={limited}

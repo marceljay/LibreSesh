@@ -296,6 +296,7 @@ export const trackSchema = z
     name: trimmed(60),
     description: optionalTrimmed(500).optional(),
     color: colorSchema.optional(),
+    allowOverlap: z.boolean().optional(),
     ...trackHoursShape,
   })
   .superRefine(checkTrackHours);
@@ -304,6 +305,7 @@ export const trackPatchSchema = z
     name: trimmed(60).optional(),
     description: optionalTrimmed(500).optional(),
     color: colorSchema.optional(),
+    allowOverlap: z.boolean().optional(),
     ...trackHoursShape,
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' })

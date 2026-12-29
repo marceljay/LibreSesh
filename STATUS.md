@@ -3,7 +3,7 @@
 The shared queue: what is in flight, what is blocked, and what is planned.
 Shipped work moves to [CHANGELOG.md](CHANGELOG.md) and is not repeated here.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 Every item below carries its Linear issue in brackets, `[LIB-123]`, and the
 issue holds the same text. Linear is the shared view; this file stays the
@@ -36,6 +36,16 @@ that is where these break.
 *ok* I record as seen and clear; each *bad* becomes a fix.
 
 ### Look at these (browser)
+
+**R45 · One session at a time on a track.** [LIB-258] PR #182. Manage
+Event → Programme → Edit on a track: **Sessions may run at the same time**, off
+for a new track. As an attendee, add a session on that track while another one
+runs in a different room: the form names it and does not save. Tick the switch
+and it saves. As organiser it saves either way, and the grid badges both as
+*clash*. Two calls to confirm: organisers pass the rule, as they do for rooms,
+and the switch sits on each track rather than on the event. Walked by
+`tests/trackOverlap.test.ts`; the setting, the form and the grid were seen in
+Chromium (`_planning/design/track-overlap-*.png`).
 
 **R44 · Quadratic voting on the pitch board (D12).** [LIB-147] On
 `feat/pitch-discussions-and-voting` (worktree

@@ -152,6 +152,8 @@ const importTrackSchema = z
       .array(z.object({ date: dateSchema, start: startTimeSchema, end: endTimeSchema }))
       .max(60)
       .optional(),
+    /** Whether two of its sessions may run at once. Omitted, they may not. */
+    allowOverlap: z.boolean().optional(),
   })
   .superRefine((v, ctx) => {
     if ((v.start === undefined) !== (v.end === undefined)) {
@@ -619,9 +621,12 @@ export function importEvent(
 
     assertNamesDistinct(tracks, 'tracks');
     const trackIds = new Map<string, number>();
+    /** Tracks that run one session at a time, for the warning below. */
+    const singleTracks = new Set<number>();
     const insertTrack = db.prepare(
-      `INSERT INTO tracks (event_id, name, description, color, sort_order, start_min, end_min)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO tracks (event_id, name, description, color, sort_order, start_min, end_min,
+                           allow_overlap)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     const insertTrackWindow = db.prepare(
       `INSERT INTO track_windows (track_id, date, start_min, end_min, created_at)
@@ -640,7 +645,9 @@ export function importEvent(
         order,
         hours.startMin,
         hours.endMin,
+        track.allowOverlap ? 1 : 0,
       ).lastInsertRowid;
+      if (!track.allowOverlap) singleTracks.add(Number(id));
       trackIds.set(key(track.name), Number(id));
       for (const [i, w] of (track.windows ?? []).entries()) {
         const label = `tracks[${order}] "${track.name}" windows[${i}]`;
@@ -748,6 +755,8 @@ export function importEvent(
     );
     /** Placed sessions per room, to notice a double booking after the fact. */
     const placed = new Map<number, { startsAt: number; endsAt: number; label: string }[]>();
+    /** The same per track, for the tracks that take one session at a time. */
+    const placedOnTrack = new Map<number, { startsAt: number; endsAt: number; label: string }[]>();
 
     const planned = planSessions(sessions, event.end_date, warn);
 
@@ -881,8 +890,25 @@ export function importEvent(
         if (clash) {
           warn(`${warnLabel} overlaps ${clash.label} in "${session.room}"`);
         }
-        inRoom.push({ startsAt: startsAt.getTime(), endsAt: endsAt.getTime(), label: warnLabel });
+        const slot = { startsAt: startsAt.getTime(), endsAt: endsAt.getTime(), label: warnLabel };
+        inRoom.push(slot);
         placed.set(roomId, inRoom);
+
+        if (trackId !== null && singleTracks.has(trackId)) {
+          const onTrack = placedOnTrack.get(trackId) ?? [];
+          const beside = onTrack.find(
+            (other) => other.startsAt < endsAt.getTime() && other.endsAt > startsAt.getTime(),
+          );
+          // A pair sharing the room as well has been named just above.
+          if (beside && beside !== clash) {
+            warn(
+              `${warnLabel} runs at the same time as ${beside.label} on the "${session.track}" ` +
+                'track, which takes one session at a time',
+            );
+          }
+          onTrack.push(slot);
+          placedOnTrack.set(trackId, onTrack);
+        }
       }
     }
 
