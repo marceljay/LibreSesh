@@ -37,9 +37,23 @@ that is where these break.
 
 ### Look at these (browser)
 
-**R44 · Quadratic voting on the pitch board (D12).** [LIB-147] On
-`feat/pitch-discussions-and-voting` (worktree
-`.claude/worktrees/pitch-discussions`), not merged. Manage Event → Settings →
+**R47 · Event settings in six groups.** Merged (PR #167, 0.10.0); no Linear
+issue. Manage Event → Settings: the form reads Event, Dates and hours,
+Schedule display, Participation, Passwords, Audit log, with one Save button. A
+field has at most one short line under it; the longer text opens from the ⓘ
+beside its label and runs 30 to 70 words. Type "day" in Find a setting: the
+results read "Settings · Dates and hours". Before and after screenshots are in
+the PR. What needs your call is the grouping (the six names, which field sits
+where, the order) and the wording behind each ⓘ. Not checked in a browser: an
+ⓘ panel on a phone width.
+
+**R46 · Info panel on a track card.** Merged (PR #173, 0.10.0); no Linear
+issue. On the grid laid out by track, open the ⓘ on a track: description,
+session count and hours are separate sections with an icon each. The room's
+panel was checked in Chromium in both themes; the track's was not.
+
+**R44 · Quadratic voting on the pitch board (D12).** [LIB-147] Merged
+(PR #169, 0.11.0). Manage Event → Settings →
 **Voting on pitches**: pick *Quadratic*, and **Credits per person** appears
 (25 by default); save. On the board a strip says "25 of 25 credits left", and
 each pitch has a − n + stepper in place of the interest button. Press + three
@@ -55,7 +69,7 @@ with no console or request errors. Screenshots are
 attendee and as a viewer, a placed pitch with a thread, and the greyed-out +
 at the end of a budget. The unchecked items are listed in LIB-254.
 
-**R43 · A discussion under each pitch.** [LIB-254] Same branch. On the board, a pitch has **Discuss this pitch** under it; open it,
+**R43 · A discussion under each pitch.** [LIB-254] Merged in the same PR. On the board, a pitch has **Discuss this pitch** under it; open it,
 write a comment, send. The row then reads "1 comment". As the pitcher, the
 bell rings for someone else's comment. As organiser, the eye icon hides a
 comment and the row's count drops. Place the pitch: the thread stays readable
@@ -67,8 +81,8 @@ discussion under a pitch*. Walked by `tests/pitchDiscussions.test.ts` and
 seen in a browser: hiding a comment, the mention menu in the composer, and
 the board with discussions switched off.
 
-**R42 · Room booking per role, with hours (D10).** [LIB-247] On
-`feat/room-booking-per-role`, not merged. Manage Event → Programme → Edit on
+**R42 · Room booking per role, with hours (D10).** [LIB-247] Merged (PR #160,
+0.10.0). Manage Event → Programme → Edit on
 a room: one switch each for attendees and speakers, and under a switch that
 is on, **Only at certain hours** opens the hours and *A day that differs*.
 Set attendees to an afternoon, switch speakers off, save; the room's line
@@ -86,8 +100,8 @@ speaker code, and whether a viewer listed as a speaker may edit the session
 (LIB-136) — the permission table now ticks attendee, speaker and organiser
 for that row and leaves viewer unticked.
 
-**R41 · Event invite links (D9).** On `feat/event-invites` (worktree
-`.claude/worktrees/event-invites`), not merged; no Linear issue filed yet.
+**R41 · Event invite links (D9).** Merged (PR #153, 0.9.0); no Linear
+issue filed yet.
 Open `/host`, enter the instance password, make a link, and open it in a
 private window: the Create an event form shows the invite notice in place of
 the instance password field, and the address bar reads `/new`. Create the
@@ -102,8 +116,8 @@ stops working, and the event's log gains a "reset, as the instance host"
 line (`tests/organiserPasswordReset.test.ts`). Open question for you: `/host` is linked only from the foot of
 `/new` — say if it should be somewhere more visible, or nowhere.
 
-**R40 · Draw a session on the grid.** [LIB-244] On `feat/grid-add` (worktree
-`.claude/worktrees/grid-add`), not merged. Calendar grid, rooms as columns.
+**R40 · Draw a session on the grid.** [LIB-244] Merged (PR #147, 0.9.0).
+Calendar grid, rooms as columns.
 As Attendee: the crosshair shows only in a room open for booking and only over
 free time; press and pull down, and the form opens on that room, start and
 length; the pull stops at the next session. As Organiser: every room. As
@@ -796,6 +810,14 @@ Reordered on 2026-12-14; the reasoning for each move is in that commit's message
   grow without limit — slowly (they are all rare actions), but forever.
 
 ## Medium Priority
+
+- **A map on a room's page, with file upload.** [LIB-256] Follow-up to PR #171.
+  An organiser uploads a floor plan or map for a room in Manage Event →
+  Programme, and the room's page shows it. Needs file storage, which the app
+  does not have, and a migration; it would also move image uploads out of
+  §Out of scope. The local branch `feat/room-map-link` (`ee4e8ec`) holds a
+  version that stores a link instead, whose form field and export and import
+  handling can be reused.
 
 - **The format exists; two places still do not use it.** [LIB-107, LIB-108] Landed 2026-09-02
   (migrations 014 and 015, `session_formats`): defined per event in Manage
