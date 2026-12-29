@@ -587,6 +587,8 @@ export interface TrackWrite {
   /** Days that keep different hours. The whole list, every time — what is sent
    *  replaces what is stored. */
   windows?: TrackWindowDto[];
+  /** Whether two sessions on the track may run at once. */
+  allowOverlap?: boolean;
 }
 
 export interface BreakWrite {

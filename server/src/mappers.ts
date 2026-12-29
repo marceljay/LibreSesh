@@ -154,6 +154,7 @@ export const toTrackDto = (t: TrackRow, windows: TrackWindowDto[] = []): TrackDt
   startMin: t.start_min,
   endMin: t.end_min,
   windows,
+  allowOverlap: t.allow_overlap === 1,
   sortOrder: t.sort_order,
 });
 

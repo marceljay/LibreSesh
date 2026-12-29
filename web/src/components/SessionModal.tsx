@@ -16,7 +16,7 @@ import { windowLabel, windowOn } from '@shared/trackHours';
 import { anyoneMayBook, bookingFor, mayBook } from '@shared/roomBooking';
 import type { SessionWrite } from '../lib/api';
 import { fmtMin, minutesOf, place } from '../lib/format';
-import { clashAt, clashLabel, roomBusy } from '../lib/roomAvailability';
+import { type Busy, clashAt, clashLabel, roomBusy, trackBusy } from '../lib/roomAvailability';
 import {
   checkRepeat,
   MAX_REPEAT_DAYS,
@@ -293,31 +293,54 @@ export function SessionModal({
       }),
     [sessions, roomId, session?.id, role],
   );
+  // The same for the track, when it takes one session at a time.
+  const track = tracks.find((t) => t.id === trackId);
+  const onTrack = useMemo(
+    () => trackBusy(sessions ?? [], track, session?.id),
+    [sessions, track, session?.id],
+  );
   // Every day of a run has to be free, not just the first.
   const placedDays = repeat ? repeatDates(day, repeat).dates : [day];
-  const clashFor = (startMin: number, minutes: number) => {
+  const clashIn = (list: readonly Busy[], startMin: number, minutes: number) => {
     for (const d of placedDays) {
-      const hit = clashAt(busy, d, startMin, minutes, timezone);
+      const hit = clashAt(list, d, startMin, minutes, timezone);
       if (hit) return { ...hit, day: d };
     }
     return null;
   };
+  const isTaken = (startMin: number, minutes: number): boolean =>
+    clashIn(busy, startMin, minutes) !== null || clashIn(onTrack, startMin, minutes) !== null;
   // A session left where it is has booked nothing new. The server lets it be
   // saved even against a hold announced after it, and the grid already badges
   // a double-booking, so the form only speaks up about a slot being chosen.
-  const moved =
+  const retimed =
     !existing ||
     isDraft ||
-    roomId !== session?.roomId ||
     day !== existing.date ||
     minutesOf(start) !== existing.startMin ||
     durMin !== existing.durMin;
-  const clash = canMove && moved ? clashFor(minutesOf(start), durMin) : null;
+  const moved = retimed || roomId !== session?.roomId;
+  const roomClash = canMove && moved ? clashIn(busy, minutesOf(start), durMin) : null;
+  // The track is asked when the time or the track changes and not when only
+  // the room does, as on the server. `canMove` has no say: whoever may edit
+  // the words may change the track.
+  const trackClash =
+    !roomClash && (retimed || trackId !== session?.trackId)
+      ? clashIn(onTrack, minutesOf(start), durMin)
+      : null;
+  const clash = roomClash ?? trackClash;
   const clashText = clash
     ? `${clashLabel(clash, timezone)}${clash.day !== day ? ` on ${dayLabels[clash.day] ?? clash.day}` : ''} ${
-        clash.hold ? 'holds the floor then' : 'is already in this room'
+        trackClash
+          ? `is on “${track?.name ?? ''}” then, which takes one session at a time`
+          : clash.hold
+            ? 'holds the floor then'
+            : 'is already in this room'
       }`
     : null;
+  const clashWayOut = trackClash
+    ? 'Pick a free time, a shorter length or another track.'
+    : 'Pick a free time, a shorter length or another room.';
 
   /** `asDraft` is which of the two buttons was pressed: the primary one puts
    *  the session on the schedule, the one beside it keeps it off. */
@@ -366,7 +389,7 @@ export function SessionModal({
     }
     // A draft claims no slot, so it may sit on a taken one.
     if (clashText && !isAdmin && !asDraft) {
-      setError(`${clashText}. Pick a free time, a shorter length or another room.`);
+      setError(`${clashText}. ${clashWayOut}`);
       return;
     }
     onSave(
@@ -798,7 +821,7 @@ export function SessionModal({
                 min={dayStartMin}
                 max={dayEndMin}
                 disabled={!canMove}
-                taken={(minute) => clashFor(minute, durMin) !== null}
+                taken={(minute) => isTaken(minute, durMin)}
                 takenRefused={!isAdmin}
               />
             </Field>
@@ -832,7 +855,7 @@ export function SessionModal({
                 </SelectTrigger>
                 <SelectContent>
                   {DURATION_CHOICES.map((d) => {
-                    const tooLong = clashFor(minutesOf(start), d) !== null;
+                    const tooLong = isTaken(minutesOf(start), d);
                     return (
                       <SelectItem
                         key={d}
@@ -875,11 +898,12 @@ export function SessionModal({
           {clashText &&
             (isAdmin ? (
               <p className={hintClass} role="status">
-                {clashText}. You can double-book it; the schedule will flag the overlap.
+                {clashText}. {trackClash ? 'You can place it anyway' : 'You can double-book it'};
+                the schedule will flag the overlap.
               </p>
             ) : (
               <FormError>
-                {clashText}. Pick a free time, a shorter length or another room.
+                {clashText}. {clashWayOut}
               </FormError>
             ))}
 

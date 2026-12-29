@@ -502,6 +502,9 @@ export interface TrackDto {
   endMin: number | null;
   /** Days that replace the window above, earliest first. */
   windows: TrackWindowDto[];
+  /** Whether two sessions on this track may run at the same time. False — the
+   *  default — refuses the second one to everybody but an organiser. */
+  allowOverlap: boolean;
 }
 
 /**

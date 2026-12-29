@@ -2,7 +2,7 @@
 import { bookingFromOpenFlag } from '../server/src/shared/roomBooking.js';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProposalDto, RoomDto, SessionDto } from '../server/src/shared/types';
+import type { ProposalDto, RoomDto, SessionDto, TrackDto } from '../server/src/shared/types';
 import { PlaceProposalModal } from '../web/src/components/PlaceProposalModal';
 import { SessionModal, type SessionModalProps } from '../web/src/components/SessionModal';
 import type { PlaceWrite, SessionWrite } from '../web/src/lib/api';
@@ -120,6 +120,54 @@ describe('adding a session on a taken slot', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/holds the floor then/);
     unmount();
     render(<SessionModal {...props({ sessions: [hold], role: 'speaker' })} />);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('a track that takes one session at a time', () => {
+  const track = {
+    id: 5,
+    name: 'Workshops',
+    windows: [],
+    allowOverlap: false,
+  } as unknown as TrackDto;
+  const beside = { ...taken, roomId: 2, trackId: 5 } as SessionDto;
+  const mine = { ...taken, id: 8, title: 'Mine', trackId: 5 } as SessionDto;
+  const draft = { ...mine, draft: true } as SessionDto;
+  const ON_TRACK = /“Already here” \(14:00–15:00\) is on “Workshops” then/;
+
+  it('names the session in the way in another room', () => {
+    render(
+      <SessionModal {...props({ session: draft, sessions: [draft, beside], tracks: [track] })} />,
+    );
+    expect(screen.getByRole('alert').textContent).toMatch(ON_TRACK);
+  });
+
+  it('tells an organiser and lets them place it', () => {
+    render(
+      <SessionModal
+        {...props({ session: draft, sessions: [draft, beside], tracks: [track], role: 'admin' })}
+      />,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('status').textContent).toMatch(ON_TRACK);
+  });
+
+  it('says nothing about a pair already on the grid, or once overlaps are allowed', () => {
+    const { unmount } = render(
+      <SessionModal {...props({ session: mine, sessions: [mine, beside], tracks: [track] })} />,
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    unmount();
+    render(
+      <SessionModal
+        {...props({
+          session: draft,
+          sessions: [draft, beside],
+          tracks: [{ ...track, allowOverlap: true }],
+        })}
+      />,
+    );
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });

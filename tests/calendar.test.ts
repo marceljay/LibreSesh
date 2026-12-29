@@ -4,6 +4,7 @@ import {
   competingIds,
   drawnAt,
   overlappingIds,
+  trackClashIds,
   type DragTarget,
 } from '../web/src/components/Calendar.js';
 
@@ -109,6 +110,24 @@ const hold = (id: number, roomId: number, startMin: number, endMin: number) => (
   session: { id, roomId, blocksOpenBooking: true } as SessionDto,
   startMin,
   endMin,
+});
+
+describe('trackClashIds', () => {
+  const on = (id: number, trackId: number | null, startMin: number, endMin: number) => ({
+    session: { id, roomId: id, trackId } as SessionDto,
+    startMin,
+    endMin,
+  });
+
+  it('flags a pair on a track that takes one session at a time', () => {
+    const items = [on(1, 5, 600, 660), on(2, 5, 630, 690), on(3, 5, 690, 720)];
+    expect(trackClashIds(items, new Set([5]))).toEqual(new Set([1, 2]));
+  });
+
+  it('leaves other tracks and sessions without one alone', () => {
+    const items = [on(1, 6, 600, 660), on(2, 6, 600, 660), on(3, null, 600, 660)];
+    expect(trackClashIds(items, new Set([5]))).toEqual(new Set());
+  });
 });
 
 describe('competingIds', () => {

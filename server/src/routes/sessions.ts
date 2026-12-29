@@ -27,6 +27,7 @@ import {
   assertValidTimes,
   assertWithinEventWindow,
   assertWithinRoomHours,
+  assertTrackFree,
   assertWithinTrackHours,
   getRoom,
   getSession,
@@ -132,6 +133,7 @@ export function sessionRoutes(ctx: Ctx): Router {
     assertTrackBelongs(ctx.db, req.event.id, trackId);
     if (!draft) {
       assertWithinTrackHours(ctx.db, req.event, req.role, trackId, window);
+      assertTrackFree(ctx.db, req.event.id, req.role, trackId, window);
       assertWithinRoomHours(ctx.db, req.event, req.role, room, window);
     }
     const formatId = body.formatId ?? null;
@@ -286,6 +288,7 @@ export function sessionRoutes(ctx: Ctx): Router {
             assertNoOverlap(ctx.db, req.event.id, room.id, window);
             assertNotBlocked(ctx.db, req.event.id, req.role, window);
             assertWithinTrackHours(ctx.db, req.event, req.role, trackId, window);
+            assertTrackFree(ctx.db, req.event.id, req.role, trackId, window);
             assertWithinRoomHours(ctx.db, req.event, req.role, room, window);
           }
         }
@@ -492,6 +495,7 @@ export function sessionRoutes(ctx: Ctx): Router {
       window.endsAt.toISOString() !== existing.ends_at;
     if (!nextDraft && (replaced || publishing)) {
       assertWithinTrackHours(ctx.db, req.event, req.role, nextTrackId, window);
+      assertTrackFree(ctx.db, req.event.id, req.role, nextTrackId, window, existing.id);
     }
     // The room's hours, on the same terms: a booking that moves — to another
     // room, to another time, or out of draft — is one being made, and a title
@@ -544,6 +548,7 @@ export function sessionRoutes(ctx: Ctx): Router {
           }
           if (nextTrackId !== t.track_id) {
             assertWithinTrackHours(ctx.db, req.event, req.role, nextTrackId, tWindow);
+            assertTrackFree(ctx.db, req.event.id, req.role, nextTrackId, tWindow, t.id);
           }
         }
       } catch {

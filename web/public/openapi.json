@@ -6095,6 +6095,9 @@
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
+          "allowOverlap": {
+            "type": "boolean"
+          },
           "startMin": {
             "anyOf": [
               {
@@ -6166,6 +6169,9 @@
           "color": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "allowOverlap": {
+            "type": "boolean"
           },
           "startMin": {
             "anyOf": [

@@ -131,6 +131,7 @@ export function exportEvent(
       startMin: t.start_min,
       endMin: t.end_min,
       windows: trackWindows.get(t.id) ?? [],
+      allowOverlap: t.allow_overlap === 1,
     }));
   }
 

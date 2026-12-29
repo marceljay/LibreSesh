@@ -545,6 +545,27 @@ describe('event import from JSON', () => {
       expect(result.counts.sessions).toBe(2);
     });
 
+    it('flags two sessions at once on a track that takes one', async () => {
+      const doc = document();
+      const track = doc.tracks![0]!;
+      doc.sessions[0] = { ...doc.sessions[0]!, track: track.name, start: '09:00', end: '10:00' };
+      doc.sessions[1] = {
+        ...doc.sessions[1]!,
+        date: doc.sessions[0]!.date,
+        track: track.name,
+        start: '09:30',
+        end: '10:30',
+      };
+      const slug = doc.event.slug;
+      const result = await post(doc);
+      expect(result.warnings).toHaveLength(1);
+      expect(result.warnings[0]).toContain('takes one session at a time');
+
+      doc.event = { ...doc.event, slug: `${slug}-2` };
+      doc.tracks![0] = { ...track, allowOverlap: true };
+      expect((await post(doc)).warnings).toEqual([]);
+    });
+
     it('flags a double booking without refusing it', async () => {
       const doc = document();
       doc.sessions[1] = {

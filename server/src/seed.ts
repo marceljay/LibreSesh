@@ -468,8 +468,8 @@ export function seedDemoEvent(db: Db, options: DemoSeedOptions = {}): DemoSeedRe
           Number(
             db
               .prepare(
-                `INSERT INTO tracks (event_id, name, description, color, sort_order)
-                 VALUES (?, ?, ?, ?, ?)`,
+                `INSERT INTO tracks (event_id, name, description, color, sort_order, allow_overlap)
+                 VALUES (?, ?, ?, ?, ?, 1)`,
               )
               .run(eventId, track.name, track.description, track.color, i).lastInsertRowid,
           ),

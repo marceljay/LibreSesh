@@ -360,6 +360,10 @@ export function SchedulePage() {
         }),
     [daySessions, timezone],
   );
+  const singleTracks = useMemo(
+    () => new Set((bundle?.tracks ?? []).filter((t) => !t.allowOverlap).map((t) => t.id)),
+    [bundle?.tracks],
+  );
   const visibleSessions = useMemo(
     () => daySessions.filter((s) => matchedIds.has(s.id)),
     [daySessions, matchedIds],
@@ -1216,6 +1220,7 @@ export function SchedulePage() {
                 tags={bundle.tags}
                 showOfficialBadge={event.showOfficialBadge}
                 sessions={daySessions}
+                singleTracks={singleTracks}
                 breaks={bundle.breaks}
                 matchedIds={matchedIds}
                 starredIds={starredIds}
